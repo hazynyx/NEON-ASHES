@@ -576,7 +576,23 @@ export class HUD {
       type = typeOrCb;
     }
 
-    if (type === 'black_ledger_wire') {
+    if (type === 'albright_drake_cctv') {
+      this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: ALBRIGHT & DRAKE SURVEILLANCE CCTV';
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Target:</strong> Councilman Vance Albright &amp; Vincent Drake &bull; <strong>Facility:</strong> VSS Suite 4B<br>
+        <em>High-definition surveillance footage confirming clandestine midnight meeting. Councilman Albright personally handing over municipal infrastructure bond disbursement certificates to Marrow Syndicate boss Vincent Drake.</em>
+      `;
+      this.renderAlbrightDrakeCCTV();
+      this.continueMissionBtn.innerText = 'SECURE SURVEILLANCE RECORDING & ESCAPE';
+    } else if (type === 'adrian_informant_file') {
+      this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: ADRIAN VOSS IA INFORMANT DOSSIER';
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Classification:</strong> VCPD Internal Affairs Division &bull; <strong>Agent in Charge:</strong> Det. M. Ward<br>
+        <em>Declassified police file detailing Adrian Voss's role as a confidential informant ('GREASEMONKEY') investigating Albright's Syndicate kickbacks. Confirms Adrian was betrayed by a high-ranking departmental leak.</em>
+      `;
+      this.renderAdrianInformantFile();
+      this.continueMissionBtn.innerText = 'REVIEW DOSSIER & CONCLUDE MEETING';
+    } else if (type === 'black_ledger_wire') {
       this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: BLACK LEDGER WIRE TRANSFERS';
       this.evidenceCaptionEl.innerHTML = `
         <strong>Target:</strong> Vespera Municipal Trust Executive Terminal &bull; <strong>Total Traced:</strong> $4,200,000<br>
@@ -997,6 +1013,150 @@ export class HUD {
     ctx.fillStyle = '#10b981';
     ctx.font = 'bold 8.5px monospace';
     ctx.fillText('[EXPORT COMPLETE // 256-BIT AES ENCRYPTED]', 24, 234);
+  }
+
+  private renderAlbrightDrakeCCTV(): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    // Dark security room monitor background
+    ctx.fillStyle = '#0a0f1d';
+    ctx.fillRect(0, 0, w, h);
+
+    // Scanlines
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.04)';
+    for (let y = 0; y < h; y += 4) {
+      ctx.fillRect(0, y, w, 2);
+    }
+
+    // Outer CRT bezel border
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(10, 10, w - 20, h - 20);
+
+    // Camera header
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 10px monospace';
+    ctx.fillText('CAM-04 [VSS EXECUTIVE SUITE 4B]', 22, 28);
+
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(w - 75, 25, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = 'bold 9px monospace';
+    ctx.fillText('REC', w - 65, 28);
+
+    // Conference Table
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(70, 155, 260, 24);
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(70, 155, 260, 24);
+
+    // Left Silhouette: Councilman Vance Albright in suit
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(135, 115, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(122, 126, 26, 32);
+
+    // Right Silhouette: Vincent Drake with trench coat & collar
+    ctx.fillStyle = '#020617';
+    ctx.beginPath();
+    ctx.arc(265, 112, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(250, 124, 30, 34);
+
+    // Manila envelope & Bond certificates on table
+    ctx.fillStyle = '#d97706';
+    ctx.fillRect(185, 150, 32, 14);
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 8px monospace';
+    ctx.fillText('BOND DISBURSAL', 165, 178);
+
+    // Corner reticles
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+    ctx.lineWidth = 1;
+    const clen = 14;
+    ctx.beginPath(); ctx.moveTo(20, 20 + clen); ctx.lineTo(20, 20); ctx.lineTo(20 + clen, 20); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w - 20 - clen, 20); ctx.lineTo(w - 20, 20); ctx.lineTo(w - 20, 20 + clen); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(20, h - 20 - clen); ctx.lineTo(20, h - 20); ctx.lineTo(20 + clen, h - 20); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w - 20 - clen, h - 20); ctx.lineTo(w - 20, h - 20); ctx.lineTo(w - 20, h - 20 - clen); ctx.stroke();
+
+    // Timestamp
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '9px monospace';
+    ctx.fillText('2026-09-08 02:44:19 UTC // ENCRYPTED ARCHIVE', 22, h - 18);
+  }
+
+  private renderAdrianInformantFile(): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    // Manila police folder background
+    ctx.fillStyle = '#1c1917';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = '#292524';
+    ctx.fillRect(8, 8, w - 16, h - 16);
+    ctx.strokeStyle = '#44403c';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(8, 8, w - 16, h - 16);
+
+    // Header Badge Bar
+    ctx.fillStyle = '#1e3a8a';
+    ctx.fillRect(16, 16, w - 32, 28);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 11px "Chakra Petch", monospace';
+    ctx.fillText('VESPERA POLICE DEPARTMENT • INTERNAL AFFAIRS DIVISION', 24, 34);
+
+    // Classification Ref
+    ctx.fillStyle = '#a8a29e';
+    ctx.font = '9px monospace';
+    ctx.fillText('FILE REF: #IA-8812-VOSS // CLASSIFIED: LEVEL 4', 24, 60);
+
+    // Informant Data Grid
+    ctx.fillStyle = '#f59e0b';
+    ctx.font = 'bold 10px monospace';
+    ctx.fillText('INFORMANT: ADRIAN VOSS (CODENAME: GREASEMONKEY)', 24, 82);
+
+    ctx.fillStyle = '#e7e5e4';
+    ctx.font = '9px monospace';
+    ctx.fillText('RECRUITED: 2024-03-12 BY DET. MARCUS WARD', 24, 100);
+    ctx.fillText('MISSION: INFILTRATE MARROW FREIGHT SUPPLY ROUTES', 24, 116);
+    ctx.fillText('TARGET: MERIDIAN LOGISTICS & V. ALBRIGHT PAYOFFS', 24, 132);
+
+    // Red Compromised Stamp
+    ctx.save();
+    ctx.translate(260, 165);
+    ctx.rotate(-0.08);
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 2.0;
+    ctx.strokeRect(-8, -14, 130, 28);
+    ctx.fillStyle = '#dc2626';
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText('COMPROMISED', 4, 4);
+    ctx.font = '8px monospace';
+    ctx.fillText('LEAK IN PRECINCT 3', 6, 16);
+    ctx.restore();
+
+    // Hand-signed note at bottom
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'italic 10px sans-serif';
+    ctx.fillText('"Adrian wasn\'t dirty. He was trying to protect Lena." — Det. Ward', 24, 215);
+
+    // Verification seal
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(18, 226, w - 36, 20);
+    ctx.fillStyle = '#f59e0b';
+    ctx.font = 'bold 8.5px monospace';
+    ctx.fillText('AUTHENTICATED IA EVIDENCE // SIGNATORY: DET. M. WARD', 26, 240);
   }
 
   public hideEvidence(): void {

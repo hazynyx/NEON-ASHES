@@ -87,7 +87,7 @@ async function clickResultContinue(page) {
 
 async function runCampaignE2E() {
   console.log('================================================================');
-  console.log('  NEON ASHES — End-to-End Campaign Verification Suite (M01-M08) ');
+  console.log('  NEON ASHES — End-to-End Campaign Verification Suite (M01-M10) ');
   console.log('================================================================\n');
 
   const chromePath = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -163,7 +163,7 @@ async function runCampaignE2E() {
     console.log('\n--- SUITE 0: Debug Menu & DOM Dropdown Registration ---');
     const registration = await page.evaluate(() => {
       const missions = window.game.debugMenu.missions;
-      const expectedIds = ['M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08'];
+      const expectedIds = ['M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'M09', 'M10'];
       const debugDefChecks = {};
       const domOptionChecks = {};
 
@@ -181,7 +181,7 @@ async function runCampaignE2E() {
       return { debugDefChecks, domOptionChecks };
     });
 
-    for (const id of ['M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08']) {
+    for (const id of ['M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'M09', 'M10']) {
       assert(registration.debugDefChecks[id].exists, `DebugMenu registers mission ${id}`);
       assert(registration.debugDefChecks[id].stageCount > 0, `Mission ${id} has stages defined (count=${registration.debugDefChecks[id].stageCount})`);
       assert(registration.domOptionChecks[id], `#debug-mission-select contains option for ${id}`);
@@ -207,12 +207,14 @@ async function runCampaignE2E() {
       { id: 'M05', nextId: 'M06', title: 'THE JOURNALIST' },
       { id: 'M06', nextId: 'M07', title: 'BAD BUSINESS' },
       { id: 'M07', nextId: 'M08', title: 'OLD FRIENDS' },
-      { id: 'M08', nextId: null,   title: 'PAPER TRAIL' }
+      { id: 'M08', nextId: 'M09', title: 'PAPER TRAIL' },
+      { id: 'M09', nextId: 'M10', title: 'NIGHT SHIFT' },
+      { id: 'M10', nextId: null,   title: 'WARD' }
     ];
 
     for (let i = 0; i < campaignChain.length; i++) {
       const step = campaignChain[i];
-      console.log(`\n  [Chain Step ${i + 1}/8] Active Mission: ${step.id} (${step.title})`);
+      console.log(`\n  [Chain Step ${i + 1}/${campaignChain.length}] Active Mission: ${step.id} (${step.title})`);
 
       // Verify mission is active
       const currentId = await page.evaluate(() => window.game.missionMgr.currentMission?.id);
@@ -247,17 +249,17 @@ async function runCampaignE2E() {
         const nextActiveId = await page.evaluate(() => window.game.missionMgr.currentMission?.id);
         assert(nextActiveId === step.nextId, `Chaining automatically started next canonical mission ${step.nextId}`);
       } else {
-        console.log(`    M08 complete! Awaiting Act II Finale fanfare...`);
+        console.log(`    M10 complete! Awaiting Act III Climax prelude...`);
         await new Promise(r => setTimeout(r, 1500));
         const finalCheck = await page.evaluate(() => {
-          const expected = ['M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08'];
+          const expected = ['M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'M09', 'M10'];
           const completed = expected.every(id => window.game.missionMgr.completedMissions.has(id));
           return {
             allCompleted: completed,
             completedList: Array.from(window.game.missionMgr.completedMissions)
           };
         });
-        assert(finalCheck.allCompleted, `All 8 missions (M01-M08) are present in completedMissions: [${finalCheck.completedList.join(', ')}]`);
+        assert(finalCheck.allCompleted, `All 10 missions (M01-M10) are present in completedMissions: [${finalCheck.completedList.join(', ')}]`);
       }
     }
 
@@ -681,6 +683,143 @@ async function runCampaignE2E() {
     assert(m08Final.isCompleted, 'M08 successfully completed upon clearing security perimeter');
     await clickResultContinue(page);
     await page.screenshot({ path: path.join(screenshotDir, '06_m08_black_ledger_verified.png') });
+
+    // -------------------------------------------------------------------------
+    // Milestone 6: M09 Night Shift VSS Facility Infiltration & CCTV Evidence
+    // -------------------------------------------------------------------------
+    console.log('\n  [Milestone 6] M09 Night Shift: VSS Infiltration, Terminal, CCTV modal, Police Alarm, Cordon escape');
+    await page.evaluate(() => {
+      window.game.debugMenu.warpToMission('M09', 3); // photograph_cctv
+      window.game.player.teleport(window.game.world.vssCCTVPos.clone(), 0);
+    });
+    await new Promise(r => setTimeout(r, 400));
+
+    // Photograph CCTV
+    await page.evaluate(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE', bubbles: true }));
+      window.game.update(0.016);
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE', bubbles: true }));
+    });
+    await new Promise(r => setTimeout(r, 500));
+
+    const m09Modal = await page.evaluate(() => {
+      const modal = document.getElementById('evidence-modal');
+      const title = document.getElementById('evidence-title') || document.querySelector('.evidence-title');
+      return {
+        isOpen: window.game.hud.isEvidenceOpen,
+        domVisible: modal && !modal.classList.contains('hidden'),
+        title: title ? title.innerText : ''
+      };
+    });
+    assert(m09Modal.isOpen && m09Modal.domVisible, 'M09 Albright & Drake CCTV evidence modal is displayed');
+    assert(m09Modal.title.includes('ALBRIGHT & DRAKE SURVEILLANCE CCTV'), `Evidence modal title matches CCTV (got "${m09Modal.title}")`);
+
+    await dismissEvidenceModal(page);
+
+    // Download security logs -> alarm trigger
+    await page.evaluate(() => {
+      window.game.player.teleport(window.game.world.vssTerminalPos.clone(), 0);
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE', bubbles: true }));
+      window.game.update(0.016);
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE', bubbles: true }));
+    });
+    await new Promise(r => setTimeout(r, 500));
+    await dismissDialogue(page);
+
+    const m09Alarm = await page.evaluate(() => ({
+      wantedLevel: window.game.policeMgr.wantedLevel,
+      isSirenActive: window.game.audio.isSirenActive,
+      objId: window.game.missionMgr.getCurrentObjective()?.id
+    }));
+    assert(m09Alarm.wantedLevel >= 2, 'M09 download logs escalated police wanted level to 2 stars');
+    assert(m09Alarm.isSirenActive === true, 'Police siren active during M09 cordon escape');
+    assert(m09Alarm.objId === 'escape_vss_cordon', 'Objective advanced to escape_vss_cordon');
+
+    // Escape cordon (>80m)
+    await page.evaluate(() => {
+      window.game.player.teleport(new window.THREE.Vector3(0, 0, 0), 0);
+      window.game.update(0.016);
+    });
+    await new Promise(r => setTimeout(r, 600));
+
+    const m09Complete = await page.evaluate(() => window.game.missionMgr.completedMissions.has('M09'));
+    assert(m09Complete, 'M09 successfully completed upon evading security cordon');
+    await clickResultContinue(page);
+    await page.screenshot({ path: path.join(screenshotDir, '07_m09_night_shift_verified.png') });
+
+    // -------------------------------------------------------------------------
+    // Milestone 7: M10 Ward Rail Yard Encounter, IA Dossier & Strategy Branching
+    // -------------------------------------------------------------------------
+    console.log('\n  [Milestone 7] M10 Ward: Rail yard meeting, Det. Ward dialogue, Adrian IA dossier, Strategy A choice, Mara debrief');
+    await page.evaluate(() => {
+      window.game.debugMenu.warpToMission('M10', 1); // confront_ward
+      window.game.player.teleport(window.game.world.detectiveWardPos.clone(), 0);
+    });
+    await new Promise(r => setTimeout(r, 400));
+
+    // Confront Ward
+    await page.evaluate(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF', bubbles: true }));
+      window.game.update(0.016);
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyF', bubbles: true }));
+    });
+    await new Promise(r => setTimeout(r, 400));
+    await dismissDialogue(page);
+
+    // Inspect Adrian's dossier
+    await page.evaluate(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE', bubbles: true }));
+      window.game.update(0.016);
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE', bubbles: true }));
+    });
+    await new Promise(r => setTimeout(r, 500));
+
+    const m10Modal = await page.evaluate(() => {
+      const modal = document.getElementById('evidence-modal');
+      const title = document.getElementById('evidence-title') || document.querySelector('.evidence-title');
+      return {
+        isOpen: window.game.hud.isEvidenceOpen,
+        domVisible: modal && !modal.classList.contains('hidden'),
+        title: title ? title.innerText : ''
+      };
+    });
+    assert(m10Modal.isOpen && m10Modal.domVisible, 'M10 Adrian IA Informant Dossier modal is displayed');
+    assert(m10Modal.title.includes('ADRIAN VOSS IA INFORMANT DOSSIER'), `Evidence modal title matches ADRIAN VOSS IA (got "${m10Modal.title}")`);
+
+    await dismissEvidenceModal(page);
+
+    // Choose Strategy A: Police IA Support [1]
+    await page.evaluate(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1', bubbles: true }));
+      window.game.update(0.016);
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Digit1', bubbles: true }));
+    });
+    await new Promise(r => setTimeout(r, 400));
+    await dismissDialogue(page);
+
+    const m10ChoiceState = await page.evaluate(() => ({
+      wardAlliance: window.game.wardAlliance,
+      m10Choice: window.game.m10Choice,
+      objId: window.game.missionMgr.getCurrentObjective()?.id
+    }));
+    assert(m10ChoiceState.wardAlliance === true, 'M10 Strategy A registered (wardAlliance === true)');
+    assert(m10ChoiceState.m10Choice === 'A', 'M10 Strategy A choice set (m10Choice === "A")');
+    assert(m10ChoiceState.objId === 'debrief_mara', 'Objective advanced to debrief_mara');
+
+    // Debrief Mara at Southside Diner
+    await page.evaluate(() => {
+      window.game.player.teleport(window.game.world.southsideDinerPos.clone(), 0);
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF', bubbles: true }));
+      window.game.update(0.016);
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyF', bubbles: true }));
+    });
+    await new Promise(r => setTimeout(r, 400));
+    await dismissDialogue(page);
+
+    const m10Complete = await page.evaluate(() => window.game.missionMgr.completedMissions.has('M10'));
+    assert(m10Complete, 'M10 successfully completed after Mara Vale debrief');
+    await clickResultContinue(page);
+    await page.screenshot({ path: path.join(screenshotDir, '08_m10_ward_verified.png') });
 
     // =========================================================================
     // FINAL CAMPAIGN REPORT & AUDIT

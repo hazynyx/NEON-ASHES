@@ -11,30 +11,33 @@
 ---
 
 ## 2. CURRENT DEVELOPMENT STATUS
-- **Overall Completion:** 80% (Phase 0 Foundation, Phase 1 Prototype, Act I Missions M01-M04, Act II Missions M05, M06, M07, and M08 Complete; code-quality / playability hardening pass done)
-- **Current Milestone:** Phase 3 / Act II: The Money Trail & Act III Setup (M01-M08 fully playable and chained).
-- **Current Focus:** Police Cruiser patrol/pursuit AI (`src/police/PoliceAI.ts`) and Act III climax planning.
+- **Overall Completion:** 90% (Phase 0 Foundation, Phase 1 Prototype, Act I Missions M01-M04, Act II Missions M05-M08, Police Pursuit AI & Siren System, Act III Missions M09 and M10 Complete; full 10-mission campaign chaining verified).
+- **Current Milestone:** Phase 4 / Act III: The Internal Affairs Alliance & Climax Setup (M01-M10 fully playable, verified, and chained).
+- **Current Focus:** Mission M11 preparation, performance optimization, and final polish.
 - **Last Completed:**
-  - **Code-Quality & Playability Hardening (2026-11-14):** Fixed modal/gameplay overlap, stale HUD listeners, save/load mission restoration, debug-menu stage mismatches, mission-chain timer races, interaction priority, aiming/map heading conventions, and made the M05 Meridian office, M08 Municipal Trust office, and Mara Vale's diner patio physically reachable. See Session 10 below.
-  - **Mission Failure on Player Death System (`src/missions/MissionManager.ts`, `src/core/Game.ts`, `src/ui/HUD.ts`):**
-    - Immediate mission termination upon player death (HP = 0) with `isMissionActive = false` and `lastFailedMission = { id, stageIndex }`.
-    - Hostile combatant purge via `enemyMgr.clear()`.
-    - Synthesized descending minor audio stinger in `AudioManager.playMissionFailed()`.
-    - Dedicated solid crimson `MISSION FAILED` modal with `RETRY MISSION` (warp to stage 0) and `ABANDON MISSION (FREE ROAM)` buttons.
-  - **Developer Debug Menu & Pause Menu Mutual Exclusivity (`src/ui/DebugMenu.ts`, `src/ui/PauseMenu.ts`, `src/core/Game.ts`):**
-    - Enforced strict mutual exclusivity between `F2`/`Backquote` and `Escape`/`KeyP`.
-    - Canvas click-to-lock pointer lock reacquisition listener.
-    - Start screen underlay hiding during debug warps to prevent prologue restarts.
-  - **Campaign Missions M06, M07, M08 Integration:**
-    - **M06 ("Bad Business"):** Eastline construction yard tailing, Dominic Alvarez payoff evidence photograph modal, Apex Land Holdings shell company discovery.
-    - **M07 ("Old Friends"):** Jonah's debt resolution with 3-way branching choice encounter (A: $2,000 cash debt payoff; B: syndicate ambush combat shootout; C: Vincent Drake harbor contraband cache retrieval).
-    - **M08 ("Paper Trail"):** Vespera Municipal Trust night infiltration, filing archive inspection, executive terminal 256-bit AES $4.2M wire transfer ledger modal, high-alert perimeter evasion.
-    - **E2E Campaign Test Suite (`scripts/test_e2e_campaign.js`):** 90/90 assertions passed (100% pass rate).
-- **Currently Broken:** None. All 8 missions and debug/failure systems verified in automated browser playtest (90/90 campaign assertions, 33/33 M08, 35/35 M06, M01/M02/death suites). Mission-blocking geometry issues in M05/M08 were fixed in Session 10.
+  - **Police Pursuit AI & Dual-Tone Siren System (`src/police/PoliceAI.ts`, `src/audio/AudioManager.ts`):**
+    - High-performance `PoliceCruiser` pursuit AI with roof aerodynamic red/blue emergency lightbars (alternating 8Hz flash), predictive lead steering, ramming acceleration, and building collision avoidance.
+    - Squad dispatch allocation by wanted star level (1 star = 1 cruiser, 2 stars = 2 cruisers + siren, 3+ stars = 3 cruisers).
+    - 65-meter visual perimeter tracking with 10-second evasion countdown timer and uplifting evasion chime (`AudioManager.playLosePolice()`). Evasion is guarded against mid-timer cruiser respawns.
+    - Dual-tone sawtooth wail siren modulated by 0.5Hz LFO (+/-160Hz depth) through 1400Hz lowpass filter with smooth ADSR attack and decay.
+  - **Mission M09 ("NIGHT SHIFT"):**
+    - VSS Strategic Security facility infiltration in West Industrial district (-120, 0, -80).
+    - Facility side delivery dock breach, server room terminal hack, and Albright & Drake CCTV surveillance photograph modal (`albright_drake_cctv`).
+    - Automated security alarm escalation dispatching 2-star police cordon pursuit with siren audio.
+    - High-speed vehicular escape (>80m) completing mission with +$2,200 cash reward.
+  - **Mission M10 ("WARD"):**
+    - Secret rendezvous at Eastline freight rail yard (75, 0, 85) with Story NPC Detective Marcus Ward (`detective_ward`).
+    - Internal Affairs informant dossier inspection modal (`adrian_informant_file`) revealing Adrian Voss was a confidential informant ("GREASEMONKEY").
+    - 2-Way strategic choice branching: Strategy A (Police IA Support, federal warrants) vs Strategy B (Rogue Vigilante, direct strike).
+    - Strategic debriefing with investigative journalist Mara Vale at Southside Diner, chaining into the Act III climax prelude.
+  - **Automated Verification Suites:**
+    - `scripts/test_police_ai.js`: 4/4 assertions passed (Initial state, 2-star pursuit, 10s evasion clearance, Debug menu wanted level toggle).
+    - `scripts/test_m09_m10.js`: All M09 and M10 objectives, evidence modals, choices, and completion verified.
+    - `scripts/test_e2e_campaign.js`: 114/114 assertions passed (100% pass rate) across full sequential chaining M01->M10 and all 7 milestone deep-progression suites.
+- **Currently Broken:** None. All 10 missions, police pursuits, evasion mechanics, evidence modals, and choice branches pass all automated browser tests.
 - **Next Tasks:**
-  1. Implement Police Pursuit AI (`src/police/PoliceAI.ts`):
-     - Police cruisers actively pursuing Kaleb upon reaching 2+ wanted stars with siren audio and roadblock tactics.
-  2. Implement Act III Climax Missions M09 ("Showdown at City Hall") & M10 ("The Docks Finale").
+  1. Implement Act III Climax Mission M11 ("BROADCAST") & M12 ("ENDGAME / SHOWDOWN").
+  2. Implement helicopter spotlight / air support for 4+ star pursuits.
 
 ---
 
@@ -52,13 +55,18 @@
 | NPC & Traffic AI | [COMPLETE] | Multi-lane civilian traffic with collision braking & carjacking + animated sidewalk pedestrians |
 | Combat & Enemy AI | [COMPLETE] | Marrow Syndicate enforcers, line-of-sight shooting, hit detection, flinch, death |
 | Weapons & Arsenal | [COMPLETE] | Service Pistol (12/clip) + 12G Tactical Shotgun (6/tube, spread pellets), hotkeys |
-| Police & Wanted System | [PARTIAL] | UI stars active upon crimes; patrol cruiser vehicle spawned |
-| Mission Engine & Objectives | [COMPLETE] | Data-driven framework with distance tracking and auto-triggers |
+| Police & Wanted System | [COMPLETE] | Multi-star pursuit cruiser dispatch, strobe lights, siren audio, 65m perimeter evasion countdown |
+| Mission Engine & Objectives | [COMPLETE] | Data-driven framework with distance tracking, choices, and auto-triggers |
 | Mission M01 — Home Again | [COMPLETE] | Playable start-to-finish with dialogue, evidence inspection, and reward |
 | Mission M02 — Old Debts | [COMPLETE] | Playable start-to-finish: Jonah dialogue, safe cracking, syndicate shootout, escape |
 | Mission M03 — The Harbor | [COMPLETE] | Playable start-to-finish: Pier 19, surveillance stakeout, courier pursuit, key retrieval |
 | Mission M04 — Cold Storage | [COMPLETE] | Playable start-to-finish: Warehouse 19 interior, manifest inspection, drive pickup, ambush, escape |
 | Mission M05 — The Journalist | [COMPLETE] | Playable start-to-finish: Southside Diner, Mara Vale dialogue, Meridian office infiltration, evidence |
+| Mission M06 — Bad Business | [COMPLETE] | Playable start-to-finish: Redevelopment tailing, bribe photograph modal, Apex shell company |
+| Mission M07 — Old Friends | [COMPLETE] | Playable start-to-finish: 3-way debt resolution branching (A: payoff, B: shootout, C: Drake job) |
+| Mission M08 — Paper Trail | [COMPLETE] | Playable start-to-finish: Municipal Trust infiltration, archive search, wire ledger modal, escape |
+| Mission M09 — Night Shift | [COMPLETE] | Playable start-to-finish: VSS facility breach, terminal access, CCTV modal, 2-star police evasion |
+| Mission M10 — Ward | [COMPLETE] | Playable start-to-finish: Rail yard rendezvous, Det. Ward IA dossier modal, Strategy A/B choice, Mara debrief |
 | UI & HUD (No Glassmorphism) | [COMPLETE] | Solid dark surfaces (`#0B0D0F`, `#15181B`, `#E58E26`), minimap, speedo, modals |
 | Developer Debug & Mission Warp Menu | [COMPLETE] | Dedicated developer console (`F2` / `~` / HUD `DEV [F2]`), mission warp, objective jump, fast travel to 11 POIs, cheats, spawner |
 | Pause Menu & System Hub | [COMPLETE] | Integrated hub (`ESC`/`P`) with tabs for Map, Log, Graphics, Settings, Save/Load, Controls |
@@ -123,15 +131,30 @@
   - Meet Mara Vale at the Southside Diner patio [COMPLETE]
   - Infiltrate Vespera Municipal Trust, search the archive, and download the Black Ledger wire transfers [COMPLETE]
   - Evade Vespera Security and complete mission & receive $3,000 + Act II finale fanfare [COMPLETE]
-- **M09–M30:** [NOT STARTED]
+- **M09 — Night Shift:** [COMPLETE]
+  - Drive to VSS Strategic Security facility in West Industrial [COMPLETE]
+  - Infiltrate facility via side delivery dock [COMPLETE]
+  - Access central security console in server room [COMPLETE]
+  - Photograph surveillance monitor showing Albright & Drake meeting [COMPLETE]
+  - Download encrypted facility access logs from server terminal [COMPLETE]
+  - Evade high-alert 2-star security cordon (>80m from facility) [COMPLETE]
+  - Complete mission & receive $2,200 + VSS Keycard + Climax Lead [COMPLETE]
+- **M10 — Ward:** [COMPLETE]
+  - Meet Detective Marcus Ward at secluded Eastline rail yard [COMPLETE]
+  - Confront Detective Ward near unmarked sedan [COMPLETE]
+  - Inspect Adrian's confidential VCPD IA informant dossier [COMPLETE]
+  - Choose strategy: [1] Hand over evidence (Police IA Support) | [2] Rogue Vigilante (Direct Strike) [COMPLETE]
+  - Debrief with Mara Vale to initiate final assault [COMPLETE]
+  - Complete mission & receive $2,500 + IA Dossier + Final Assault Unlocked [COMPLETE]
+- **M11–M30:** [NOT STARTED]
 
 ---
 
 ## 5. WORLD IMPLEMENTATION STATUS
 - **Vespera City Districts:**
-  - **Eastline / Southside (District 1):** [COMPLETE] Contains Lena's apartment building (128 Eastline), Adrian's old auto repair garage, Southside Diner (24h retro diner with neon and a walkable patio where Mara Vale stands), multi-lane avenue network, sidewalks, streetlights, and traffic.
-  - **Old Harbor (District 2):** [COMPLETE] Waterfront gantry crane, shipping container stacks, Pier 19 Warehouse 19 with interior and roll-up shutter.
-  - **Central Vesper Corridor:** [COMPLETE] Meridian Properties corporate tower with a hollow, walkable ground-floor archive lobby; Vespera Municipal Trust with a hollow ground-floor archive/terminal suite; Apex Land Holdings shell office.
+  - **Eastline / Southside (District 1):** [COMPLETE] Contains Lena's apartment building (128 Eastline), Adrian's old auto repair garage, Southside Diner (24h retro diner with neon and a walkable patio where Mara Vale stands), Eastline freight rail yard (meeting point with Det. Ward), multi-lane avenue network, sidewalks, streetlights, and traffic.
+  - **Old Harbor (District 2):** [COMPLETE] Waterfront gantry crane, shipping container stacks, Pier 19 Warehouse 19 with interior and roll-up shutter, Harbor Depot contraband cache.
+  - **Central Vesper Corridor:** [COMPLETE] Meridian Properties corporate tower with a hollow, walkable ground-floor archive lobby; Vespera Municipal Trust with a hollow ground-floor archive/terminal suite; Apex Land Holdings shell office; VSS Strategic Security facility (titanium shell, server room, cyan CCTV monitor).
   - **Redwater / North Heights / Silver Coast:** [NOT STARTED]
 
 ---
@@ -143,6 +166,9 @@
 - `src/core/GameState.ts` — Game mode state machine (Free Roam, Mission, Vehicle, Dialogue)
 - `src/core/InputManager.ts` — Unified keyboard, mouse, and Pointer Lock API manager
 - `src/core/SaveSystem.ts` — Persistent state storage for player stats and mission progression
+- `src/police/PoliceAI.ts` — Police pursuit cruiser AI, dynamic squad dispatch, and visual evasion tracker
+- `src/missions/data/M09_NightShift.ts` — Mission M09 data (VSS facility breach, CCTV evidence modal, 2-star escape)
+- `src/missions/data/M10_Ward.ts` — Mission M10 data (Det. Ward encounter, Adrian IA dossier, strategy branching)
 - `src/rendering/Renderer.ts` — Three.js WebGL renderer setup & tone mapping
 - `src/rendering/Camera.ts` — Third-person follow camera with aiming zoom and vehicle chase mode
 - `src/rendering/Lighting.ts` — Directional sun/moon with day/night cycle and shadow mapping
@@ -399,5 +425,36 @@
   - Debug warps now clean up open result/evidence/WASTED overlays and revive the player, so warping cannot leave the simulation frozen.
 - **Save/Load Is Mission-Aware:**
   - Loading restores the active mission's real objective array, interior mode, heading, weapons, time of day, and camera instead of applying a saved index to an unrelated stale mission.
+- **Session 11 (2026-11-29): Police Pursuit AI & Act III Missions M09/M10 Integration:**
+  - **Police Pursuit AI & Siren System (`src/police/PoliceAI.ts`, `src/audio/AudioManager.ts`):**
+    - High-performance `PoliceCruiser` pursuit AI with roof-mounted alternating red/blue emergency strobe lights (8Hz rate) and point lighting.
+    - Predictive vehicle pursuit steering with lead angle target estimation, speed matching, ramming acceleration, and obstacle/building collision avoidance.
+    - Scaled squad allocation by wanted star level (1 star = 1 cruiser, 2 stars = 2 cruisers + siren, 3+ stars = 3 cruisers).
+    - 65-meter line-of-sight perimeter evasion check with 10-second evasion countdown timer. Guarded reinforcement dispatch with `!this.isEvading` so cruisers do not respawn during evasion countdown.
+    - Dual-tone sawtooth wail siren modulated by 0.5Hz LFO (+/-160Hz depth) through 1400Hz lowpass filter with smooth ADSR attack and decay.
+    - Uplifting three-note arpeggio evasion chime `AudioManager.playLosePolice()`.
+  - **Mission M09 ("NIGHT SHIFT"):**
+    - VSS Strategic Security facility infiltration in West Industrial district `(-120, 0, -80)`.
+    - Server console terminal hack and Albright & Drake CCTV surveillance photograph modal (`albright_drake_cctv`).
+    - Automated security alarm escalation dispatching 2-star police pursuit with siren audio.
+    - High-speed vehicular escape (>80m) completing mission with +$2,200 cash reward.
+  - **Mission M10 ("WARD"):**
+    - Secret rendezvous at Eastline freight rail yard `(75, 0, 85)` with Story NPC Detective Marcus Ward (`detective_ward`).
+    - Internal Affairs informant dossier inspection modal (`adrian_informant_file`) revealing Adrian Voss was a confidential informant ("GREASEMONKEY").
+    - 2-Way strategic choice branching: Strategy A (Police IA Support, federal warrants) vs Strategy B (Rogue Vigilante, direct strike).
+    - Strategic debriefing with investigative journalist Mara Vale at Southside Diner, chaining into the Act III climax prelude.
+  - **Automated Verification Suites:**
+    - `scripts/test_police_ai.js`: 4/4 assertions passed.
+    - `scripts/test_m09_m10.js`: All M09 and M10 objectives, evidence modals, choices, and completion verified.
+    - `scripts/test_e2e_campaign.js`: 114/114 assertions passed (100% pass rate) across full sequential chaining M01->M10 and all 7 milestone deep-progression suites.
+  - `npm run build` passes clean (921.39 kB / 237.02 kB gzip).
+
+---
+
+## 8. ACTIVE HANDOFF NOTES
+- **Full Campaign Progression (M01 through M10) Complete & Verified:**
+  - Sequential chaining automatically starts the next mission upon completion (M01 -> M02 -> M03 -> M04 -> M05 -> M06 -> M07 -> M08 -> M09 -> M10).
+  - All 10 missions registered in Debug Menu (`F2`) with instant stage warps, setups, and fast travel.
+  - Police Pursuit AI dispatches cruisers and sirens dynamically across free roam and mission events.
 - **Next Task:**
-  - Implement Police Pursuit AI (`src/police/PoliceAI.ts`) with 2+ star pursuit behavior, siren audio, and roadblocks; then Act III Missions M09–M10.
+  - Implement Act III Climax Mission M11 ("BROADCAST") & M12 ("ENDGAME / SHOWDOWN").

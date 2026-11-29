@@ -30,6 +30,10 @@ export class MissionManager {
     this.eventBus.emit('mission:start', { mission });
   }
 
+  public get currentObjective(): MissionObjective | null {
+    return this.getCurrentObjective();
+  }
+
   public getCurrentObjective(): MissionObjective | null {
     if (!this.currentMission || !this.isMissionActive) return null;
     return this.currentMission.objectives[this.currentObjectiveIndex] || null;

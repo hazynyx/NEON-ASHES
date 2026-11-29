@@ -58,12 +58,17 @@ export class DialogueManager {
 
   public advance(): void {
     if (!this.isActive) return;
+
     this.lineIndex++;
     if (this.lineIndex >= this.currentLines.length) {
       this.endDialogue();
     } else {
       this.showCurrentLine();
     }
+  }
+
+  public advanceDialogue(): void {
+    this.advance();
   }
 
   public endDialogue(): void {

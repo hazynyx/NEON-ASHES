@@ -9,6 +9,8 @@ import { createMission05Data } from '../missions/data/M05_TheJournalist.ts';
 import { createMission06Data } from '../missions/data/M06_BadBusiness.ts';
 import { createMission07Data } from '../missions/data/M07_OldFriends.ts';
 import { createMission08Data } from '../missions/data/M08_PaperTrail.ts';
+import { createMission09Data } from '../missions/data/M09_NightShift.ts';
+import { createMission10Data } from '../missions/data/M10_Ward.ts';
 
 interface MissionDef {
   id: string;
@@ -510,6 +512,108 @@ export class DebugMenu {
             }
           }
         ]
+      },
+      M09: {
+        id: 'M09',
+        name: 'NIGHT SHIFT (Act III // VSS Security Facility & CCTV Infiltration)',
+        createData: (g) =>
+          createMission09Data(
+            g.world.vssFacilityPos,
+            g.world.vssTerminalPos,
+            g.world.vssCCTVPos
+          ),
+        stages: [
+          {
+            id: 'drive_to_vss',
+            label: '1. Drive to VSS Strategic Security Facility',
+            warpPos: new THREE.Vector3(-120, 0, -35),
+            heading: 0
+          },
+          {
+            id: 'infiltrate_facility',
+            label: '2. Infiltrate Side Delivery Dock',
+            warpPos: new THREE.Vector3(-124, 0, -88),
+            heading: 0
+          },
+          {
+            id: 'access_terminal',
+            label: '3. Infiltrate Server Hub & Central Console',
+            warpPos: new THREE.Vector3(-125, 0, -93),
+            heading: 0,
+            setup: (g) => {
+              g.lighting.timeOfDay = 2.5;
+            }
+          },
+          {
+            id: 'photograph_cctv',
+            label: '4. Photograph Surveillance Monitor (Albright & Drake)',
+            warpPos: new THREE.Vector3(-122, 0, -96),
+            heading: 0,
+            setup: (g) => {
+              g.lighting.timeOfDay = 2.5;
+            }
+          },
+          {
+            id: 'download_security_logs',
+            label: '5. Download Facility Wire Logs',
+            warpPos: new THREE.Vector3(-125, 0, -93),
+            heading: 0,
+            setup: (g) => {
+              g.lighting.timeOfDay = 2.5;
+            }
+          },
+          {
+            id: 'escape_vss_cordon',
+            label: '6. Evade Police & VSS Security Cordon (>80m)',
+            warpPos: new THREE.Vector3(-120, 0, -75),
+            heading: 0,
+            setup: (g) => {
+              g.lighting.timeOfDay = 2.5;
+              g.policeMgr.setWantedLevel(2);
+            }
+          }
+        ]
+      },
+      M10: {
+        id: 'M10',
+        name: 'WARD (Act III // Det. Marcus Ward & Adrian\'s Dossier)',
+        createData: (g) =>
+          createMission10Data(
+            g.world.railYardPos,
+            g.world.detectiveWardPos
+          ),
+        stages: [
+          {
+            id: 'drive_to_railyard',
+            label: '1. Drive to Eastline Freight Rail Yard',
+            warpPos: new THREE.Vector3(75, 0, 45),
+            heading: 0
+          },
+          {
+            id: 'confront_ward',
+            label: '2. Speak with Det. Marcus Ward',
+            warpPos: new THREE.Vector3(78, 0, 85),
+            heading: 0
+          },
+          {
+            id: 'inspect_adrian_file',
+            label: '3. Inspect Adrian\'s IA Informant Dossier',
+            warpPos: new THREE.Vector3(78, 0, 86),
+            heading: 0
+          },
+          {
+            id: 'decide_cooperation',
+            label: '4. Strategy Choice: [1] Police Support | [2] Rogue Vigilante',
+            warpPos: new THREE.Vector3(78, 0, 86),
+            heading: 0
+          },
+          {
+            id: 'debrief_mara',
+            label: '5. Debrief with Mara Vale at Southside Diner',
+            warpPos: new THREE.Vector3(48, 0, 48),
+            heading: 0
+          }
+        ]
       }
     };
   }
@@ -614,6 +718,18 @@ export class DebugMenu {
         name: 'Vespera Municipal Trust (M08 Infiltration)',
         category: 'Central',
         pos: new THREE.Vector3(-35, 0, -130),
+        heading: 0
+      },
+      {
+        name: 'VSS Strategic Security (M09 Infiltration)',
+        category: 'Industrial',
+        pos: new THREE.Vector3(-120, 0, -65),
+        heading: 0
+      },
+      {
+        name: 'Eastline Freight Rail Yard (M10 Ward Meeting)',
+        category: 'Eastline',
+        pos: new THREE.Vector3(75, 0, 72),
         heading: 0
       }
     ];
@@ -777,8 +893,7 @@ export class DebugMenu {
     wantedButtons.forEach(btn => {
       btn.addEventListener('click', () => {
         const stars = parseInt((btn as HTMLElement).dataset.wanted || '0', 10);
-        this.game.hud.setWantedStars(stars);
-        this.game.hud.showNotification(`Wanted Level set to ${stars} Star(s)`);
+        this.game.policeMgr.setWantedLevel(stars);
       });
     });
 

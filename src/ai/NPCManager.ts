@@ -23,6 +23,8 @@ export class NPC {
   // Limbs for walking
   private leftLeg!: THREE.Group;
   private rightLeg!: THREE.Group;
+  private leftArm?: THREE.Group;
+  private rightArm?: THREE.Group;
   private animTimer: number = 0;
 
   constructor(scene: THREE.Scene, data: NPCData) {
@@ -43,6 +45,10 @@ export class NPC {
   private buildNPCMesh(): void {
     if (this.data.id === 'jonah_reyes') {
       this.buildJonahMesh();
+      return;
+    }
+    if (this.data.id === 'detective_ward') {
+      this.buildWardMesh();
       return;
     }
 
@@ -204,6 +210,97 @@ export class NPC {
     const rightBoot = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.15, 0.28), bootsMat);
     rightBoot.position.set(0, -0.68, 0.04);
     this.rightLeg.add(rightBoot);
+    this.mesh.add(this.rightLeg);
+  }
+
+  private buildWardMesh(): void {
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xd2a078, roughness: 0.8 });
+    const coatMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7, metalness: 0.1 }); // Noir dark navy overcoat
+    const shirtMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.5 }); // White dress shirt
+    const tieMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.6 }); // Crimson tie
+    const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 }); // Charcoal suit trousers
+    const shoesMat = new THREE.MeshStandardMaterial({ color: 0x020617, roughness: 0.3, metalness: 0.4 }); // Polished oxfords
+    const badgeMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.9, roughness: 0.2 }); // Gold IA shield
+
+    // 1. Torso & Overcoat
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.74, 0.3), coatMat);
+    torso.position.y = 1.15;
+    torso.castShadow = true;
+    this.mesh.add(torso);
+
+    // Trench coat lower flap
+    const coatFlap = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.48, 0.32), coatMat);
+    coatFlap.position.y = 0.65;
+    this.mesh.add(coatFlap);
+
+    // Shirt & Tie V-cut
+    const shirtV = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.25, 0.05), shirtMat);
+    shirtV.position.set(0, 1.35, 0.16);
+    this.mesh.add(shirtV);
+
+    const tie = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.04), tieMat);
+    tie.position.set(0, 1.25, 0.18);
+    this.mesh.add(tie);
+
+    // Gold IA Detective Shield Badge on left chest
+    const badge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.03), badgeMat);
+    badge.position.set(-0.16, 1.32, 0.17);
+    this.mesh.add(badge);
+
+    // 2. Head & Fedora Hat
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.28, 0.26), skinMat);
+    head.position.y = 1.64;
+    head.castShadow = true;
+    this.mesh.add(head);
+
+    // Fedora Brim
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.04, 16), coatMat);
+    brim.position.y = 1.76;
+    this.mesh.add(brim);
+
+    // Fedora Crown
+    const crown = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.18, 0.28), coatMat);
+    crown.position.y = 1.86;
+    this.mesh.add(crown);
+
+    // 3. Arms
+    const armGeo = new THREE.BoxGeometry(0.18, 0.64, 0.18);
+    this.leftArm = new THREE.Group();
+    this.leftArm.position.set(-0.38, 1.4, 0);
+    const leftArmMesh = new THREE.Mesh(armGeo, coatMat);
+    leftArmMesh.position.y = -0.3;
+    leftArmMesh.castShadow = true;
+    this.leftArm.add(leftArmMesh);
+    this.mesh.add(this.leftArm);
+
+    this.rightArm = new THREE.Group();
+    this.rightArm.position.set(0.38, 1.4, 0);
+    const rightArmMesh = new THREE.Mesh(armGeo, coatMat);
+    rightArmMesh.position.y = -0.3;
+    rightArmMesh.castShadow = true;
+    this.rightArm.add(rightArmMesh);
+    this.mesh.add(this.rightArm);
+
+    // 4. Legs & Shoes
+    const legGeo = new THREE.BoxGeometry(0.22, 0.68, 0.24);
+    this.leftLeg = new THREE.Group();
+    this.leftLeg.position.set(-0.15, 0.7, 0);
+    const leftLegMesh = new THREE.Mesh(legGeo, pantsMat);
+    leftLegMesh.position.y = -0.35;
+    this.leftLeg.add(leftLegMesh);
+    const leftShoe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.28), shoesMat);
+    leftShoe.position.set(0, -0.68, 0.04);
+    this.leftLeg.add(leftShoe);
+    this.mesh.add(this.leftLeg);
+
+    this.rightLeg = new THREE.Group();
+    this.rightLeg.position.set(0.15, 0.7, 0);
+    const rightLegMesh = new THREE.Mesh(legGeo, pantsMat);
+    rightLegMesh.position.y = -0.35;
+    this.rightLeg.add(rightLegMesh);
+    const rightShoe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.28), shoesMat);
+    rightShoe.position.set(0, -0.68, 0.04);
+    this.rightLeg.add(rightShoe);
     this.mesh.add(this.rightLeg);
   }
 
@@ -377,6 +474,30 @@ export class NPCManager {
       ]
     });
     this.npcs.push(maraVale);
+
+    // 4. Story NPC: Detective Marcus Ward at Eastline Freight Rail Yard
+    const detWard = new NPC(this.scene, {
+      id: 'detective_ward',
+      name: 'Det. Marcus Ward',
+      isStoryNPC: true,
+      position: new THREE.Vector3(78, 0, 88),
+      heading: 0,
+      dialogue: [
+        {
+          speaker: 'DET. MARCUS WARD',
+          text: "Hold it right there, Voss. Internal Affairs. Keep your hands where I can see them."
+        },
+        {
+          speaker: 'KALEB',
+          text: "Internal Affairs? The city's burning from Albright's kickbacks and you're tracking me?"
+        },
+        {
+          speaker: 'DET. MARCUS WARD',
+          text: "I've been trying to bring Albright and Drake down for two years. Adrian was my key operative on the inside."
+        }
+      ]
+    });
+    this.npcs.push(detWard);
 
     // 3. Ambient Pedestrians around Eastline sidewalks
     const pedestrianSpawns = [

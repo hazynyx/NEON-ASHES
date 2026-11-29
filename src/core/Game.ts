@@ -24,6 +24,9 @@ import { createMission05Data } from '../missions/data/M05_TheJournalist.ts';
 import { createMission06Data } from '../missions/data/M06_BadBusiness.ts';
 import { createMission07Data } from '../missions/data/M07_OldFriends.ts';
 import { createMission08Data } from '../missions/data/M08_PaperTrail.ts';
+import { createMission09Data } from '../missions/data/M09_NightShift.ts';
+import { createMission10Data } from '../missions/data/M10_Ward.ts';
+import { PoliceManager } from '../police/PoliceAI.ts';
 import { DestinationMarker } from '../world/DestinationMarker.ts';
 import { NarrationManager } from '../audio/NarrationManager.ts';
 import { PauseMenu } from '../ui/PauseMenu.ts';
@@ -51,6 +54,7 @@ export class Game {
   public enemyMgr: EnemyManager;
   public destinationMarker: DestinationMarker;
   public canvas: HTMLCanvasElement;
+  public policeMgr: PoliceManager;
 
   // Interior apartment state for M01
   public isInApartmentInterior: boolean = false;
@@ -73,6 +77,14 @@ export class Game {
   public drakeAlliance: boolean = false;
   public m07Choice: 'A' | 'B' | 'C' | null = null;
   public m07DebtAmount: number = 2000;
+
+  // Mission M09: NIGHT SHIFT World-State Flags
+  public cctvSecured: boolean = false;
+
+  // Mission M10: WARD World-State Flags
+  public wardAlliance: boolean = false;
+  public vigilantePath: boolean = false;
+  public m10Choice: 'A' | 'B' | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -106,6 +118,7 @@ export class Game {
 
     this.missionMgr = new MissionManager(this.audio, this.world.lenaApartmentPos);
     this.destinationMarker = new DestinationMarker(this.scene);
+    this.policeMgr = new PoliceManager(this.scene, this.audio, this.hud, this.vehicleMgr);
 
     this.pauseMenu = new PauseMenu(
       this.player,
@@ -134,6 +147,8 @@ export class Game {
     (window as any).createMission02Data = createMission02Data;
     (window as any).createMission07Data = createMission07Data;
     (window as any).createMission08Data = createMission08Data;
+    (window as any).createMission09Data = createMission09Data;
+    (window as any).createMission10Data = createMission10Data;
     (window as any).startMission07 = () => this.startMission07();
     (window as any).debugMenu = this.debugMenu;
   }
@@ -360,20 +375,58 @@ export class Game {
               {
                 speaker: 'KALEB (INTERNAL)',
                 text: "Four point two million dollars... Albright and Drake bought half the city with stolen tax funds.",
-                delayAfter: 700
-              },
-              {
-                speaker: 'KALEB (INTERNAL)',
-                text: "Lena didn't run away. She was digging straight into the heart of this syndicate. Now I have the leverage to bring them all down.",
                 delayAfter: 600
               },
               {
                 speaker: 'MARA VALE (RADIO)',
-                text: "Kaleb! You got the ledger! This breaks Albright's syndicate wide open. Act II complete!",
+                text: "Kaleb! Albright's private security contractor (VSS) holds the master surveillance archives. We need the CCTV tapes from their West Industrial compound.",
                 delayAfter: 600
               }
             ]);
-            this.hud.showNotification('CAMPAIGN ACT II COMPLETE — FREE ROAM UNLOCKED');
+            setTimeout(() => {
+              this.missionMgr.startMission(
+                createMission09Data(
+                  this.world.vssFacilityPos,
+                  this.world.vssTerminalPos,
+                  this.world.vssCCTVPos
+                )
+              );
+            }, 800);
+          } else if (mission.id === 'M09') {
+            this.narrationMgr.queueNarrations([
+              {
+                speaker: 'KALEB (INTERNAL)',
+                text: "I got the CCTV recording of Albright and Drake. The alarms are blaring across the industrial sector.",
+                delayAfter: 600
+              },
+              {
+                speaker: 'DETECTIVE WARD (PAGER)',
+                text: "Kaleb Voss. Detective Marcus Ward, Internal Affairs. Stop running. Meet me under the Eastline rail overpass.",
+                delayAfter: 600
+              }
+            ]);
+            setTimeout(() => {
+              this.missionMgr.startMission(
+                createMission10Data(
+                  this.world.railYardPos,
+                  this.world.detectiveWardPos
+                )
+              );
+            }, 800);
+          } else if (mission.id === 'M10') {
+            this.narrationMgr.queueNarrations([
+              {
+                speaker: 'KALEB (INTERNAL)',
+                text: "Adrian died keeping Lena safe. The truth is out. Tonight, Vespera City belongs to the people.",
+                delayAfter: 700
+              },
+              {
+                speaker: 'MARA VALE (RADIO)',
+                text: "The special report is airing on every network. Warrants have been issued for Albright and Drake! Act III Climax Complete!",
+                delayAfter: 600
+              }
+            ]);
+            this.hud.showNotification('CAMPAIGN ACT III COMPLETE — VESPERA LIBERATED');
           }
         });
       });
@@ -507,6 +560,17 @@ export class Game {
           this.world.financeOfficePos,
           this.world.financeArchivePos,
           this.world.financeTerminalPos
+        );
+      case 'M09':
+        return createMission09Data(
+          this.world.vssFacilityPos,
+          this.world.vssTerminalPos,
+          this.world.vssCCTVPos
+        );
+      case 'M10':
+        return createMission10Data(
+          this.world.railYardPos,
+          this.world.detectiveWardPos
         );
       default:
         return null;
@@ -723,9 +787,15 @@ export class Game {
     // 4. Update Player
     this.player.update(deltaTime, this.input, this.camera, this.world.colliders, this.scene);
 
-    // 5. Update NPCs & Enemies
+    // 5. Update NPCs, Enemies & Police Pursuit AI
     this.npcMgr.update(deltaTime, this.player, this.input);
     this.enemyMgr.update(deltaTime, this.player);
+    this.policeMgr.update(
+      deltaTime,
+      this.player,
+      this.vehicleMgr.activeVehicle,
+      this.world.colliders
+    );
 
     // 6. Update Camera
     const isDriving = !!this.vehicleMgr.activeVehicle;
@@ -935,6 +1005,45 @@ export class Game {
         const dist = this.player.position.distanceTo(this.world.financeTerminalPos);
         if (dist < 4.5) {
           return { text: "Download Wire Transfer Ledger", key: 'E' };
+        }
+      }
+
+      // Mission M09 specific interaction prompts
+      if (currentObj.id === 'infiltrate_facility') {
+        const sideDockPos = new THREE.Vector3(this.world.vssFacilityPos.x - 4, 0, this.world.vssFacilityPos.z - 8);
+        if (this.player.position.distanceTo(sideDockPos) < 5.0) {
+          return { text: "Infiltrate VSS Side Dock", key: 'E' };
+        }
+      } else if (currentObj.id === 'access_terminal' && this.missionMgr.currentMission?.id === 'M09') {
+        if (this.player.position.distanceTo(this.world.vssTerminalPos) < 5.0) {
+          return { text: "Access Security Server Console", key: 'E' };
+        }
+      } else if (currentObj.id === 'photograph_cctv') {
+        if (this.player.position.distanceTo(this.world.vssCCTVPos) < 5.0) {
+          return { text: "Photograph Surveillance Monitor", key: 'E' };
+        }
+      } else if (currentObj.id === 'download_security_logs') {
+        if (this.player.position.distanceTo(this.world.vssTerminalPos) < 5.0) {
+          return { text: "Download Access Records", key: 'E' };
+        }
+      }
+
+      // Mission M10 specific interaction prompts
+      if (currentObj.id === 'confront_ward') {
+        if (this.player.position.distanceTo(this.world.detectiveWardPos) < 5.0) {
+          return { text: "Speak with Detective Ward", key: 'F' };
+        }
+      } else if (currentObj.id === 'inspect_adrian_file') {
+        if (this.player.position.distanceTo(this.world.detectiveWardPos) < 5.0) {
+          return { text: "Inspect Adrian's IA Dossier", key: 'E' };
+        }
+      } else if (currentObj.id === 'decide_cooperation') {
+        if (this.player.position.distanceTo(this.world.detectiveWardPos) < 6.0) {
+          return { text: "[1] Police IA Support | [2] Rogue Vigilante", key: '1-2' };
+        }
+      } else if (currentObj.id === 'debrief_mara' && this.missionMgr.currentMission?.id === 'M10') {
+        if (this.player.position.distanceTo(this.world.southsideDinerPos) < 6.0) {
+          return { text: "Debrief with Mara Vale", key: 'F' };
         }
       }
     }
@@ -1776,6 +1885,236 @@ export class Game {
       const distFromOffice = this.player.position.distanceTo(this.world.financeOfficePos);
       if (distFromOffice > 75.0) {
         this.missionMgr.advanceObjective(); // Completes M08!
+      }
+    }
+
+    // ==========================================
+    // Mission M09: NIGHT SHIFT (VSS Facility Infiltration)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'M09') {
+      // Stage 1: infiltrate_facility
+      if (currentObj.id === 'infiltrate_facility') {
+        const sideDockPos = new THREE.Vector3(this.world.vssFacilityPos.x - 4, 0, this.world.vssFacilityPos.z - 8);
+        if (this.player.position.distanceTo(sideDockPos) < 5.0 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.audio.playDoorSlam();
+          this.lighting.timeOfDay = 2.5; // Security night lighting
+          this.lighting.update(0, this.player.position);
+
+          this.narrationMgr.queueNarrations([
+            {
+              speaker: 'KALEB (INTERNAL)',
+              text: "Inside the VSS compound. Heavy surveillance grid active. The server hub is down the eastern corridor.",
+              delayAfter: 500
+            }
+          ]);
+          this.missionMgr.advanceObjective(); // Proceeds to access_terminal
+        }
+      }
+
+      // Stage 2: access_terminal
+      if (currentObj.id === 'access_terminal') {
+        const dist = this.player.position.distanceTo(this.world.vssTerminalPos);
+        if (dist < 4.5 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.audio.playUIClick();
+          this.audio.playRadioClick();
+
+          this.narrationMgr.queueNarrations([
+            {
+              speaker: 'KALEB (INTERNAL)',
+              text: "Terminal unlocked. Look at the live CCTV monitor feed on the adjacent console...",
+              delayAfter: 500
+            }
+          ]);
+          this.missionMgr.advanceObjective(); // Proceeds to photograph_cctv
+        }
+      }
+
+      // Stage 3: photograph_cctv
+      if (currentObj.id === 'photograph_cctv') {
+        const dist = this.player.position.distanceTo(this.world.vssCCTVPos);
+        if (dist < 4.5 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.audio.playUIClick();
+
+          this.input.exitPointerLock();
+          this.hud.showEvidence('albright_drake_cctv', () => {
+            this.input.requestPointerLock();
+            this.cctvSecured = true;
+            this.missionMgr.advanceObjective(); // Proceeds to download_security_logs
+          });
+        }
+      }
+
+      // Stage 4: download_security_logs
+      if (currentObj.id === 'download_security_logs') {
+        const dist = this.player.position.distanceTo(this.world.vssTerminalPos);
+        if (dist < 4.5 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.audio.playRadioClick();
+
+          // Trigger compound security alarm and dispatch police pursuit!
+          this.enemyMgr.clear();
+          this.enemyMgr.spawnEnemies([
+            new THREE.Vector3(-115, 0, -70),
+            new THREE.Vector3(-128, 0, -70)
+          ]);
+
+          this.policeMgr.setWantedLevel(2); // Activates sirens and patrol cruisers
+
+          this.dialogueMgr.startDialogue([
+            {
+              speaker: 'VSS AUTOMATED ALARM',
+              text: "SECURITY CODE RED: Unauthorized archive extraction! Police tactical dispatch notified!"
+            },
+            {
+              speaker: 'KALEB',
+              text: "Logs downloaded! The entire compound is locked down. Evacuate through the outer gates!"
+            }
+          ]);
+
+          this.missionMgr.advanceObjective(); // Proceeds to escape_vss_cordon
+        }
+      }
+
+      // Stage 5: escape_vss_cordon
+      if (currentObj.id === 'escape_vss_cordon') {
+        const dist = this.player.position.distanceTo(this.world.vssFacilityPos);
+        if (dist > 80.0) {
+          this.missionMgr.advanceObjective(); // Completes M09!
+        }
+      }
+    }
+
+    // ==========================================
+    // Mission M10: WARD (Internal Affairs Encounter & Adrian's Dossier)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'M10') {
+      // Stage 1: confront_ward
+      if (currentObj.id === 'confront_ward') {
+        const dist = this.player.position.distanceTo(this.world.detectiveWardPos);
+        if (dist < 5.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+          this.input.consumeKey('KeyF');
+          this.input.consumeKey('KeyE');
+          this.audio.playUIClick();
+
+          this.dialogueMgr.startDialogue([
+            {
+              speaker: 'DET. MARCUS WARD',
+              text: "Easy, Kaleb. Keep both hands where I can see them. I'm Marcus Ward, VCPD Internal Affairs."
+            },
+            {
+              speaker: 'KALEB',
+              text: "Internal Affairs? My sister uncovered a $4.2M embezzlement scheme tying Albright to Drake, and you people did nothing."
+            },
+            {
+              speaker: 'DET. MARCUS WARD',
+              text: "Because Drake owns Chief Harlan and half the commissioners. Adrian wasn't a crooked mechanic, Kaleb. He was my confidential informant."
+            },
+            {
+              speaker: 'KALEB',
+              text: "Adrian was working with the police?!"
+            },
+            {
+              speaker: 'DET. MARCUS WARD',
+              text: "He kept detailed logs on Albright's shell companies to keep Lena safe. Here's his sealed IA dossier. Read it."
+            }
+          ], () => {
+            this.missionMgr.advanceObjective(); // Proceeds to inspect_adrian_file
+          });
+        }
+      }
+
+      // Stage 2: inspect_adrian_file
+      if (currentObj.id === 'inspect_adrian_file') {
+        const dist = this.player.position.distanceTo(this.world.detectiveWardPos);
+        if (dist < 5.0 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.audio.playUIClick();
+
+          this.input.exitPointerLock();
+          this.hud.showEvidence('adrian_informant_file', () => {
+            this.input.requestPointerLock();
+            this.missionMgr.advanceObjective(); // Proceeds to decide_cooperation
+          });
+        }
+      }
+
+      // Stage 3: decide_cooperation
+      if (currentObj.id === 'decide_cooperation') {
+        const dist = this.player.position.distanceTo(this.world.detectiveWardPos);
+        if (dist < 6.0) {
+          const chose1 = this.input.isKeyPressed('Digit1') || this.input.isKeyPressed('Numpad1') || this.input.isKeyDown('Digit1');
+          const chose2 = this.input.isKeyPressed('Digit2') || this.input.isKeyPressed('Numpad2') || this.input.isKeyDown('Digit2');
+
+          if (chose1) {
+            this.input.consumeKey('Digit1');
+            this.input.consumeKey('Numpad1');
+            this.audio.playUIClick();
+            this.wardAlliance = true;
+            this.m10Choice = 'A';
+
+            this.dialogueMgr.startDialogue([
+              {
+                speaker: 'KALEB',
+                text: "Here's the wire transfer ledger and the CCTV video of Albright handing off the bonds. Let's take them down together."
+              },
+              {
+                speaker: 'DET. MARCUS WARD',
+                text: "Good man. With this proof, I'm issuing federal arrest warrants and mobilizing a clean tactical unit. Meet Mara, prepare for the broadcast."
+              }
+            ], () => {
+              this.missionMgr.advanceObjective(); // Proceeds to debrief_mara
+            });
+          } else if (chose2) {
+            this.input.consumeKey('Digit2');
+            this.input.consumeKey('Numpad2');
+            this.audio.playUIClick();
+            this.vigilantePath = true;
+            this.m10Choice = 'B';
+
+            this.dialogueMgr.startDialogue([
+              {
+                speaker: 'KALEB',
+                text: "I'm keeping the original files. Albright and Drake don't belong in a courtroom — they belong in the ground."
+              },
+              {
+                speaker: 'DET. MARCUS WARD',
+                text: "Going rogue? If you do this alone, I can't protect you from VCPD. Watch your back out there, Voss."
+              }
+            ], () => {
+              this.missionMgr.advanceObjective(); // Proceeds to debrief_mara
+            });
+          }
+        }
+      }
+
+      // Stage 4: debrief_mara
+      if (currentObj.id === 'debrief_mara') {
+        const dist = this.player.position.distanceTo(this.world.southsideDinerPos);
+        if (dist < 6.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+          this.input.consumeKey('KeyF');
+          this.input.consumeKey('KeyE');
+          this.audio.playUIClick();
+
+          this.dialogueMgr.startDialogue([
+            {
+              speaker: 'MARA VALE',
+              text: "Kaleb! You talked to Ward... Adrian was Internal Affairs all along?"
+            },
+            {
+              speaker: 'KALEB',
+              text: "Everything connects. Adrian sacrificed himself to buy Lena time. Now we finish what they started."
+            },
+            {
+              speaker: 'MARA VALE',
+              text: "The special report is uploaded to the transmission towers. Tonight, Albright and Drake's empire falls!"
+            }
+          ], () => {
+            this.missionMgr.advanceObjective(); // Completes M10!
+          });
+        }
       }
     }
   }

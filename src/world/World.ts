@@ -47,6 +47,15 @@ export class World {
   public financeArchivePos: THREE.Vector3 = new THREE.Vector3(-38, 0, -140);
   public financeTerminalPos: THREE.Vector3 = new THREE.Vector3(-33, 0, -142);
 
+  // Mission M09: NIGHT SHIFT locations
+  public vssFacilityPos: THREE.Vector3 = new THREE.Vector3(-120, 0, -80);
+  public vssTerminalPos: THREE.Vector3 = new THREE.Vector3(-125, 0, -95);
+  public vssCCTVPos: THREE.Vector3 = new THREE.Vector3(-122, 0, -98);
+
+  // Mission M10: WARD locations
+  public railYardPos: THREE.Vector3 = new THREE.Vector3(75, 0, 85);
+  public detectiveWardPos: THREE.Vector3 = new THREE.Vector3(78, 0, 88);
+
   // Warehouse 19 Shutter & Interior
   public warehouseShutterMesh!: THREE.Mesh;
   public warehouseShutterCollider!: THREE.Box3;
@@ -114,7 +123,13 @@ export class World {
     // 12. Build Vespera Municipal Trust Finance Office (M08)
     this.createFinanceOffice();
 
-    // 13. Add Street Furniture & Props (Streetlights, Dumpsters, Hydrants)
+    // 13. Build VSS Strategic Security Facility (M09)
+    this.createVSSFacility();
+
+    // 14. Build Eastline Freight Rail Yard (M10)
+    this.createEastlineRailYard();
+
+    // 15. Add Street Furniture & Props (Streetlights, Dumpsters, Hydrants)
     this.createStreetProps();
   }
 
@@ -1717,6 +1732,134 @@ export class World {
       name: 'Vespera Municipal Trust',
       position: this.financeOfficePos.clone(),
       type: 'office'
+    });
+  }
+
+  private createVSSFacility(): void {
+    const pos = this.vssFacilityPos;
+    const width = 32;
+    const height = 14;
+    const depth = 28;
+
+    // Heavy Industrial Reinforced Concrete & Dark Steel
+    const wallMat = new THREE.MeshStandardMaterial({
+      color: 0x181e26,
+      roughness: 0.85,
+      metalness: 0.4
+    });
+
+    // Main compound structure
+    const facilityMesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), wallMat);
+    facilityMesh.position.set(pos.x, height / 2, pos.z);
+    facilityMesh.castShadow = true;
+    facilityMesh.receiveShadow = true;
+    this.scene.add(facilityMesh);
+
+    const box = new THREE.Box3().setFromObject(facilityMesh);
+    this.colliders.push(box);
+    this.buildingRects.push({ x: pos.x, z: pos.z, w: width, d: depth });
+
+    // VSS Corporate Header Sign
+    const signMat = new THREE.MeshStandardMaterial({
+      color: 0x0f172a,
+      emissive: 0x38bdf8,
+      emissiveIntensity: 0.8,
+      roughness: 0.2
+    });
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(16, 1.8, 0.4), signMat);
+    sign.position.set(pos.x, height - 1.5, pos.z + depth / 2 + 0.25);
+    this.scene.add(sign);
+
+    // Red warning accent beacon
+    const beacon = new THREE.PointLight(0xef4444, 2.5, 18);
+    beacon.position.set(pos.x + width / 2 - 2, height + 1, pos.z + depth / 2 - 2);
+    this.scene.add(beacon);
+
+    // Server Terminal inside control hub
+    const rackMat = new THREE.MeshStandardMaterial({ color: 0x09090b, metalness: 0.9, roughness: 0.3 });
+    [-1.8, 0, 1.8].forEach(offset => {
+      const rack = new THREE.Mesh(new THREE.BoxGeometry(1.2, 3.2, 0.9), rackMat);
+      rack.position.set(this.vssTerminalPos.x + offset, 1.6, this.vssTerminalPos.z - 2);
+      this.scene.add(rack);
+    });
+
+    // Central terminal console desk
+    const deskMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.9, 1.2), deskMat);
+    desk.position.set(this.vssTerminalPos.x, 0.45, this.vssTerminalPos.z);
+    this.scene.add(desk);
+
+    // CCTV Surveillance Monitor Screen
+    const screenMat = new THREE.MeshStandardMaterial({
+      color: 0x0284c7,
+      emissive: 0x38bdf8,
+      emissiveIntensity: 2.2,
+      roughness: 0.2
+    });
+    const monitor = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.7, 0.1), screenMat);
+    monitor.position.set(this.vssCCTVPos.x, 1.5, this.vssCCTVPos.z);
+    this.scene.add(monitor);
+
+    const termLight = new THREE.PointLight(0x38bdf8, 2.2, 10);
+    termLight.position.set(this.vssTerminalPos.x, 2.0, this.vssTerminalPos.z);
+    this.scene.add(termLight);
+
+    // Register POI
+    this.pois.push({
+      id: 'vss_strategic_security',
+      name: 'VSS Strategic Security',
+      position: this.vssFacilityPos.clone(),
+      type: 'office'
+    });
+  }
+
+  private createEastlineRailYard(): void {
+    const pos = this.railYardPos;
+
+    // Gravel Ground Deck
+    const ballastMat = new THREE.MeshStandardMaterial({
+      color: 0x27272a,
+      roughness: 0.95
+    });
+    const ground = new THREE.Mesh(new THREE.BoxGeometry(38, 0.1, 40), ballastMat);
+    ground.position.set(pos.x, 0.05, pos.z);
+    this.scene.add(ground);
+
+    // Freight Shipping Containers (Stacked)
+    const containerColors = [0x991b1b, 0x1e3a8a, 0x334155, 0xd97706];
+    const cWidth = 3.2;
+    const cHeight = 3.2;
+    const cLength = 8.5;
+
+    [
+      { x: pos.x - 12, y: 1.6, z: pos.z - 8, c: containerColors[0] },
+      { x: pos.x - 12, y: 4.8, z: pos.z - 8, c: containerColors[1] },
+      { x: pos.x - 12, y: 1.6, z: pos.z + 2, c: containerColors[2] },
+      { x: pos.x + 12, y: 1.6, z: pos.z - 5, c: containerColors[3] },
+      { x: pos.x + 12, y: 1.6, z: pos.z + 5, c: containerColors[0] }
+    ].forEach(c => {
+      const cMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(cWidth, cHeight, cLength),
+        new THREE.MeshStandardMaterial({ color: c.c, roughness: 0.7, metalness: 0.3 })
+      );
+      cMesh.position.set(c.x, c.y, c.z);
+      this.scene.add(cMesh);
+      const cBox = new THREE.Box3().setFromObject(cMesh);
+      this.colliders.push(cBox);
+      this.buildingRects.push({ x: c.x, z: c.z, w: cWidth, d: cLength });
+    });
+
+    // Sodium Overpass Worklight
+    const floodlight = new THREE.PointLight(0xfef08a, 3.5, 30);
+    floodlight.position.set(pos.x, 8.5, pos.z);
+    this.scene.add(floodlight);
+
+    // Register POI
+    this.pois.push({
+      id: 'eastline_railyard',
+      name: 'Eastline Freight Rail Yard',
+      position: this.railYardPos.clone(),
+      type: 'docks'
     });
   }
 

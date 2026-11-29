@@ -11,6 +11,8 @@ export class AudioManager {
 
   private sirenOsc: OscillatorNode | null = null;
   private sirenGain: GainNode | null = null;
+  private sirenLfo: OscillatorNode | null = null;
+  private sirenLfoGain: GainNode | null = null;
   private isSirenActive: boolean = false;
 
   // Throttle rapidly retriggered looping SFX (handbrake screech is requested
@@ -545,5 +547,86 @@ export class AudioManager {
     ringGain.connect(this.masterGain!);
     ringOsc.start(now + 0.1);
     ringOsc.stop(now + 2.9);
+  }
+
+  // --- Police Siren Wail ---
+  public startSiren(): void {
+    if (this.isSirenActive || !this.ensureContext() || this.isMuted) return;
+    const ctx = this.ctx!;
+    const now = ctx.currentTime;
+
+    this.sirenOsc = ctx.createOscillator();
+    this.sirenOsc.type = 'sawtooth';
+    this.sirenOsc.frequency.setValueAtTime(750, now);
+
+    // LFO wail between ~600 Hz and ~920 Hz
+    this.sirenLfo = ctx.createOscillator();
+    this.sirenLfo.frequency.setValueAtTime(0.5, now);
+
+    this.sirenLfoGain = ctx.createGain();
+    this.sirenLfoGain.gain.setValueAtTime(160, now);
+
+    this.sirenLfo.connect(this.sirenLfoGain);
+    this.sirenLfoGain.connect(this.sirenOsc.frequency);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1400, now);
+
+    this.sirenGain = ctx.createGain();
+    this.sirenGain.gain.setValueAtTime(0.001, now);
+    this.sirenGain.gain.linearRampToValueAtTime(0.25, now + 0.25);
+
+    this.sirenOsc.connect(filter);
+    filter.connect(this.sirenGain);
+    this.sirenGain.connect(this.masterGain!);
+
+    this.sirenOsc.start(now);
+    this.sirenLfo.start(now);
+    this.isSirenActive = true;
+  }
+
+  public stopSiren(): void {
+    if (!this.isSirenActive || !this.sirenGain || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    this.sirenGain.gain.linearRampToValueAtTime(0.001, now + 0.4);
+
+    const oldOsc = this.sirenOsc;
+    const oldLfo = this.sirenLfo;
+    setTimeout(() => {
+      try {
+        oldOsc?.stop();
+        oldOsc?.disconnect();
+        oldLfo?.stop();
+        oldLfo?.disconnect();
+      } catch {}
+    }, 450);
+
+    this.sirenOsc = null;
+    this.sirenLfo = null;
+    this.sirenGain = null;
+    this.isSirenActive = false;
+  }
+
+  public playLosePolice(): void {
+    if (!this.ensureContext() || this.isMuted) return;
+    const ctx = this.ctx!;
+    const now = ctx.currentTime;
+
+    const notes = [392.00, 523.25, 659.25]; // G4, C5, E5
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+
+      gain.gain.setValueAtTime(0.28, now + idx * 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.45);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain!);
+      osc.start(now + idx * 0.1);
+      osc.stop(now + idx * 0.1 + 0.5);
+    });
   }
 }
