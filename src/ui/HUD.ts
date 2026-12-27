@@ -576,7 +576,15 @@ export class HUD {
       type = typeOrCb;
     }
 
-    if (type === 'albright_drake_cctv') {
+    if (type === 'vbn_broadcast_signal') {
+      this.evidenceTitleEl.innerText = 'TRANSMISSION VERIFIED: VBN CITYWIDE BROADCAST UPLINK';
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Network:</strong> Vespera Broadcast Network (Ch. 09) &bull; <strong>Encryption:</strong> Override Active<br>
+        <em>Live transmission packet locked onto regional relay. Broadcasting the Black Ledger wire transfers ($4.2M), VSS Suite 4B CCTV footage, and Adrian Voss's sealed IA dossier across all Aurelia metropolitan feeds.</em>
+      `;
+      this.renderBroadcastSignalModal();
+      this.continueMissionBtn.innerText = 'LOCK TRANSMITTER & DEFEND UPLINK';
+    } else if (type === 'albright_drake_cctv') {
       this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: ALBRIGHT & DRAKE SURVEILLANCE CCTV';
       this.evidenceCaptionEl.innerHTML = `
         <strong>Target:</strong> Councilman Vance Albright &amp; Vincent Drake &bull; <strong>Facility:</strong> VSS Suite 4B<br>
@@ -896,6 +904,91 @@ export class HUD {
     ctx.fillText('ISO 3200  f/2.8  1/125s', w - 165, 40);
     ctx.fillStyle = '#f59e0b';
     ctx.fillText('GPS: 45.2°N, 100.8°W // 01:18 AM', w - 215, h - 14);
+  }
+
+  private renderBroadcastSignalModal(): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    // Obsidian broadcast monitor background
+    ctx.fillStyle = '#070a0f';
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle scanlines
+    ctx.fillStyle = 'rgba(229, 142, 38, 0.05)';
+    for (let y = 0; y < h; y += 4) {
+      ctx.fillRect(0, y, w, 2);
+    }
+
+    // Double amber border
+    ctx.strokeStyle = '#e58e26';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(8, 8, w - 16, h - 16);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(13, 13, w - 26, h - 26);
+
+    // Top live broadcast header bar
+    ctx.fillStyle = '#7f1d1d';
+    ctx.fillRect(14, 14, w - 28, 28);
+    ctx.fillStyle = '#fca5a5';
+    ctx.beginPath();
+    ctx.arc(28, 28, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText('ON AIR // VBN CH-09 EMERGENCY OVERRIDE', 40, 32);
+
+    // Signal strength / carrier info
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 9px monospace';
+    ctx.fillText('FREQ: 548.25 MHz  |  BITRATE: 18.4 Mbps  |  SIGNAL: 98% LOCK', 22, 58);
+
+    // Animated-style waveform visualization
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(20, 68, w - 40, 62);
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(20, 68, w - 40, 62);
+
+    ctx.strokeStyle = '#e58e26';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = 24; x < w - 24; x += 4) {
+      const t = (x - 24) / 14;
+      const amp = 10 + Math.sin(t * 0.7) * 12;
+      const y = 99 + Math.sin(t * 1.9) * amp;
+      if (x === 24) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Packet payload checklist
+    const packets = [
+      { label: 'PKT-01  BLACK LEDGER WIRE TRANSFERS ($4.2M)', status: 'TRANSMITTED', color: '#34d399' },
+      { label: 'PKT-02  VSS SUITE 4B CCTV (ALBRIGHT + DRAKE)', status: 'TRANSMITTED', color: '#34d399' },
+      { label: 'PKT-03  ADRIAN VOSS IA DOSSIER [GREASEMONKEY]', status: 'UPLOADING 94%', color: '#f59e0b' },
+      { label: 'PKT-04  MARA VALE SPECIAL REPORT MASTER', status: 'QUEUED', color: '#38bdf8' }
+    ];
+
+    packets.forEach((p, i) => {
+      const y = 152 + i * 21;
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(15, 23, 42, 0.75)' : 'rgba(15, 23, 42, 0.35)';
+      ctx.fillRect(20, y - 12, w - 40, 18);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 8.5px monospace';
+      ctx.fillText(p.label, 26, y);
+      ctx.fillStyle = p.color;
+      ctx.font = 'bold 8px monospace';
+      ctx.fillText(p.status, 300, y);
+    });
+
+    // Bottom stamp
+    ctx.fillStyle = '#e58e26';
+    ctx.font = 'bold 9px monospace';
+    ctx.fillText('RELAY NODE: EAST RIDGE VBN-09  •  DO NOT SEVER POWER', 22, 240);
   }
 
   private renderBlackLedgerWireModal(): void {
