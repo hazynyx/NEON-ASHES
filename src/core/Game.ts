@@ -28,6 +28,7 @@ import { createMission09Data } from '../missions/data/M09_NightShift.ts';
 import { createMission10Data } from '../missions/data/M10_Ward.ts';
 import { createMission11Data } from '../missions/data/M11_Broadcast.ts';
 import { createMission12Data } from '../missions/data/M12_Showdown.ts';
+import { createSideMissionJ01Data } from '../missions/data/J01_RunningOnEmpty.ts';
 import { PoliceManager } from '../police/PoliceAI.ts';
 import { DestinationMarker } from '../world/DestinationMarker.ts';
 import { NarrationManager } from '../audio/NarrationManager.ts';
@@ -95,6 +96,10 @@ export class Game {
   // Mission M12: ENDGAME // SHOWDOWN World-State Flags
   public m12SquadSpawned: boolean = false;
   public finalVerdict: 'justice' | 'exposure' | 'shadow' | null = null;
+
+  // Side Mission J01: RUNNING ON EMPTY Flags
+  public j01ThievesSpawned: boolean = false;
+  public j01CoupeSpawned: boolean = false;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -637,6 +642,12 @@ export class Game {
           this.world.drakeCompoundPos,
           this.world.drakeHelipadPos
         );
+      case 'J01':
+        return createSideMissionJ01Data(
+          new THREE.Vector3(-56, 0, 67),
+          this.world.chopBayPos,
+          new THREE.Vector3(-60, 0, 66)
+        );
       default:
         return null;
     }
@@ -1148,6 +1159,19 @@ export class Game {
         } else if (currentObj.id === 'inspect_epilogue_dossier') {
           if (this.player.position.distanceTo(this.world.drakeHelipadPos) < 6.5) {
             return { text: "Open Case Closed Dossier", key: 'E' };
+          }
+        }
+      }
+
+      // Side Mission J01 interaction prompts
+      if (this.missionMgr.currentMission?.id === 'J01') {
+        if (currentObj.id === 'j01_talk_jonah') {
+          if (this.player.position.distanceTo(new THREE.Vector3(-56, 0, 67)) < 5.5) {
+            return { text: "Talk to Jonah Reyes", key: 'F' };
+          }
+        } else if (currentObj.id === 'j01_recover_coupe') {
+          if (this.player.position.distanceTo(this.world.chopBayPos) < 6.5) {
+            return { text: "Hotwire & Secure Jonah's Coupe", key: 'E' };
           }
         }
       }
@@ -2495,6 +2519,68 @@ export class Game {
             this.input.requestPointerLock();
             this.missionMgr.advanceObjective(); // Completes M12 Finale!
           });
+        }
+      }
+    }
+
+    // ==========================================
+    // Side Mission J01: RUNNING ON EMPTY (Jonah Arc)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'J01') {
+      const jonahPos = new THREE.Vector3(-56, 0, 67);
+
+      if (currentObj.id === 'j01_talk_jonah') {
+        if (this.player.position.distanceTo(jonahPos) < 5.5 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+          this.input.consumeKey('KeyF');
+          this.input.consumeKey('KeyE');
+          this.audio.playUIClick();
+          this.j01ThievesSpawned = false;
+          this.j01CoupeSpawned = false;
+          this.dialogueMgr.startDialogue([
+            {
+              speaker: 'JONAH REYES',
+              text: "Kaleb! Runners lifted a client's Metro Sport Coupe right off the apron last night."
+            },
+            {
+              speaker: 'JONAH REYES',
+              text: "GPS pinged it at the South-West Industrial Chop-Bay. Bring it back in one piece and I'll split the payout."
+            }
+          ], () => {
+            this.missionMgr.advanceObjective();
+          });
+        }
+      }
+
+      if (currentObj.id === 'j01_clear_thieves') {
+        if (!this.j01CoupeSpawned) {
+          this.j01CoupeSpawned = true;
+          this.vehicleMgr.spawnVehicleAt('metro_coupe', this.world.chopBayPos.clone(), -Math.PI / 2);
+        }
+        if (!this.j01ThievesSpawned) {
+          this.j01ThievesSpawned = true;
+          this.enemyMgr.clear();
+          const b = this.world.chopBayPos;
+          this.enemyMgr.spawnEnemies([
+            new THREE.Vector3(b.x + 5, 0, b.z - 4),
+            new THREE.Vector3(b.x + 5, 0, b.z + 4)
+          ]);
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.missionMgr.advanceObjective();
+        }
+      }
+
+      if (currentObj.id === 'j01_recover_coupe') {
+        if (!this.j01CoupeSpawned) {
+          this.j01CoupeSpawned = true;
+          this.vehicleMgr.spawnVehicleAt('metro_coupe', this.world.chopBayPos.clone(), -Math.PI / 2);
+        }
+        if (this.player.position.distanceTo(this.world.chopBayPos) < 6.5 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.audio.playUIClick();
+          this.jonahTrustsKaleb = true;
+          this.hud.showNotification('COUPE SECURED — RETURN TO ADRIAN\'S GARAGE');
+          this.missionMgr.advanceObjective();
         }
       }
     }
