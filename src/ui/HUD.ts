@@ -612,6 +612,33 @@ export class HUD {
       `;
       this.renderM24BetrayalLogModal(t.traitor, t.source, t.motive);
       this.continueMissionBtn.innerText = 'POCKET TRACKER & ESCAPE REDWATER';
+    } else if (
+      type === 'm28_keycard_kill' ||
+      type === 'm28_keycard_expose' ||
+      type === 'm28_keycard_leverage'
+    ) {
+      const fates: Record<string, { stamp: string; accent: string; caption: string }> = {
+        m28_keycard_kill: {
+          stamp: 'CROSS ELIMINATED',
+          accent: '#ef4444',
+          caption: `<strong>Verdict:</strong> Executed at Silver Coast Hangar &bull; <strong>Clearance:</strong> Master Tier-0<br><em>Kaleb pulled the trigger and lifted the titanium keycard off Damien Cross's overcoat. The final gate to the Black Ledger is open — at a cost Kaleb won't forget.</em>`
+        },
+        m28_keycard_expose: {
+          stamp: 'EXPOSED PUBLICLY',
+          accent: '#38bdf8',
+          caption: `<strong>Verdict:</strong> Exposed Under Real Name &bull; <strong>Clearance:</strong> Master Tier-0<br><em>Every Directorate signature and offshore wire linked to Damien Cross is now in Mara's queue. Cross surrendered his titanium keycard without another shot fired.</em>`
+        },
+        m28_keycard_leverage: {
+          stamp: 'UNDER LEVERAGE',
+          accent: '#f59e0b',
+          caption: `<strong>Verdict:</strong> Coerced Witness &bull; <strong>Clearance:</strong> Master Tier-0<br><em>With dead-man switches armed over Cross's entire history, he turned over his keycard and agreed to point straight at Chief Harlan and the Directorate board.</em>`
+        }
+      };
+      const f = fates[type];
+      this.evidenceTitleEl.innerText = "KEYCARD SECURED: DAMIEN CROSS'S TIER-0 ARCHIVE KEY";
+      this.evidenceCaptionEl.innerHTML = f.caption;
+      this.renderM28KeycardModal(f.stamp, f.accent);
+      this.continueMissionBtn.innerText = 'TAKE KEYCARD — PROCEED TO M29';
     } else if (type === 'm26_heist_blueprint') {
       this.evidenceTitleEl.innerText = 'OPERATION PLAN: NORTH HEIGHTS CAPITAL TOWER BLUEPRINT';
       this.evidenceCaptionEl.innerHTML = `
@@ -1311,6 +1338,79 @@ export class HUD {
     ctx.textAlign = 'center';
     ctx.fillText('COMPROMISED', 0, 3);
     ctx.restore();
+    ctx.textAlign = 'left';
+  }
+
+  private renderM28KeycardModal(stamp: string, accent: string): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    ctx.fillStyle = '#070a0f';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(10, 10, w - 20, h - 20);
+
+    // Titanium smart keycard body
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(46, 36, w - 92, 162);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(46, 36, w - 92, 162);
+
+    // Dark top band
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(46, 36, w - 92, 34);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = 'bold 10px monospace';
+    ctx.fillText('AURELIA DIRECTORATE  //  TIER-0 MASTER', 60, 57);
+
+    // Gold smart chip
+    ctx.fillStyle = '#d97706';
+    ctx.fillRect(62, 86, 40, 30);
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(62, 86, 40, 30);
+    ctx.beginPath();
+    ctx.moveTo(62, 101); ctx.lineTo(102, 101);
+    ctx.moveTo(82, 86); ctx.lineTo(82, 116);
+    ctx.stroke();
+
+    // Holder metadata
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = 'bold 9.5px monospace';
+    ctx.fillText('HOLDER : DAMIEN CROSS', 118, 96);
+    ctx.fillText('ACCESS : CITY HALL / BLACK LEDGER', 118, 114);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '8.5px monospace';
+    ctx.fillText('CARD ID: AD-0001-MASTER-X', 62, 146);
+
+    // Barcode strip
+    ctx.fillStyle = '#e2e8f0';
+    for (let x = 62; x < 210; x += 6) {
+      const bw = (x % 12 === 0) ? 3 : 1.5;
+      ctx.fillRect(x, 160, bw, 22);
+    }
+
+    // Verdict stamp
+    ctx.save();
+    ctx.translate(274, 168);
+    ctx.rotate(-0.08);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-72, -13, 144, 24);
+    ctx.fillStyle = accent;
+    ctx.font = 'bold 9px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(stamp, 0, 3);
+    ctx.restore();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '8.5px monospace';
+    ctx.fillText('SILVER COAST HANGAR  •  M28 CROSSING THE LINE', w / 2, 226);
     ctx.textAlign = 'left';
   }
 
