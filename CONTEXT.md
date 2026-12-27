@@ -165,7 +165,12 @@
   - Meet Lena Voss (`lena_voss`) on the boardwalk — dialogue reacts to M12 `finalVerdict` [COMPLETE]
   - Hear Lena's confession & read Adrian Voss's final letter (`adrian_last_letter` modal) [COMPLETE]
   - Return to pier entrance & receive `+$3,000` + Redwater Dockyard Act IV lead [COMPLETE]
-- **M14–M30:** [NOT STARTED]
+- **M14 — Redwater Vault (Act IV):** [COMPLETE]
+  - Drive south to Redwater Dockyard Archive Vault `(0, 0, 145)` [COMPLETE]
+  - Unlock vault blast gate & neutralize 3 shadow-syndicate vault guards [COMPLETE]
+  - Decrypt Master Registry Terminal & inspect `redwater_shadow_registry` modal (Chief Harlan, Aurelia Directorate, D. Cross) [COMPLETE]
+  - Escape Redwater lockdown (>80m, 2-star pursuit) & receive `+$5,000` [COMPLETE]
+- **M15–M30:** [NOT STARTED]
 - **Side Mission J01 — Running on Empty (Jonah Arc):** [COMPLETE]
   - Talk to Jonah Reyes outside Adrian's Auto Repair [COMPLETE]
   - Track stolen Metro Sport Coupe to South-West Industrial Chop-Bay `(-125, 0, 85)` [COMPLETE]
@@ -484,6 +489,7 @@
   - `scripts/test_m12_showdown.js` passed all assertions (POI, debug menu, full 6-stage flow, Justice verdict epilogue modal, +$10,000 reward, and M10 A/B branch scaling) with 0 page errors.
   - `scripts/test_j01_side.js` passed all assertions (Chop-Bay POI, Jonah dialogue, 2 chop-shop guards, Metro Coupe spawn, recovery, delivery, +$1,500 reward) with 0 page errors.
   - `scripts/test_m13_meeting.js` passed all assertions (Overlook POI, Lena Voss NPC, 5-stage reunion, Adrian final letter modal, +$3,000 reward) with 0 page errors.
-  - `npm run build` passes clean (`dist/assets/index-Cm7N4GPt.js`, 964.15 kB / 248.04 kB gzip).
+  - `scripts/test_m14_redwater.js` passed all assertions (Vault POI, 3 guards, shadow registry modal, 2-star alarm, escape, +$5,000 reward) with 0 page errors.
+  - `npm run build` passes clean (`dist/assets/index-Cm7N4GPt.js`).
 - **Next Task:**
   - Implement helicopter spotlight / air support for 4+ star pursuits.
