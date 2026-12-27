@@ -168,6 +168,7 @@ async function run() {
   await page.evaluate(() => { window.game.hud.dismissMissionResult(); window.game.debugMenu.warpToMission('M24', 0); });
   await tp(page, 0, 145, Math.PI); await pressKey(page, 'KeyE'); await advanceDialogue(page);
   await killAllEnemies(page);
+  await pressKey(page, 'KeyE'); await closeModal(page); // m24_inspect_leak_log
   await tp(page, 0, 30, 0);
   assert(await page.evaluate(() => window.game.lenaReunited === false && window.game.missionMgr.completedMissions.has('M24')), 'M24 THE FALL completed (Lena vanished)');
 
