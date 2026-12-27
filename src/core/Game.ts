@@ -3483,21 +3483,34 @@ export class Game {
       if (currentObj.id === 'm23_hear_offer' && this.player.position.distanceTo(pad) < 7.0 && this.input.isKeyPressed('KeyE')) {
         this.input.consumeKey('KeyE');
         this.dialogueMgr.startDialogue([
-          { speaker: 'VINCENT DRAKE', text: "Cross is cutting loose ends — including me. Give me the Black Ledger and we bury him together." }
+          { speaker: 'VINCENT DRAKE', text: "Relax, Mr. Voss. If I wanted you dead, you wouldn't have walked past the south bollards." },
+          { speaker: 'KALEB', text: "I'm done listening to men in expensive coats explain why my father had to die." },
+          { speaker: 'VINCENT DRAKE', text: "Adrian made a mistake thinking I built the Black Ledger. I merely profit from it. Damien Cross is the architect's blade — and he's cutting loose ends, starting with me." },
+          { speaker: 'VINCENT DRAKE', text: "Everyone has a price, Kaleb. Most people just call theirs a principle. Bring me the archive, and I hand you Cross before dawn." }
         ], () => this.missionMgr.advanceObjective());
       } else if (currentObj.id === 'm23_drake_choice' && this.player.position.distanceTo(pad) < 8.0) {
         if (this.input.isKeyPressed('Digit1') || this.input.isKeyPressed('Numpad1')) {
           this.input.consumeKey('Digit1'); this.input.consumeKey('Numpad1');
           this.m23DrakeDeal = 'help'; this.drakeAlliance = true;
-          this.missionMgr.advanceObjective();
+          this.dialogueMgr.startDialogue([
+            { speaker: 'KALEB', text: "Give me Cross's real staging manifest and you get first crack at keeping the harbor quiet." },
+            { speaker: 'VINCENT DRAKE', text: "Pragmatic. I've always respected a man who understands stability. Don't mistake this for friendship — just aligned interests." }
+          ], () => this.missionMgr.advanceObjective());
         } else if (this.input.isKeyPressed('Digit2') || this.input.isKeyPressed('Numpad2')) {
           this.input.consumeKey('Digit2'); this.input.consumeKey('Numpad2');
           this.m23DrakeDeal = 'refuse'; this.drakeAlliance = false; this.marrowHostile = true;
-          this.missionMgr.advanceObjective();
+          this.dialogueMgr.startDialogue([
+            { speaker: 'KALEB', text: "You and Cross can choke on each other's smoke. I'm taking the whole Ledger down." },
+            { speaker: 'VINCENT DRAKE', text: "A pity. I hoped you'd outgrown your father's idealism. Watch the shadows leaving this dock, Voss." }
+          ], () => this.missionMgr.advanceObjective());
         } else if (this.input.isKeyPressed('Digit3') || this.input.isKeyPressed('Numpad3')) {
           this.input.consumeKey('Digit3'); this.input.consumeKey('Numpad3');
           this.m23DrakeDeal = 'betray'; this.drakeAlliance = false;
-          this.missionMgr.advanceObjective();
+          this.dialogueMgr.startDialogue([
+            { speaker: 'KALEB', text: "Fine. Leave the dead-drop key on the crate. You'll get your copy after Redwater." },
+            { speaker: 'VINCENT DRAKE', text: "Clever arrangement. See that you don't slip — betrayal costs more in this city than honesty." },
+            { speaker: 'KALEB (INTERNAL)', text: "He thinks I'm playing his game. When Redwater opens, I burn his side of the table too." }
+          ], () => this.missionMgr.advanceObjective());
         }
       } else if (currentObj.id === 'm23_leave_compound' && this.player.position.distanceTo(this.world.drakeCompoundPos) > 75.0) {
         this.missionMgr.advanceObjective();
