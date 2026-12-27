@@ -33,9 +33,17 @@ export function createMission24Data(
       {
         id: 'm24_survive_betrayal',
         type: ObjectiveType.ELIMINATE,
-        description: "Fight out of the ambushed vault!",
+        description: "Fight through the crossfire inside Redwater Vault!",
         targetPosition: redwaterPos.clone(),
         targetDistance: 35.0,
+        isCompleted: false
+      },
+      {
+        id: 'm24_inspect_leak_log',
+        type: ObjectiveType.INVESTIGATE,
+        description: "Inspect the compromised relay log & Lena's dropped tracker [E]",
+        targetPosition: vaultTerminalPos.clone(),
+        targetDistance: 6.5,
         isCompleted: false
       },
       {
