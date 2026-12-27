@@ -1363,35 +1363,71 @@ export class HUD {
 
     // Cassette body
     ctx.fillStyle = '#1c1917';
-    ctx.fillRect(58, 38, w - 116, 120);
+    ctx.fillRect(54, 28, w - 108, 122);
     ctx.strokeStyle = '#78716c';
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(58, 38, w - 116, 120);
+    ctx.strokeRect(54, 28, w - 108, 122);
+
+    // Corner screw rivets
+    ctx.fillStyle = '#57534e';
+    [
+      [64, 38], [w - 64, 38],
+      [64, 140], [w - 64, 140]
+    ].forEach(([sx, sy]) => {
+      ctx.beginPath(); ctx.arc(sx, sy, 3.2, 0, Math.PI * 2); ctx.fill();
+    });
 
     // Tape label
     ctx.fillStyle = '#e7dec8';
-    ctx.fillRect(78, 52, w - 156, 36);
+    ctx.fillRect(76, 40, w - 152, 34);
     ctx.fillStyle = '#1c1917';
     ctx.font = 'bold 10px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('AV-LAST-00  //  FOR KALEB ONLY', w / 2, 74);
+    ctx.fillText('AV-LAST-00  //  FOR KALEB ONLY', w / 2, 61);
 
-    // Twin cassette reels
+    // Dark magnetic tape window connecting the reels
+    ctx.fillStyle = '#09090b';
+    ctx.fillRect(108, 86, w - 216, 46);
+    ctx.strokeStyle = '#44403c';
+    ctx.strokeRect(108, 86, w - 216, 46);
+
+    // Twin cassette reels + brown tape strip
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(150, 109); ctx.lineTo(250, 109); ctx.stroke();
+
     [138, 262].forEach(rx => {
-      ctx.fillStyle = '#09090b';
-      ctx.beginPath(); ctx.arc(rx, 118, 20, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1c1917';
+      ctx.beginPath(); ctx.arc(rx, 109, 17, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#d97706';
       ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(rx, 118, 12, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(rx, 109, 10, 0, Math.PI * 2); ctx.stroke();
     });
 
-    // Final quote
+    // Playback progress bar & counter
+    ctx.fillStyle = '#292524';
+    ctx.fillRect(54, 162, w - 108, 6);
+    ctx.fillStyle = '#d97706';
+    ctx.fillRect(54, 162, (w - 108) * 0.78, 6);
+
+    ctx.fillStyle = '#a8a29e';
+    ctx.font = 'bold 8.5px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('PLAYING ▸ 01:42 / 02:18', 54, 180);
+    ctx.textAlign = 'right';
+    ctx.fillText('SIDE A // MAGNETIC AUDIO', w - 54, 180);
+
+    // Final transcript quote
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#e7e5e4';
+    ctx.font = 'italic 9.5px Georgia, serif';
+    ctx.fillText('"If you found this, you dug deeper than I wanted you to..."', w / 2, 200);
     ctx.fillStyle = '#f59e0b';
     ctx.font = 'italic bold 13px Georgia, serif';
-    ctx.fillText('"Do not become me."', w / 2, 198);
-    ctx.fillStyle = '#a8a29e';
-    ctx.font = '9px monospace';
-    ctx.fillText('— ADRIAN VOSS  •  ACT IV FINALE (M25 ASHES)', w / 2, 222);
+    ctx.fillText('"Do not become me."', w / 2, 222);
+    ctx.fillStyle = '#78716c';
+    ctx.font = '8.5px monospace';
+    ctx.fillText('— ADRIAN VOSS  •  ACT IV FINALE (M25 ASHES)', w / 2, 240);
     ctx.textAlign = 'left';
   }
 
