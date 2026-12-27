@@ -186,6 +186,7 @@ async function run() {
   // M26: THE ARCHIVE
   await page.evaluate(() => { window.game.hud.dismissMissionResult(); window.game.debugMenu.warpToMission('M26', 0); });
   await tp(page, -121, 14, Math.PI / 2); await pressKey(page, 'KeyF'); await advanceDialogue(page);
+  await pressKey(page, 'KeyE'); await closeModal(page); // m26_inspect_blueprint
   await pressKey(page, 'Digit1'); await advanceDialogue(page); // Nora Hack reaction scene
   assert(await page.evaluate(() => window.game.m26PrepApproach === 'hack' && window.game.missionMgr.completedMissions.has('M26')), 'M26 completed with prep=hack');
 
