@@ -27,6 +27,7 @@ import { createMission08Data } from '../missions/data/M08_PaperTrail.ts';
 import { createMission09Data } from '../missions/data/M09_NightShift.ts';
 import { createMission10Data } from '../missions/data/M10_Ward.ts';
 import { createMission11Data } from '../missions/data/M11_Broadcast.ts';
+import { createMission12Data } from '../missions/data/M12_Showdown.ts';
 import { PoliceManager } from '../police/PoliceAI.ts';
 import { DestinationMarker } from '../world/DestinationMarker.ts';
 import { NarrationManager } from '../audio/NarrationManager.ts';
@@ -90,6 +91,10 @@ export class Game {
   // Mission M11: BROADCAST World-State Flags
   public broadcastLive: boolean = false;
   public m11SquadSpawned: boolean = false;
+
+  // Mission M12: ENDGAME // SHOWDOWN World-State Flags
+  public m12SquadSpawned: boolean = false;
+  public finalVerdict: 'justice' | 'exposure' | 'shadow' | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -454,11 +459,28 @@ export class Game {
               },
               {
                 speaker: 'MARA VALE (RADIO)',
-                text: "The broadcast is trending across Aurelia! Warrants are live — get ready for the final showdown!",
+                text: "Drake's convoy is fleeing to his waterfront helipad at Old Harbor West! End this tonight, Kaleb!",
                 delayAfter: 600
               }
             ]);
-            this.hud.showNotification('M11 COMPLETE — CITYWIDE BROADCAST LIVE');
+            setTimeout(() => {
+              this.m12SquadSpawned = false;
+              this.missionMgr.startMission(
+                createMission12Data(
+                  this.world.drakeCompoundPos,
+                  this.world.drakeHelipadPos
+                )
+              );
+            }, 800);
+          } else if (mission.id === 'M12') {
+            this.narrationMgr.queueNarrations([
+              {
+                speaker: 'KALEB (INTERNAL)',
+                text: "Vespera City is quiet for the first time in years. Adrian, Lena... it's finally over.",
+                delayAfter: 700
+              }
+            ]);
+            this.hud.showNotification('ACT III COMPLETE — ENDGAME FINALE CLEARED');
           }
         });
       });
@@ -609,6 +631,11 @@ export class Game {
           this.world.vbnStationPos,
           this.world.vbnUplinkPos,
           this.world.vbnMonitorPos
+        );
+      case 'M12':
+        return createMission12Data(
+          this.world.drakeCompoundPos,
+          this.world.drakeHelipadPos
         );
       default:
         return null;
@@ -1099,6 +1126,28 @@ export class Game {
         } else if (currentObj.id === 'inspect_broadcast_signal') {
           if (this.player.position.distanceTo(this.world.vbnMonitorPos) < 4.5) {
             return { text: "Verify Broadcast Signal Monitor", key: 'E' };
+          }
+        }
+      }
+
+      // Mission M12 specific interaction prompts
+      if (this.missionMgr.currentMission?.id === 'M12') {
+        if (currentObj.id === 'breach_compound_gate') {
+          const gatePos = new THREE.Vector3(this.world.drakeCompoundPos.x, 0, this.world.drakeCompoundPos.z + 18);
+          if (this.player.position.distanceTo(gatePos) < 6.0) {
+            return { text: "Breach Drake's Compound Gate", key: 'E' };
+          }
+        } else if (currentObj.id === 'confront_albright_drake') {
+          if (this.player.position.distanceTo(this.world.drakeHelipadPos) < 6.0) {
+            return { text: "Confront Albright & Drake", key: 'E' };
+          }
+        } else if (currentObj.id === 'final_verdict') {
+          if (this.player.position.distanceTo(this.world.drakeHelipadPos) < 6.5) {
+            return { text: "[1] Arrest | [2] Expose | [3] Shadow", key: '1-3' };
+          }
+        } else if (currentObj.id === 'inspect_epilogue_dossier') {
+          if (this.player.position.distanceTo(this.world.drakeHelipadPos) < 6.5) {
+            return { text: "Open Case Closed Dossier", key: 'E' };
           }
         }
       }
@@ -2288,6 +2337,182 @@ export class Game {
         }
       }
     }
+
+    // ==========================================
+    // Mission M12: ENDGAME // SHOWDOWN (Drake's Waterfront Compound)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'M12') {
+      const gatePos = new THREE.Vector3(this.world.drakeCompoundPos.x, 0, this.world.drakeCompoundPos.z + 18);
+
+      // Stage 1: breach_compound_gate
+      if (currentObj.id === 'breach_compound_gate') {
+        if (this.player.position.distanceTo(gatePos) < 6.0 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.audio.playDoorSlam();
+          this.spawnM12CompoundGuards();
+          if (!this.wardAlliance) {
+            this.policeMgr.setWantedLevel(Math.max(this.policeMgr.wantedLevel, 2));
+          }
+          this.dialogueMgr.startDialogue([
+            {
+              speaker: 'VINCENT DRAKE',
+              text: "Voss! You actually came to my dock? Finish him before the chopper touches down!"
+            },
+            {
+              speaker: this.wardAlliance ? 'DET. MARCUS WARD (RADIO)' : 'KALEB',
+              text: this.wardAlliance
+                ? "Federal Marshals are two minutes out! Clear the courtyard and hold Albright!"
+                : "No backup, no deals. I'm ending this myself."
+            }
+          ], () => {
+            this.missionMgr.advanceObjective(); // Proceeds to neutralize_compound_guards
+          });
+        }
+      }
+
+      // Stage 2: neutralize_compound_guards
+      if (currentObj.id === 'neutralize_compound_guards') {
+        if (!this.m12SquadSpawned) {
+          this.spawnM12CompoundGuards();
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.audio.playRadioClick();
+          this.dialogueMgr.startDialogue([
+            {
+              speaker: 'KALEB',
+              text: "Courtyard's clear. Nowhere left to fly, Albright."
+            }
+          ], () => {
+            this.missionMgr.advanceObjective(); // Proceeds to confront_albright_drake
+          });
+        }
+      }
+
+      // Stage 3: confront_albright_drake
+      if (currentObj.id === 'confront_albright_drake') {
+        if (this.player.position.distanceTo(this.world.drakeHelipadPos) < 6.0 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.audio.playUIClick();
+          this.dialogueMgr.startDialogue([
+            {
+              speaker: 'COUNCILMAN ALBRIGHT',
+              text: "Wait — Voss! The broadcast ruined us! There's still cash in the case. Walk away with your sister and nobody else dies."
+            },
+            {
+              speaker: 'VINCENT DRAKE',
+              text: "Your father played hero and ended up in a pine box. You really want the same ending?"
+            },
+            {
+              speaker: 'KALEB',
+              text: "This ends right now. My call."
+            }
+          ], () => {
+            this.missionMgr.advanceObjective(); // Proceeds to final_verdict
+          });
+        }
+      }
+
+      // Stage 4: final_verdict ([1] Arrest | [2] Expose | [3] Shadow)
+      if (currentObj.id === 'final_verdict') {
+        if (this.player.position.distanceTo(this.world.drakeHelipadPos) < 6.5) {
+          const chose1 = this.input.isKeyPressed('Digit1') || this.input.isKeyPressed('Numpad1');
+          const chose2 = this.input.isKeyPressed('Digit2') || this.input.isKeyPressed('Numpad2');
+          const chose3 = this.input.isKeyPressed('Digit3') || this.input.isKeyPressed('Numpad3');
+
+          if (chose1) {
+            this.input.consumeKey('Digit1');
+            this.input.consumeKey('Numpad1');
+            this.audio.playUIClick();
+            this.finalVerdict = 'justice';
+            this.policeMgr.setWantedLevel(0);
+            this.dialogueMgr.startDialogue([
+              {
+                speaker: 'KALEB',
+                text: "Marshals are pulling through the gate right now. Face a real courtroom for once."
+              },
+              {
+                speaker: 'DET. MARCUS WARD',
+                text: "Albright, Drake — you're under federal arrest. Adrian Voss's name is officially cleared."
+              }
+            ], () => {
+              this.missionMgr.advanceObjective(); // Proceeds to inspect_epilogue_dossier
+            });
+          } else if (chose2) {
+            this.input.consumeKey('Digit2');
+            this.input.consumeKey('Numpad2');
+            this.audio.playUIClick();
+            this.finalVerdict = 'exposure';
+            this.policeMgr.setWantedLevel(0);
+            this.dialogueMgr.startDialogue([
+              {
+                speaker: 'KALEB',
+                text: "Mara already has the unredacted vault key. Every name, every offshore account — gone live."
+              },
+              {
+                speaker: 'MARA VALE (RADIO)',
+                text: "It's out everywhere, Kaleb. The council just dissolved in emergency session!"
+              }
+            ], () => {
+              this.missionMgr.advanceObjective(); // Proceeds to inspect_epilogue_dossier
+            });
+          } else if (chose3) {
+            this.input.consumeKey('Digit3');
+            this.input.consumeKey('Numpad3');
+            this.audio.playUIClick();
+            this.finalVerdict = 'shadow';
+            this.policeMgr.setWantedLevel(0);
+            this.dialogueMgr.startDialogue([
+              {
+                speaker: 'KALEB',
+                text: "I keep the master ledger as insurance. You ever come near Lena or me again, I burn you both."
+              },
+              {
+                speaker: 'VINCENT DRAKE',
+                text: "Take it. We're done here, Voss."
+              }
+            ], () => {
+              this.missionMgr.advanceObjective(); // Proceeds to inspect_epilogue_dossier
+            });
+          }
+        }
+      }
+
+      // Stage 5: inspect_epilogue_dossier
+      if (currentObj.id === 'inspect_epilogue_dossier') {
+        if (this.player.position.distanceTo(this.world.drakeHelipadPos) < 6.5 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.audio.playUIClick();
+
+          const modalType =
+            this.finalVerdict === 'exposure'
+              ? 'act3_epilogue_exposure'
+              : this.finalVerdict === 'shadow'
+              ? 'act3_epilogue_shadow'
+              : 'act3_epilogue_justice';
+
+          this.input.exitPointerLock();
+          this.hud.showEvidence(modalType, () => {
+            this.input.requestPointerLock();
+            this.missionMgr.advanceObjective(); // Completes M12 Finale!
+          });
+        }
+      }
+    }
+  }
+
+  private spawnM12CompoundGuards(): void {
+    this.m12SquadSpawned = true;
+    this.enemyMgr.clear();
+    const base = this.world.drakeHelipadPos;
+    const positions: THREE.Vector3[] = [
+      new THREE.Vector3(base.x - 10, 0, base.z + 10),
+      new THREE.Vector3(base.x + 10, 0, base.z + 10),
+      new THREE.Vector3(base.x, 0, base.z + 4)
+    ];
+    if (!this.wardAlliance) {
+      positions.push(new THREE.Vector3(base.x - 6, 0, base.z - 2));
+    }
+    this.enemyMgr.spawnEnemies(positions);
   }
 
   private spawnM11HitSquad(): void {
