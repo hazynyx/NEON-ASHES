@@ -30,6 +30,7 @@ import { createMission11Data } from '../missions/data/M11_Broadcast.ts';
 import { createMission12Data } from '../missions/data/M12_Showdown.ts';
 import { createSideMissionJ01Data } from '../missions/data/J01_RunningOnEmpty.ts';
 import { createMission13Data } from '../missions/data/M13_TheMeeting.ts';
+import { createMission14Data } from '../missions/data/M14_RedwaterVault.ts';
 import { PoliceManager } from '../police/PoliceAI.ts';
 import { DestinationMarker } from '../world/DestinationMarker.ts';
 import { NarrationManager } from '../audio/NarrationManager.ts';
@@ -104,6 +105,10 @@ export class Game {
 
   // Mission M13: THE MEETING (Act IV) Flags
   public lenaReunited: boolean = false;
+
+  // Mission M14: REDWATER VAULT (Act IV) Flags
+  public m14GuardsSpawned: boolean = false;
+  public redwaterRegistrySecured: boolean = false;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -508,10 +513,33 @@ export class Game {
               {
                 speaker: 'KALEB (INTERNAL)',
                 text: "A second vault under Redwater Dockyard. Adrian never told us the whole truth.",
+                delayAfter: 600
+              },
+              {
+                speaker: 'LENA VOSS (RADIO)',
+                text: "Head south down Central Avenue to Redwater Vault 02. Be careful — it won't be empty.",
+                delayAfter: 600
+              }
+            ]);
+            setTimeout(() => {
+              this.m14GuardsSpawned = false;
+              this.missionMgr.startMission(
+                createMission14Data(
+                  this.world.redwaterPos,
+                  this.world.redwaterTerminalPos
+                )
+              );
+            }, 800);
+          } else if (mission.id === 'M14') {
+            this.redwaterRegistrySecured = true;
+            this.narrationMgr.queueNarrations([
+              {
+                speaker: 'KALEB (INTERNAL)',
+                text: "Chief Harlan. The Aurelia Directorate. D. Cross. This goes all the way to the top.",
                 delayAfter: 700
               }
             ]);
-            this.hud.showNotification('ACT IV // M13 COMPLETE — LENA REUNITED');
+            this.hud.showNotification('ACT IV // M14 COMPLETE — SHADOW REGISTRY SECURED');
           }
         });
       });
@@ -678,6 +706,11 @@ export class Game {
         return createMission13Data(
           this.world.overlookPos,
           this.world.lenaMeetingPos
+        );
+      case 'M14':
+        return createMission14Data(
+          this.world.redwaterPos,
+          this.world.redwaterTerminalPos
         );
       default:
         return null;
@@ -1220,6 +1253,24 @@ export class Game {
         } else if (currentObj.id === 'm13_inspect_lena_letter') {
           if (this.player.position.distanceTo(this.world.lenaMeetingPos) < 5.5) {
             return { text: "Read Adrian's Letter", key: 'E' };
+          }
+        }
+      }
+
+      // Mission M14 (Act IV: REDWATER VAULT) interaction prompts
+      if (this.missionMgr.currentMission?.id === 'M14') {
+        if (currentObj.id === 'm14_breach_vault_door') {
+          const gatePos = new THREE.Vector3(this.world.redwaterPos.x, 0, this.world.redwaterPos.z - 11);
+          if (this.player.position.distanceTo(gatePos) < 6.0) {
+            return { text: "Unlock Redwater Vault Gate", key: 'E' };
+          }
+        } else if (currentObj.id === 'm14_access_second_archive') {
+          if (this.player.position.distanceTo(this.world.redwaterTerminalPos) < 5.5) {
+            return { text: "Decrypt Master Registry Terminal", key: 'E' };
+          }
+        } else if (currentObj.id === 'm14_inspect_redwater_ledger') {
+          if (this.player.position.distanceTo(this.world.redwaterTerminalPos) < 5.5) {
+            return { text: "Inspect Redwater Shadow Registry", key: 'E' };
           }
         }
       }
@@ -2706,6 +2757,84 @@ export class Game {
         }
       }
     }
+
+    // ==========================================
+    // Mission M14: REDWATER VAULT (Act IV — Deeper Archive)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'M14') {
+      const gatePos = new THREE.Vector3(this.world.redwaterPos.x, 0, this.world.redwaterPos.z - 11);
+
+      if (currentObj.id === 'm14_breach_vault_door') {
+        if (this.player.position.distanceTo(gatePos) < 6.0 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.audio.playDoorSlam();
+          this.spawnM14VaultGuards();
+          this.dialogueMgr.startDialogue([
+            {
+              speaker: 'KALEB',
+              text: "Adrian's key unlocked the blast seal. Vault's still guarded!"
+            }
+          ], () => {
+            this.missionMgr.advanceObjective();
+          });
+        }
+      }
+
+      if (currentObj.id === 'm14_clear_vault_guards') {
+        if (!this.m14GuardsSpawned) {
+          this.spawnM14VaultGuards();
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.missionMgr.advanceObjective();
+        }
+      }
+
+      if (currentObj.id === 'm14_access_second_archive') {
+        if (this.player.position.distanceTo(this.world.redwaterTerminalPos) < 5.5 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.audio.playRadioClick();
+          this.dialogueMgr.startDialogue([
+            {
+              speaker: 'KALEB',
+              text: "Master registry decrypted. Pulling the Tier-0 files now."
+            }
+          ], () => {
+            this.missionMgr.advanceObjective();
+          });
+        }
+      }
+
+      if (currentObj.id === 'm14_inspect_redwater_ledger') {
+        if (this.player.position.distanceTo(this.world.redwaterTerminalPos) < 5.5 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.audio.playUIClick();
+          this.input.exitPointerLock();
+          this.hud.showEvidence('redwater_shadow_registry', () => {
+            this.input.requestPointerLock();
+            this.redwaterRegistrySecured = true;
+            this.policeMgr.setWantedLevel(Math.max(this.policeMgr.wantedLevel, 2));
+            this.missionMgr.advanceObjective(); // Proceeds to m14_escape_redwater
+          });
+        }
+      }
+
+      if (currentObj.id === 'm14_escape_redwater') {
+        if (this.player.position.distanceTo(this.world.redwaterPos) > 80.0) {
+          this.missionMgr.advanceObjective(); // Completes M14!
+        }
+      }
+    }
+  }
+
+  private spawnM14VaultGuards(): void {
+    this.m14GuardsSpawned = true;
+    this.enemyMgr.clear();
+    const base = this.world.redwaterPos;
+    this.enemyMgr.spawnEnemies([
+      new THREE.Vector3(base.x - 6, 0, base.z - 2),
+      new THREE.Vector3(base.x + 6, 0, base.z - 2),
+      new THREE.Vector3(base.x, 0, base.z + 2)
+    ]);
   }
 
   private spawnM12CompoundGuards(): void {
