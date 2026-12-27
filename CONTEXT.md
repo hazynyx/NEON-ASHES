@@ -11,9 +11,9 @@
 ---
 
 ## 2. CURRENT DEVELOPMENT STATUS
-- **Overall Completion:** 100% (Full canonical 30-mission campaign M01-M30 + Jonah Arc J01-J04 + Mara MA01 + Nora N01 + Ward W01 + Police Pursuit AI, Siren & 4+ Star Helicopter Air Support Complete and Verified).
+- **Overall Completion:** 100% (Full canonical 30-mission campaign M01-M30 + Jonah Arc J01-J04 + Mara Arc MA01-MA04 + Nora N01 + Ward W01 + Police Pursuit AI, Siren & 4+ Star Helicopter Air Support Complete and Verified).
 - **Current Milestone:** NEON ASHES Canonical 30-Mission Campaign Complete (M01-M30 playable, chained, and verified).
-- **Current Focus:** M23–M30 deep pass complete; ready for push confirmation or remaining side arcs (`MA02–MA04`, `N02–N04`, `W02–W04`) and visual polish.
+- **Current Focus:** **Mara Vale Arc (`MA01–MA04`) complete**; ready for **Nora Kess Arc (`N02–N04`)** and **Detective Ward Arc (`W02–W04`)**.
 - **Last Completed:**
   - **Police Pursuit AI & Dual-Tone Siren System (`src/police/PoliceAI.ts`, `src/audio/AudioManager.ts`):**
     - High-performance `PoliceCruiser` pursuit AI with roof aerodynamic red/blue emergency lightbars (alternating 8Hz flash), predictive lead steering, ramming acceleration, and building collision avoidance.
@@ -200,6 +200,9 @@
 - **Side Mission J04 — Family (Jonah Arc Finale):** [COMPLETE] — Coastal Pier Overlook choice (`[1]` Stay & Rebuild vs `[2]` Leave Vespera), `jonahArcComplete = true`, `+$3,200`.
 - **Side Mission N01 — Ghost Hardware (Nora Kess Arc):** [COMPLETE] — New **Kess Signal Loft** landmark `(-125, 0, 15)`, custom standing **Nora Kess** NPC (`nora_kess` w/ diagnostic tablet), recover transceiver from VSS dead-drop, clear 2 VSS sweepers, inspect bespoke `n01_vss_manifest` topology modal, `noraTrustsKaleb = true`, `+$3,000`.
 - **Side Mission MA01 — Protect the Source (Mara Arc):** [COMPLETE] — Clear 3 Syndicate sweepers at Eastline Rail Yard, confirm with Mara, `+$2,500`.
+- **Side Mission MA02 — Off the Record (Mara Arc 02):** [COMPLETE] — Pull killed *Chronicle* galley proofs (`ma02_spiked_proof` modal) from Meridian desk, clear 2 Apex fixers at VBN Relay, return to Mara, `+$2,800`.
+- **Side Mission MA03 — Dead Air (Mara Arc 03):** [COMPLETE] — Shut down Silver Coast spoof-rig crew (3 enforcers), inspect `ma03_burner_list` threat log modal, 2-way editorial ethics choice (`[1]` Shield Names / `[2]` Full Attribution), `+$3,100`.
+- **Side Mission MA04 — Morning Edition (Mara Arc Finale):** [COMPLETE] — Clear 2 private security guards at City Hall Plaza, publish tailored *Vespera Chronicle* Morning Edition (`ma04_morning_edition_anonymous` / `named` modal), `maraArcComplete = true`, `+$3,800`.
 - **Side Mission W01 — Dead Drop (Ward Arc):** [COMPLETE] — Recover IA briefcase at Pier 19, evade 2★ Old Harbor patrol (>80m), `+$2,800`.
 
 ---
@@ -530,6 +533,13 @@
     - `M28` (`CROSSING THE LINE`): `scripts/test_m28_crossing_the_line.js` — custom Cross mesh, `m28_keycard_kill`/`expose`/`leverage` modals, `setCrossVisible(false)` on kill.
     - `M29` (`THE LEDGER`): `scripts/test_m29_the_ledger.js` — `stageFinalePlazaTeam(true)` at City Hall Plaza, bespoke `m29_ledger_terminal` 5-option modal, `+$50,000` buyout bonus on `[4] Sell`, `wardAlliance=true` on `[3] Authorities`.
     - `M30` (`LAST LIGHT`): `scripts/test_m30_last_light.js` — custom Chief Harlan dress-uniform mesh (25 parts) beside podium, `M28`+`M29`-reactive 5-line confrontation dialogue, prompt yields to `[E] Face Chief Harlan`, all 5 *Vespera Chronicle* epilogues, `06:45` morning dawn lighting shift, `+$20,000` reward, `campaignComplete=true`.
-  - `npm run build` passes clean (`dist/assets/index-BUTYEcZ7.js`, `1,116.68 kB` / `282.64 kB` gzip).
+  - **Polish Pass & Mara Vale Side Arc (`MA02–MA04`) Complete (All 0 Page Errors):**
+    - Pushed 78 micro-commits to `origin/main` (`2643e43..30abeec`, no squashing).
+    - Custom 3D story NPC meshes added for `lena_voss` (burgundy leather jacket, silver pendant, satchel, chestnut hair) and `mara_vale` (camel trench coat, ivory blouse, Chronicle PRESS badge, notepad, bob hair).
+    - `M23` Vincent Drake offset to `(-68.2, 0, -176)` for clean camera sightline; `M28` generic Cross `[F]` prompt yields to bespoke `[E]` confrontation prompt.
+    - `scripts/test_ma02_off_the_record.js`: PASSED (`ma02_spiked_proof` modal, 2 Apex fixers, `+$2,800`, 0 errors).
+    - `scripts/test_ma03_dead_air.js`: PASSED (both `anonymous` & `named` branches, `ma03_burner_list` modal, 3 enforcers, `+$3,100`, 0 errors).
+    - `scripts/test_ma04_morning_edition.js`: PASSED (both variants, bespoke `EDITOR RESIGNS OVER HOUSING SCANDAL` Chronicle headline, `maraArcComplete=true`, `+$3,800`, 0 errors).
+  - `npm run build` passes clean (`dist/assets/index-COo1-ju4.js`, `1,140.34 kB` / `287.84 kB` gzip).
 - **Next Task:**
-  - Wait for user confirmation to push accumulated micro-commits to `origin/main` (without squashing), then continue remaining side arcs (`MA02–MA04`, `N02–N04`, `W02–W04`) or optional visual polish (e.g., M23 Drake camera offset, M28 generic Cross prompt suppression).
+  - Build **Nora Kess side arc (`N02–N04`)** and **Detective Ward side arc (`W02–W04`)** in series, one mission at a time.
