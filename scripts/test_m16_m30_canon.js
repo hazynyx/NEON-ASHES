@@ -179,6 +179,8 @@ async function run() {
   assert(await page.evaluate(() => window.game.hud.isEvidenceOpen), 'M25 ASHES Adrian cassette modal opened');
   await page.screenshot({ path: path.join(screenshotDir, 'm25_adrian_recording.png') });
   await closeModal(page);
+  await advanceDialogue(page); // post-recording reflection
+  await tp(page, -60, 82, Math.PI); // m25_leave_garage
   assert(await page.evaluate(() => window.game.missionMgr.completedMissions.has('M25')), 'M25 completed');
 
   // M26: THE ARCHIVE
