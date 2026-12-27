@@ -56,6 +56,13 @@ export class World {
   public railYardPos: THREE.Vector3 = new THREE.Vector3(75, 0, 85);
   public detectiveWardPos: THREE.Vector3 = new THREE.Vector3(78, 0, 88);
 
+  // Mission M11: BROADCAST locations (VBN Broadcast Relay Station on East Ridge)
+  public vbnStationPos: THREE.Vector3 = new THREE.Vector3(128, 0, -25);
+  public vbnUplinkPos: THREE.Vector3 = new THREE.Vector3(128, 0, -22);
+  public vbnMonitorPos: THREE.Vector3 = new THREE.Vector3(132, 0, -25);
+  private vbnBeaconLight: THREE.PointLight | null = null;
+  private vbnBeaconTimer: number = 0;
+
   // Warehouse 19 Shutter & Interior
   public warehouseShutterMesh!: THREE.Mesh;
   public warehouseShutterCollider!: THREE.Box3;
@@ -129,7 +136,10 @@ export class World {
     // 14. Build Eastline Freight Rail Yard (M10)
     this.createEastlineRailYard();
 
-    // 15. Add Street Furniture & Props (Streetlights, Dumpsters, Hydrants)
+    // 15. Build VBN Broadcast Relay Station (M11)
+    this.createVBNBroadcastStation();
+
+    // 16. Add Street Furniture & Props (Streetlights, Dumpsters, Hydrants)
     this.createStreetProps();
   }
 
@@ -1863,6 +1873,225 @@ export class World {
     });
   }
 
+  private createVBNBroadcastStation(): void {
+    const pos = this.vbnStationPos;
+    const width = 18;
+    const depth = 16;
+    const height = 7.5;
+    const wallThick = 0.8;
+    const doorHalf = 3.2; // 6.4m wide west entrance facing East Avenue
+
+    // Concrete plaza apron connecting East Avenue to station front
+    const plaza = new THREE.Mesh(
+      new THREE.BoxGeometry(28, 0.14, 24),
+      new THREE.MeshStandardMaterial({ color: 0x2a3038, roughness: 0.92 })
+    );
+    plaza.position.set(pos.x - 4, 0.07, pos.z);
+    plaza.receiveShadow = true;
+    this.scene.add(plaza);
+
+    // Interior control room floor
+    const floor = new THREE.Mesh(
+      new THREE.BoxGeometry(width - 0.8, 0.16, depth - 0.8),
+      new THREE.MeshStandardMaterial({ color: 0x1e242d, roughness: 0.75, metalness: 0.2 })
+    );
+    floor.position.set(pos.x, 0.12, pos.z);
+    floor.receiveShadow = true;
+    this.scene.add(floor);
+
+    const wallMat = new THREE.MeshStandardMaterial({
+      color: 0x1f2733,
+      roughness: 0.65,
+      metalness: 0.35
+    });
+
+    // East back wall
+    const eastWall = new THREE.Mesh(new THREE.BoxGeometry(wallThick, height, depth), wallMat);
+    eastWall.position.set(pos.x + width / 2, height / 2, pos.z);
+    eastWall.castShadow = true;
+    eastWall.receiveShadow = true;
+    this.scene.add(eastWall);
+    this.colliders.push(new THREE.Box3().setFromObject(eastWall));
+
+    // North wall
+    const northWall = new THREE.Mesh(new THREE.BoxGeometry(width, height, wallThick), wallMat);
+    northWall.position.set(pos.x, height / 2, pos.z - depth / 2);
+    northWall.castShadow = true;
+    northWall.receiveShadow = true;
+    this.scene.add(northWall);
+    this.colliders.push(new THREE.Box3().setFromObject(northWall));
+
+    // South wall
+    const southWall = new THREE.Mesh(new THREE.BoxGeometry(width, height, wallThick), wallMat);
+    southWall.position.set(pos.x, height / 2, pos.z + depth / 2);
+    southWall.castShadow = true;
+    southWall.receiveShadow = true;
+    this.scene.add(southWall);
+    this.colliders.push(new THREE.Box3().setFromObject(southWall));
+
+    // West front wall (split around wide entrance doorway)
+    const segDepth = (depth - doorHalf * 2) / 2;
+    const westNorth = new THREE.Mesh(new THREE.BoxGeometry(wallThick, height, segDepth), wallMat);
+    westNorth.position.set(pos.x - width / 2, height / 2, pos.z - doorHalf - segDepth / 2);
+    westNorth.castShadow = true;
+    this.scene.add(westNorth);
+    this.colliders.push(new THREE.Box3().setFromObject(westNorth));
+
+    const westSouth = new THREE.Mesh(new THREE.BoxGeometry(wallThick, height, segDepth), wallMat);
+    westSouth.position.set(pos.x - width / 2, height / 2, pos.z + doorHalf + segDepth / 2);
+    westSouth.castShadow = true;
+    this.scene.add(westSouth);
+    this.colliders.push(new THREE.Box3().setFromObject(westSouth));
+
+    // Header lintel above doorway
+    const header = new THREE.Mesh(new THREE.BoxGeometry(wallThick, 2.2, doorHalf * 2), wallMat);
+    header.position.set(pos.x - width / 2, height - 1.1, pos.z);
+    this.scene.add(header);
+
+    // Roof slab
+    const roof = new THREE.Mesh(
+      new THREE.BoxGeometry(width + 0.8, 0.7, depth + 0.8),
+      new THREE.MeshStandardMaterial({ color: 0x11161d, roughness: 0.85, metalness: 0.25 })
+    );
+    roof.position.set(pos.x, height + 0.35, pos.z);
+    this.scene.add(roof);
+
+    this.buildingRects.push({ x: pos.x, z: pos.z, w: width, d: depth });
+
+    // Corporate Broadcast Sign facing West toward East Avenue
+    const signMat = new THREE.MeshStandardMaterial({
+      color: 0x0f172a,
+      emissive: 0xe58e26,
+      emissiveIntensity: 1.0,
+      roughness: 0.25
+    });
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.6, 10.5), signMat);
+    sign.position.set(pos.x - width / 2 - 0.35, height - 0.9, pos.z);
+    this.scene.add(sign);
+
+    // Transmitter Server Racks lining North interior wall
+    const rackMat = new THREE.MeshStandardMaterial({ color: 0x0b0f14, metalness: 0.85, roughness: 0.3 });
+    [-4.5, -1.8, 0.9, 3.6].forEach(offset => {
+      const rack = new THREE.Mesh(new THREE.BoxGeometry(1.4, 3.6, 1.0), rackMat);
+      rack.position.set(pos.x + offset, 1.8, pos.z - depth / 2 + 1.4);
+      this.scene.add(rack);
+      this.colliders.push(new THREE.Box3().setFromObject(rack));
+
+      const led = new THREE.Mesh(
+        new THREE.BoxGeometry(0.9, 0.14, 0.08),
+        new THREE.MeshBasicMaterial({ color: offset < 0 ? 0x38bdf8 : 0xe58e26 })
+      );
+      led.position.set(pos.x + offset, 2.7, pos.z - depth / 2 + 1.92);
+      this.scene.add(led);
+    });
+
+    // Uplink Console Desk (vbnUplinkPos)
+    const desk = new THREE.Mesh(
+      new THREE.BoxGeometry(2.8, 1.0, 1.3),
+      new THREE.MeshStandardMaterial({ color: 0x2c3540, roughness: 0.65, metalness: 0.3 })
+    );
+    desk.position.set(this.vbnUplinkPos.x, 0.5, this.vbnUplinkPos.z);
+    this.scene.add(desk);
+    this.colliders.push(new THREE.Box3().setFromObject(desk));
+
+    const uplinkScreen = new THREE.Mesh(
+      new THREE.BoxGeometry(1.5, 0.75, 0.1),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+    uplinkScreen.position.set(this.vbnUplinkPos.x, 1.45, this.vbnUplinkPos.z + 0.3);
+    this.scene.add(uplinkScreen);
+
+    // Broadcast Signal Monitor Wall & Telemetry Terminal (vbnMonitorPos)
+    const monitorStand = new THREE.Mesh(
+      new THREE.BoxGeometry(1.6, 1.1, 2.8),
+      new THREE.MeshStandardMaterial({ color: 0x1e252e, roughness: 0.7, metalness: 0.4 })
+    );
+    monitorStand.position.set(this.vbnMonitorPos.x + 1.5, 0.55, this.vbnMonitorPos.z);
+    this.scene.add(monitorStand);
+    this.colliders.push(new THREE.Box3().setFromObject(monitorStand));
+
+    const broadcastScreen = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 1.8, 3.2),
+      new THREE.MeshStandardMaterial({
+        color: 0x0c4a6e,
+        emissive: 0xe58e26,
+        emissiveIntensity: 1.4,
+        roughness: 0.2
+      })
+    );
+    broadcastScreen.position.set(this.vbnMonitorPos.x + 2.2, 2.2, this.vbnMonitorPos.z);
+    this.scene.add(broadcastScreen);
+
+    // Interior control room lighting
+    const roomLight = new THREE.PointLight(0x93c5fd, 3.2, 18);
+    roomLight.position.set(pos.x, 5.2, pos.z);
+    this.scene.add(roomLight);
+
+    const monitorGlow = new THREE.PointLight(0xe58e26, 2.8, 12);
+    monitorGlow.position.set(this.vbnMonitorPos.x, 2.4, this.vbnMonitorPos.z);
+    this.scene.add(monitorGlow);
+
+    // Tall Steel Lattice Broadcast Antenna Mast on roof (landmark silhouette)
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.85, roughness: 0.35 });
+    const towerBaseY = height + 0.7;
+    const towerHeight = 36;
+    const legOffsets = [
+      { x: -1.8, z: -1.8 }, { x: 1.8, z: -1.8 },
+      { x: -1.8, z: 1.8 }, { x: 1.8, z: 1.8 }
+    ];
+    legOffsets.forEach(off => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.35, towerHeight, 0.35), steelMat);
+      leg.position.set(pos.x + off.x, towerBaseY + towerHeight / 2, pos.z + off.z);
+      this.scene.add(leg);
+    });
+
+    // Horizontal cross-bracing rings
+    for (let y = 6; y <= towerHeight; y += 6) {
+      const ring = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.28, 4.0), steelMat);
+      ring.position.set(pos.x, towerBaseY + y, pos.z);
+      this.scene.add(ring);
+    }
+
+    // Upper spire mast
+    const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.4, 10, 8), steelMat);
+    spire.position.set(pos.x, towerBaseY + towerHeight + 5, pos.z);
+    this.scene.add(spire);
+
+    // Blinking red aviation beacon on top of tower
+    const beaconBulb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.55, 10, 10),
+      new THREE.MeshBasicMaterial({ color: 0xff2a2a })
+    );
+    beaconBulb.position.set(pos.x, towerBaseY + towerHeight + 10.2, pos.z);
+    this.scene.add(beaconBulb);
+
+    this.vbnBeaconLight = new THREE.PointLight(0xff2a2a, 6.0, 45);
+    this.vbnBeaconLight.position.set(pos.x, towerBaseY + towerHeight + 10.2, pos.z);
+    this.scene.add(this.vbnBeaconLight);
+
+    // Satellite dish mounted on south roof corner
+    const dish = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.6, 0.35, 0.9, 12),
+      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.4, metalness: 0.5 })
+    );
+    dish.rotation.z = Math.PI / 3;
+    dish.position.set(pos.x - 4.5, towerBaseY + 1.8, pos.z + 4.5);
+    this.scene.add(dish);
+
+    // Exterior front entrance floodlight
+    const entryLight = new THREE.PointLight(0xfef08a, 3.8, 22);
+    entryLight.position.set(pos.x - width / 2 - 3.5, 5.5, pos.z);
+    this.scene.add(entryLight);
+
+    // Register POI
+    this.pois.push({
+      id: 'vbn_broadcast_station',
+      name: 'VBN Broadcast Relay Station',
+      position: this.vbnStationPos.clone(),
+      type: 'office'
+    });
+  }
+
   public openWarehouseShutter(): void {
     this.isWarehouseShutterOpen = true;
     const idx = this.colliders.indexOf(this.warehouseShutterCollider);
@@ -1889,6 +2118,10 @@ export class World {
     }
     if (this.garageBeaconGroup) {
       this.garageBeaconGroup.rotation.y += deltaTime * 2.5;
+    }
+    if (this.vbnBeaconLight) {
+      this.vbnBeaconTimer += deltaTime;
+      this.vbnBeaconLight.intensity = Math.sin(this.vbnBeaconTimer * 4.2) > 0 ? 7.5 : 0.8;
     }
     if (this.apartmentInterior) {
       this.apartmentInterior.update(deltaTime);
