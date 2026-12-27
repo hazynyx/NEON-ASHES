@@ -576,7 +576,35 @@ export class HUD {
       type = typeOrCb;
     }
 
-    if (type === 'vbn_broadcast_signal') {
+    if (type === 'act3_epilogue_justice' || type === 'act3_epilogue_exposure' || type === 'act3_epilogue_shadow') {
+      const verdict = type === 'act3_epilogue_justice'
+        ? {
+            title: 'CASE CLOSED: FEDERAL INDICTMENT UNSEALED',
+            sub: 'VERDICT: JUSTICE — INTERNAL AFFAIRS & MARSHALS',
+            color: '#38bdf8',
+            caption: `<strong>Outcome:</strong> Albright &amp; Drake Arrested &bull; <strong>Status:</strong> Adrian Voss Exonerated<br><em>Detective Marcus Ward and Federal Marshals stormed the waterfront helipad. Both Councilman Albright and Vincent Drake were taken into custody on racketeering and embezzlement indictments. Adrian Voss's name is officially cleared.</em>`,
+            stamp: 'FEDERAL CUSTODY'
+          }
+        : type === 'act3_epilogue_exposure'
+        ? {
+            title: 'CASE CLOSED: BLACK LEDGER RELEASED TO THE PUBLIC',
+            sub: 'VERDICT: EXPOSURE — TOTAL TRANSPARENCY',
+            color: '#34d399',
+            caption: `<strong>Outcome:</strong> Complete Archive Published &bull; <strong>Status:</strong> City Council Dissolved<br><em>Mara Vale dropped the unredacted Black Ledger across every public network in Aurelia. Vespera City erupted in protest, forcing emergency elections and stripping Albright's syndicate of every asset overnight.</em>`,
+            stamp: 'UNREDACTED // LIVE'
+          }
+        : {
+            title: 'CASE CLOSED: SHADOW SETTLEMENT',
+            sub: 'VERDICT: SHADOW — GHOST PROTOCOL',
+            color: '#f59e0b',
+            caption: `<strong>Outcome:</strong> Quiet Extraction &bull; <strong>Status:</strong> Kaleb &amp; Lena Off The Grid<br><em>With the original ledger secured as permanent leverage, Albright and Drake backed off permanently. Kaleb and Lena disappeared past the coastal highway before dawn, leaving Vespera City's ashes behind them.</em>`,
+            stamp: 'FILE SEALED'
+          };
+      this.evidenceTitleEl.innerText = verdict.title;
+      this.evidenceCaptionEl.innerHTML = verdict.caption;
+      this.renderAct3EpilogueModal(verdict.sub, verdict.stamp, verdict.color);
+      this.continueMissionBtn.innerText = 'COMPLETE ACT III FINALE';
+    } else if (type === 'vbn_broadcast_signal') {
       this.evidenceTitleEl.innerText = 'TRANSMISSION VERIFIED: VBN CITYWIDE BROADCAST UPLINK';
       this.evidenceCaptionEl.innerHTML = `
         <strong>Network:</strong> Vespera Broadcast Network (Ch. 09) &bull; <strong>Encryption:</strong> Override Active<br>
@@ -904,6 +932,72 @@ export class HUD {
     ctx.fillText('ISO 3200  f/2.8  1/125s', w - 165, 40);
     ctx.fillStyle = '#f59e0b';
     ctx.fillText('GPS: 45.2°N, 100.8°W // 01:18 AM', w - 215, h - 14);
+  }
+
+  private renderAct3EpilogueModal(subtitle: string, stampText: string, accent: string): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    ctx.fillStyle = '#090b10';
+    ctx.fillRect(0, 0, w, h);
+
+    // Outer frame
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(10, 10, w - 20, h - 20);
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(16, 16, w - 32, h - 32);
+
+    // Top banner
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(16, 16, w - 32, 34);
+    ctx.fillStyle = accent;
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText('NEON ASHES // ACT III CASE SUMMARY', 26, 37);
+
+    // Headline
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 15px monospace';
+    ctx.fillText('VESPERA CITY — ENDGAME', 26, 78);
+
+    ctx.fillStyle = accent;
+    ctx.font = 'bold 9.5px monospace';
+    ctx.fillText(subtitle, 26, 98);
+
+    // Summary lines
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '9px monospace';
+    const lines = [
+      'SUBJECT 01 : VANCE ALBRIGHT (COUNCILMAN)   [RESOLVED]',
+      'SUBJECT 02 : VINCENT DRAKE (SYNDICATE)     [RESOLVED]',
+      'INFORMANT  : ADRIAN VOSS ("GREASEMONKEY")  [HONORED]',
+      'BROADCAST  : VBN CH-09 BLACK LEDGER FEED   [100% LIVE]',
+      'REWARD     : +$10,000 FINALE SETTLEMENT'
+    ];
+    lines.forEach((line, idx) => {
+      const y = 128 + idx * 19;
+      ctx.fillStyle = idx % 2 === 0 ? 'rgba(30,41,59,0.55)' : 'rgba(15,23,42,0.35)';
+      ctx.fillRect(24, y - 12, w - 48, 17);
+      ctx.fillStyle = idx === 4 ? '#f59e0b' : '#e2e8f0';
+      ctx.fillText(line, 30, y);
+    });
+
+    // Angled official stamp
+    ctx.save();
+    ctx.translate(290, 224);
+    ctx.rotate(-0.08);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-72, -14, 144, 26);
+    ctx.fillStyle = accent;
+    ctx.font = 'bold 11px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(stampText, 0, 3);
+    ctx.restore();
+    ctx.textAlign = 'left';
   }
 
   private renderBroadcastSignalModal(): void {
