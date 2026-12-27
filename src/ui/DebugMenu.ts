@@ -34,6 +34,7 @@ import { createMission29Data } from '../missions/data/M29_TheLedger.ts';
 import { createMission30Data } from '../missions/data/M30_LastLight.ts';
 import { createSideMissionJ02Data } from '../missions/data/J02_TheDebt.ts';
 import { createSideMissionMA01Data } from '../missions/data/MA01_ProtectTheSource.ts';
+import { createSideMissionMA02Data } from '../missions/data/MA02_OffTheRecord.ts';
 import { createSideMissionW01Data } from '../missions/data/W01_DeadDrop.ts';
 import { createSideMissionJ03Data } from '../missions/data/J03_BadCustomers.ts';
 import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
@@ -1205,6 +1206,23 @@ export class DebugMenu {
           { id: 'ma01_reach_railyard', label: '2. Rush to Rail Yard', warpPos: new THREE.Vector3(75, 0, 70), heading: Math.PI },
           { id: 'ma01_clear_sweepers', label: '3. Clear Syndicate Sweepers', warpPos: new THREE.Vector3(75, 0, 78), heading: Math.PI, setup: (g) => { g.ma01SweepersSpawned = false; } },
           { id: 'ma01_return_mara', label: '4. Confirm With Mara', warpPos: new THREE.Vector3(50, 0, 38), heading: 0 }
+        ]
+      },
+      MA02: {
+        id: 'MA02',
+        name: 'OFF THE RECORD (Side // Mara 02)',
+        createData: (g) => {
+          g.ma02ProofsSecured = false;
+          g.ma02FixersSpawned = false;
+          return createSideMissionMA02Data(g.world.southsideDinerPos, g.world.meridianDeskPos, g.world.vbnStationPos);
+        },
+        stages: [
+          { id: 'ma02_talk_mara', label: '1. Meet Mara at Diner', warpPos: new THREE.Vector3(50, 0, 38), heading: 0 },
+          { id: 'ma02_goto_meridian', label: '2. Head to Meridian Tower', warpPos: new THREE.Vector3(0, 0, -145), heading: 0 },
+          { id: 'ma02_recover_proofs', label: '3. Pull Killed Galley Proofs', warpPos: new THREE.Vector3(0, 0, -162), heading: 0 },
+          { id: 'ma02_goto_vbn', label: '4. Drive to VBN Relay', warpPos: new THREE.Vector3(120, 0, -25), heading: -Math.PI / 2 },
+          { id: 'ma02_clear_fixers', label: '5. Clear Apex Fixers', warpPos: new THREE.Vector3(126, 0, -15), heading: 0, setup: (g) => { g.ma02FixersSpawned = false; } },
+          { id: 'ma02_return_mara', label: '6. Deliver Proofs to Mara', warpPos: new THREE.Vector3(50, 0, 38), heading: 0 }
         ]
       },
       W01: {
