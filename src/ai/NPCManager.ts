@@ -1152,7 +1152,7 @@ export class NPCManager {
       id: 'vincent_drake',
       name: 'Vincent Drake',
       isStoryNPC: true,
-      position: new THREE.Vector3(-70, 0, -176),
+      position: new THREE.Vector3(-68.2, 0, -176),
       heading: 0,
       dialogue: [
         {
