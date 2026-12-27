@@ -3621,7 +3621,7 @@ export class Game {
           this.dialogueMgr.startDialogue([
             { speaker: 'NORA KESS', text: "Clean choice. I'll cycle their lobby locks and keep the alarm silent for ninety seconds." },
             { speaker: 'KALEB', text: "Just give me the green light." }
-          ], () => this.missionMgr.advanceObjective());
+          ], () => { this.stageM26Team(false); this.missionMgr.advanceObjective(); });
         } else if (this.input.isKeyPressed('Digit2') || this.input.isKeyPressed('Numpad2')) {
           this.input.consumeKey('Digit2'); this.input.consumeKey('Numpad2');
           this.m26PrepApproach = 'ward';
@@ -3631,7 +3631,7 @@ export class Game {
           this.dialogueMgr.startDialogue([
             { speaker: 'DET. MARCUS WARD (RADIO)', text: "Internal Affairs warrants are queued. Dropped clean vest plates and ammo in your trunk." },
             { speaker: 'KALEB', text: "See you on the other side, Ward." }
-          ], () => this.missionMgr.advanceObjective());
+          ], () => { this.stageM26Team(false); this.missionMgr.advanceObjective(); });
         } else if (this.input.isKeyPressed('Digit3') || this.input.isKeyPressed('Numpad3')) {
           this.input.consumeKey('Digit3'); this.input.consumeKey('Numpad3');
           this.m26PrepApproach = 'assault';
@@ -3641,7 +3641,7 @@ export class Game {
           this.dialogueMgr.startDialogue([
             { speaker: 'KALEB', text: "No tricks left. We hit the front doors hard before Cross moves the drives." },
             { speaker: 'NORA KESS', text: "Inefficient. Predictable. Take the 12G from the rack." }
-          ], () => this.missionMgr.advanceObjective());
+          ], () => { this.stageM26Team(false); this.missionMgr.advanceObjective(); });
         }
       }
     }
