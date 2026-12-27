@@ -812,7 +812,8 @@ export class HUD {
           isNamed ? 'WITNESSES      : NAMED UNDER OATH' : 'WITNESSES      : ANONYMOUS & SAFE',
           'EDITOR THORNE  : RESIGNED BEFORE NOON',
           'MARA VALE ARC  : MA01–MA04 COMPLETE'
-        ]
+        ],
+        'EDITOR RESIGNS OVER HOUSING SCANDAL'
       );
       this.continueMissionBtn.innerText = 'DEBRIEF MARA VALE';
     } else if (
@@ -2029,7 +2030,13 @@ export class HUD {
     ctx.textAlign = 'left';
   }
 
-  private renderVesperaChronicleFinale(header: string, stamp: string, accent: string, lines: string[]): void {
+  private renderVesperaChronicleFinale(
+    header: string,
+    stamp: string,
+    accent: string,
+    lines: string[],
+    headline: string = 'DIRECTORATE FALLS AT DAWN'
+  ): void {
     const ctx = this.photoCanvas.getContext('2d');
     if (!ctx) return;
     const w = this.photoCanvas.width;
@@ -2063,7 +2070,7 @@ export class HUD {
     // Big headline
     ctx.fillStyle = '#0f172a';
     ctx.font = 'bold 13px Georgia, serif';
-    ctx.fillText('DIRECTORATE FALLS AT DAWN', w / 2, 78);
+    ctx.fillText(headline, w / 2, 78);
 
     // Dual-column layout
     ctx.textAlign = 'left';
