@@ -709,6 +709,7 @@ export class Game {
               this.missionMgr.startMission(createMission29Data(this.world.cityHallPos, this.world.cityHallPodiumPos));
             }, 800);
           } else if (mission.id === 'M29') {
+            this.stageFinalePlazaTeam(true);
             setTimeout(() => {
               this.missionMgr.startMission(createMission30Data(this.world.cityHallPos, this.world.cityHallPodiumPos));
             }, 800);
@@ -1229,8 +1230,12 @@ export class Game {
       }
     }
 
-    // NPC conversation
-    if (this.npcMgr.nearbyNPC && this.npcMgr.nearbyNPC.data.isStoryNPC) {
+    // NPC conversation (yield to M30's bespoke [E] Harlan confrontation prompt)
+    if (
+      this.npcMgr.nearbyNPC &&
+      this.npcMgr.nearbyNPC.data.isStoryNPC &&
+      !(this.missionMgr.currentMission?.id === 'M30' && this.npcMgr.nearbyNPC.data.id === 'chief_harlan')
+    ) {
       return { text: `Talk to ${this.npcMgr.nearbyNPC.data.name}`, key: 'F' };
     }
 
@@ -3847,10 +3852,7 @@ export class Game {
       if (currentObj.id === 'm30_confront_harlan' && this.player.position.distanceTo(pod) < 7.0 && this.input.isKeyPressed('KeyE')) {
         this.input.consumeKey('KeyE');
         this.policeMgr.clearWanted();
-        this.dialogueMgr.startDialogue([
-          { speaker: 'CHIEF HARLAN', text: "Every camera in Aurelia is live. After thirty chapters of fire and ghosts — it's done." },
-          { speaker: 'KALEB', text: "For Adrian. For Lena. Let dawn hit Vespera." }
-        ], () => this.missionMgr.advanceObjective());
+        this.dialogueMgr.startDialogue(this.buildM30HarlanDialogue(), () => this.missionMgr.advanceObjective());
       } else if (currentObj.id === 'm30_inspect_epilogue' && this.player.position.distanceTo(pod) < 7.5 && this.input.isKeyPressed('KeyE')) {
         this.input.consumeKey('KeyE');
         const modal =
@@ -3862,6 +3864,11 @@ export class Game {
         this.input.exitPointerLock();
         this.hud.showEvidence(modal, () => {
           this.input.requestPointerLock();
+          this.lighting.timeOfDay = 6.75; // Dawn breaks over Vespera City
+          this.lighting.update(0, this.player.position);
+          this.world.updateStreetlights(this.lighting.timeOfDay);
+          this.audio.playRadioClick();
+          this.hud.showNotification('DAWN OVER VESPERA — WALK DOWN CENTRAL AVENUE');
           this.campaignComplete = true;
           this.missionMgr.advanceObjective();
         });
@@ -4218,6 +4225,46 @@ export class Game {
     if (lena) {
       lena.mesh.visible = visible;
     }
+  }
+
+  private buildM30HarlanDialogue(): { speaker: string; text: string }[] {
+    const harlanOpen =
+      this.m29LedgerChoice === 'selected'
+        ? "You carved the list like a surgeon. Spared the clerks, spared the witnesses — and left my badge hanging in the spotlight."
+        : this.m29LedgerChoice === 'authorities'
+        ? "Internal Affairs and the feds already froze half my staff. You really brought the whole Black Ledger through the front door."
+        : this.m29LedgerChoice === 'sell'
+        ? "Smartest move you ever made, Voss. You took the money, walked away with your sister, and left Vespera to someone else's conscience."
+        : this.m29LedgerChoice === 'destroy'
+        ? "Nothing left on the drives but ash. No trial, no headlines, no smoking gun. Just two men standing in front of empty cameras."
+        : "You dumped everything on live feeds, Voss. Every name, every bank line, every dirty precinct captain in Aurelia.";
+
+    const crossBeat =
+      this.m28CrossFate === 'kill'
+        ? { speaker: 'KALEB', text: "Damien Cross didn't make it out of the Silver Coast hangar. His master keycard opened everything you tried to bury." }
+        : this.m28CrossFate === 'leverage'
+        ? { speaker: 'DET. MARCUS WARD', text: "And Cross already flipped, Chief. His signed statement names you, the Directorate board, and burn order 449." }
+        : { speaker: 'MARA VALE', text: "Damien Cross's keycard unlocked the Aurelia feed. Every network saw his signature right next to yours." };
+
+    const harlanClose =
+      this.m29LedgerChoice === 'sell'
+        ? "The cameras still roll, Voss. Take your blood money and pray the next buyer has a shorter memory than me."
+        : this.m29LedgerChoice === 'destroy'
+        ? "Maybe your father was right about this city. It eats anyone who keeps receipts. Walk away while you still can."
+        : "Thirty years wearing this shield to keep Vespera upright... and one mechanic's kid tore the whole roof off. Cuff me, Ward.";
+
+    const lenaLine =
+      this.m29LedgerChoice === 'sell'
+        ? "We survived, Kaleb. I just hope the price wasn't who we were."
+        : "It's over, Kaleb. The city gets to wake up without looking over its shoulder.";
+
+    return [
+      { speaker: 'CHIEF HARLAN', text: harlanOpen },
+      crossBeat,
+      { speaker: 'CHIEF HARLAN', text: harlanClose },
+      { speaker: 'LENA VOSS', text: lenaLine },
+      { speaker: 'KALEB', text: "For Adrian. For every name in that ledger. Let dawn hit Vespera." }
+    ];
   }
 
   public stageFinalePlazaTeam(active: boolean): void {
