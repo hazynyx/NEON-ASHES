@@ -576,7 +576,121 @@ export class HUD {
       type = typeOrCb;
     }
 
-    if (type === 'directorate_kill_order') {
+    if (
+      type === 'm16_comms_intercept' ||
+      type === 'm17_harlan_wiretap' ||
+      type === 'm18_cross_coordinates' ||
+      type === 'm19_final_keycard' ||
+      type === 'm20_campaign_epilogue_tribunal' ||
+      type === 'm20_campaign_epilogue_leak' ||
+      type === 'm20_campaign_epilogue_walkaway'
+    ) {
+      const specs: Record<string, { title: string; header: string; stamp: string; accent: string; caption: string; button: string; lines: string[] }> = {
+        m16_comms_intercept: {
+          title: 'EVIDENCE COLLECTED: VCPD TACTICAL DISPATCH INTERCEPT',
+          header: 'SILVER COAST RELAY // DISPATCH LOG',
+          stamp: 'GRID OFFLINE',
+          accent: '#f59e0b',
+          caption: `<strong>Source:</strong> Silver Coast Relay Substation &bull; <strong>Status:</strong> Tactical Comms Severed<br><em>Decrypted radio packets prove Chief Harlan rerouted all VCPD units away from the Harbor while Directorate strike teams moved through the city.</em>`,
+          button: 'SECURE LOG & ESCAPE',
+          lines: [
+            'FREQ 460.12 MHz : BLACKOUT CONFIRMED',
+            'ORDER 09-C      : STAND DOWN HARBOR PATROLS',
+            'NEXT LEAD       : PRECINCT 09 EVIDENCE ANNEX',
+            'AUTHORITY       : CHIEF M. HARLAN'
+          ]
+        },
+        m17_harlan_wiretap: {
+          title: "EVIDENCE COLLECTED: CHIEF HARLAN'S SEALED WIRETAPS",
+          header: 'VCPD PRECINCT 09 // SEALED ANNEX',
+          stamp: '4★ MANHUNT',
+          accent: '#3b82f6',
+          caption: `<strong>Source:</strong> Precinct 09 Evidence Annex &bull; <strong>Priority:</strong> Maximum<br><em>Internal Affairs recordings capturing Chief Harlan directly ordering the cover-up of Adrian Voss's death and taking payouts from Damien Cross.</em>`,
+          button: 'TAKE TAPES & EVADE AIR SUPPORT',
+          lines: [
+            'TAPE 01 : HARLAN / CROSS PAYOFF CALL',
+            'TAPE 02 : ADRIAN VOSS BURN DIRECTIVE',
+            'ALERT   : AIR SUPPORT DISPATCHED (4★)',
+            'STATUS  : EVIDENCE VERIFIED'
+          ]
+        },
+        m18_cross_coordinates: {
+          title: 'EVIDENCE COLLECTED: ASSASSIN TRANSPONDER LOG',
+          header: 'ADRIAN AUTO REPAIR // DECODED PING',
+          stamp: 'TARGET LOCKED',
+          accent: '#10b981',
+          caption: `<strong>Source:</strong> Directorate Hit Squad Transponder &bull; <strong>Location:</strong> Silver Coast Hangar<br><em>Jonah's shop survived the ambush. Decoded GPS ping points straight to Damien Cross's private staging hangar at Silver Coast Docks.</em>`,
+          button: 'LOCK COORDINATES & CONTINUE',
+          lines: [
+            'ORIGIN  : SILVER COAST DOCKS HANGAR',
+            'COORDS  : [X: 115, Z: 140]',
+            'SUBJECT : DAMIEN CROSS (DIRECTORATE)',
+            'ALLY    : JONAH REYES — SAFE'
+          ]
+        },
+        m19_final_keycard: {
+          title: "EVIDENCE COLLECTED: CROSS'S MASTER ARCHIVE KEYCARD",
+          header: 'SILVER COAST HANGAR // ACT V',
+          stamp: 'CLEARANCE MAX',
+          accent: '#ef4444',
+          caption: `<strong>Source:</strong> Damien Cross &bull; <strong>Unlock:</strong> Complete Aurelia Directorate Archive<br><em>With Cross out of the picture, Kaleb holds the master key linking Chief Harlan, the Directorate board, and every suppressed murder in Vespera.</em>`,
+          button: 'TAKE KEYCARD — FINAL SHOWDOWN',
+          lines: [
+            'KEYCARD : DIRECTORATE MASTER TIER-0',
+            'TARGETS : CHIEF HARLAN // CITY HALL',
+            'ARCHIVE : 100% DECRYPTED & READY',
+            'MISSION : M20 — LAST LIGHT'
+          ]
+        },
+        m20_campaign_epilogue_tribunal: {
+          title: 'NEON ASHES COMPLETE: THE PUBLIC TRIBUNAL',
+          header: 'VESPERA CHRONICLE // FINAL EDITION',
+          stamp: 'JUSTICE SERVED',
+          accent: '#38bdf8',
+          caption: `<strong>Ending:</strong> Public Tribunal &bull; <strong>Status:</strong> Chief Harlan Arrested<br><em>Under the lights of City Hall, Chief Harlan surrendered in front of every camera in Aurelia. A federal tribunal cleared Adrian Voss's name and restored Vespera City.</em>`,
+          button: 'STEP INTO THE DAWN',
+          lines: [
+            'CHIEF HARLAN   : INDICTED & DETAINED',
+            'ADRIAN VOSS    : EXONERATED & HONORED',
+            'LENA & KALEB   : REUNITED IN VESPERA',
+            'CAMPAIGN       : M01–M20 COMPLETE'
+          ]
+        },
+        m20_campaign_epilogue_leak: {
+          title: 'NEON ASHES COMPLETE: THE FULL ARCHIVE LEAK',
+          header: 'VESPERA CHRONICLE // FINAL EDITION',
+          stamp: 'ALL SECRETS OUT',
+          accent: '#34d399',
+          caption: `<strong>Ending:</strong> Full Archive Leak &bull; <strong>Status:</strong> Directorate Collapsed<br><em>Kaleb and Mara dumped the entire Tier-0 archive onto every screen in Aurelia. By sunrise, the Aurelia Directorate had shattered beyond repair.</em>`,
+          button: 'STEP INTO THE DAWN',
+          lines: [
+            'ARCHIVE STATUS : 100% PUBLIC RELEASE',
+            'DIRECTORATE    : DISSOLVED OVERNIGHT',
+            'MARA VALE      : PULITZER-BOUND REPORT',
+            'CAMPAIGN       : M01–M20 COMPLETE'
+          ]
+        },
+        m20_campaign_epilogue_walkaway: {
+          title: 'NEON ASHES COMPLETE: LAST LIGHT',
+          header: 'VESPERA CHRONICLE // FINAL EDITION',
+          stamp: 'NEW HORIZON',
+          accent: '#f59e0b',
+          caption: `<strong>Ending:</strong> Walk Away &bull; <strong>Status:</strong> Free of Vespera<br><em>Handing the final key to Detective Ward and Mara, Kaleb and Lena turned away from City Hall before dawn — finally keeping Adrian's last promise.</em>`,
+          button: 'STEP INTO THE DAWN',
+          lines: [
+            'ARCHIVES       : ENTRUSTED TO WARD/MARA',
+            'ADRIAN PROMISE : HONORED',
+            'KALEB & LENA   : LEAVING VESPERA',
+            'CAMPAIGN       : M01–M20 COMPLETE'
+          ]
+        }
+      };
+      const s = specs[type];
+      this.evidenceTitleEl.innerText = s.title;
+      this.evidenceCaptionEl.innerHTML = s.caption;
+      this.renderCompactDossierModal(s.header, s.lines, s.stamp, s.accent);
+      this.continueMissionBtn.innerText = s.button;
+    } else if (type === 'directorate_kill_order') {
       this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: DIRECTORATE BURN ORDER #449';
       this.evidenceCaptionEl.innerHTML = `
         <strong>Authorized By:</strong> Chief M. Harlan &amp; D. Cross &bull; <strong>Location:</strong> North Heights Capital Tower<br>
@@ -956,6 +1070,48 @@ export class HUD {
     ctx.fillText('ISO 3200  f/2.8  1/125s', w - 165, 40);
     ctx.fillStyle = '#f59e0b';
     ctx.fillText('GPS: 45.2°N, 100.8°W // 01:18 AM', w - 215, h - 14);
+  }
+
+  private renderCompactDossierModal(header: string, lines: string[], stamp: string, accent: string): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    ctx.fillStyle = '#080b10';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(10, 10, w - 20, h - 20);
+
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(12, 12, w - 24, 30);
+    ctx.fillStyle = accent;
+    ctx.font = 'bold 10.5px monospace';
+    ctx.fillText(header, 22, 31);
+
+    ctx.font = 'bold 9.5px monospace';
+    lines.forEach((line, i) => {
+      const y = 76 + i * 32;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.fillRect(22, y - 17, w - 44, 24);
+      ctx.fillStyle = i === lines.length - 1 ? accent : '#e2e8f0';
+      ctx.fillText(line, 30, y);
+    });
+
+    ctx.save();
+    ctx.translate(292, 226);
+    ctx.rotate(-0.07);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-68, -13, 136, 24);
+    ctx.fillStyle = accent;
+    ctx.font = 'bold 9.5px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(stamp, 0, 3);
+    ctx.restore();
+    ctx.textAlign = 'left';
   }
 
   private renderDirectorateKillOrderModal(): void {
