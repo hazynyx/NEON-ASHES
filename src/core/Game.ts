@@ -688,6 +688,7 @@ export class Game {
               this.missionMgr.startMission(createMission25Data(this.world.adrianGaragePos, new THREE.Vector3(-56, 0, 67)));
             }, 800);
           } else if (mission.id === 'M25') {
+            this.setLenaVisible(true);
             setTimeout(() => {
               this.missionMgr.startMission(createMission26Data(this.world.noraLoftPos, this.world.noraPos));
             }, 800);
@@ -1584,9 +1585,11 @@ export class Game {
         } else if (currentObj.id === 'm23_drake_choice' && this.player.position.distanceTo(this.world.drakeHelipadPos) < 8.0) {
           return { text: "[1] Help | [2] Refuse | [3] Betray", key: '1-3' };
         }
-      } else if (mId === 'M24' && currentObj.id === 'm24_trigger_ambush') {
-        if (this.player.position.distanceTo(this.world.redwaterTerminalPos) < 6.0) {
+      } else if (mId === 'M24') {
+        if (currentObj.id === 'm24_trigger_ambush' && this.player.position.distanceTo(this.world.redwaterTerminalPos) < 6.0) {
           return { text: "Access Vault Relay", key: 'E' };
+        } else if (currentObj.id === 'm24_inspect_leak_log' && this.player.position.distanceTo(this.world.redwaterTerminalPos) < 6.5) {
+          return { text: "Inspect Relay Log & Lena's Tracker", key: 'E' };
         }
       } else if (mId === 'M25') {
         if ((currentObj.id === 'm25_search_workbench' || currentObj.id === 'm25_listen_recording') && this.player.position.distanceTo(jonahBench) < 7.5) {
@@ -3523,29 +3526,33 @@ export class Game {
     if (this.missionMgr.currentMission?.id === 'M24') {
       if (currentObj.id === 'm24_trigger_ambush' && this.player.position.distanceTo(this.world.redwaterTerminalPos) < 6.0 && this.input.isKeyPressed('KeyE')) {
         this.input.consumeKey('KeyE');
-        this.m24GuardsSpawned = true;
-        this.enemyMgr.clear();
-        const b = this.world.redwaterPos;
-        this.enemyMgr.spawnEnemies([
-          new THREE.Vector3(b.x - 6, 0, b.z - 2),
-          new THREE.Vector3(b.x + 6, 0, b.z - 2),
-          new THREE.Vector3(b.x, 0, b.z + 2)
-        ]);
-        this.dialogueMgr.startDialogue([
-          { speaker: 'KALEB', text: `Wait — it's a trap! ${this.m24Traitor} tipped them off! Where's Lena?!` }
-        ], () => this.missionMgr.advanceObjective());
+        this.audio.playDoorSlam();
+        this.audio.playRadioClick();
+        this.spawnM24AmbushSquad();
+        this.policeMgr.setWantedLevel(Math.max(this.policeMgr.wantedLevel, 2));
+        this.dialogueMgr.startDialogue(this.getM24TraitorDialogue(), () => this.missionMgr.advanceObjective());
       } else if (currentObj.id === 'm24_survive_betrayal') {
         if (!this.m24GuardsSpawned) {
-          this.m24GuardsSpawned = true;
-          this.enemyMgr.clear();
-          const b = this.world.redwaterPos;
-          this.enemyMgr.spawnEnemies([
-            new THREE.Vector3(b.x - 6, 0, b.z - 2),
-            new THREE.Vector3(b.x + 6, 0, b.z - 2)
-          ]);
+          this.spawnM24AmbushSquad();
         }
-        if (this.enemyMgr.areAllDead()) this.missionMgr.advanceObjective();
+        if (this.enemyMgr.areAllDead()) {
+          this.audio.playRadioClick();
+          this.hud.showNotification("VAULT CLEARED — LENA'S TRACKER IS DEAD ON THE CONSOLE");
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'm24_inspect_leak_log' && this.player.position.distanceTo(this.world.redwaterTerminalPos) < 6.5 && this.input.isKeyPressed('KeyE')) {
+        this.input.consumeKey('KeyE');
+        this.audio.playUIClick();
+        const modalType = `m24_betrayal_${this.m24Traitor.toLowerCase()}`;
+        this.input.exitPointerLock();
+        this.hud.showEvidence(modalType, () => {
+          this.input.requestPointerLock();
+          this.setLenaVisible(false);
+          this.lenaReunited = false;
+          this.missionMgr.advanceObjective();
+        });
       } else if (currentObj.id === 'm24_escape_fall' && this.player.position.distanceTo(this.world.redwaterPos) > 85.0) {
+        this.setLenaVisible(false);
         this.lenaReunited = false;
         this.missionMgr.advanceObjective();
       }
@@ -4058,6 +4065,58 @@ export class Game {
       positions.push(new THREE.Vector3(base.x - 18, 0, base.z));
     }
     this.enemyMgr.spawnEnemies(positions);
+  }
+
+  private getM24TraitorDialogue(): Array<{ speaker: string; text: string }> {
+    if (this.m24Traitor === 'Nora') {
+      return [
+        { speaker: 'KALEB', text: "Wait — the blast seals dropped on their own! Nora, what did you do?" },
+        { speaker: 'NORA KESS (RADIO)', text: "I calculated every exit, Voss. Cross had my sister's medical registry. I traded the ping to keep her breathing." },
+        { speaker: 'KALEB', text: "Lena was in the south corridor!" },
+        { speaker: 'NORA KESS (RADIO)', text: "I know. I'm sorry. Clear the north doorway before the second team seals it." }
+      ];
+    }
+    if (this.m24Traitor === 'Ward') {
+      return [
+        { speaker: 'KALEB', text: "Redwater's flooded with tactical units! Ward — my frequency was only shared with you!" },
+        { speaker: 'DET. MARCUS WARD (RADIO)', text: "Harlan mirrored my badge cipher two days ago, Kaleb. I gave him your staging window to keep Internal Affairs off my back." },
+        { speaker: 'KALEB', text: "You turned into the exact thing Adrian warned me about." },
+        { speaker: 'DET. MARCUS WARD (RADIO)', text: "Fight your way out. They took Lena out the south hatch — I can't stop them." }
+      ];
+    }
+    if (this.m24Traitor === 'Mara') {
+      return [
+        { speaker: 'KALEB', text: "Redwater's burned! Mara, you're the only one who had the updated vault timestamps!" },
+        { speaker: 'MARA VALE (RADIO)', text: "Cross swore he only wanted the raw drives — he was going to shut down the Chronicle and bury my sources!" },
+        { speaker: 'KALEB', text: "He didn't come for drives, Mara. He came for Lena." },
+        { speaker: 'MARA VALE (RADIO)', text: "God... Kaleb, I'm sorry. Get through the ambush and check the console!" }
+      ];
+    }
+    return [
+      { speaker: 'KALEB', text: "The relay's dead and four guns just boxed me in! Jonah — tell me this wasn't you!" },
+      { speaker: 'JONAH REYES (RADIO)', text: "Kaleb... I swear I didn't know they'd touch Lena. They parked outside my aunt's place and put the invoice on the hood." },
+      { speaker: 'KALEB', text: "After everything we cleared together?" },
+      { speaker: 'JONAH REYES (RADIO)', text: "I couldn't lose the last person I had left! I'm sorry, brother — break north, now!" }
+    ];
+  }
+
+  private spawnM24AmbushSquad(): void {
+    this.m24GuardsSpawned = true;
+    this.enemyMgr.clear();
+    const b = this.world.redwaterPos;
+    this.enemyMgr.spawnEnemies([
+      new THREE.Vector3(b.x - 6, 0, b.z - 2),
+      new THREE.Vector3(b.x + 6, 0, b.z - 2),
+      new THREE.Vector3(b.x - 3, 0, b.z - 9),
+      new THREE.Vector3(b.x + 3, 0, b.z - 9)
+    ]);
+  }
+
+  public setLenaVisible(visible: boolean): void {
+    const lena = this.npcMgr.npcs.find(n => n.data.id === 'lena_voss');
+    if (lena) {
+      lena.mesh.visible = visible;
+    }
   }
 
   private getM22AllyPos(): THREE.Vector3 {
