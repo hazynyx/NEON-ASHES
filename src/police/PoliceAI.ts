@@ -159,6 +159,160 @@ export class PoliceCruiser {
   }
 }
 
+export class PoliceHelicopter {
+  public group: THREE.Group;
+  private mainRotor: THREE.Mesh;
+  private tailRotor: THREE.Mesh;
+  private spotlight: THREE.SpotLight;
+  private spotlightTarget: THREE.Object3D;
+  private searchBeam: THREE.Mesh;
+  private strobeRed: THREE.Mesh;
+  private strobeBlue: THREE.Mesh;
+  private orbitAngle: number = 0;
+  private strobeTimer: number = 0;
+  private strobeState: boolean = false;
+  public isActive: boolean = false;
+
+  constructor(scene: THREE.Scene) {
+    this.group = new THREE.Group();
+    const hullMat = new THREE.MeshStandardMaterial({
+      color: 0x0f172a,
+      roughness: 0.4,
+      metalness: 0.65
+    });
+    const stripeMat = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      roughness: 0.35,
+      metalness: 0.25
+    });
+
+    // Fuselage body
+    const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.5, 4.8), hullMat);
+    this.group.add(body);
+
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.28, 0.35, 3.6), stripeMat);
+    stripe.position.set(0, -0.1, 0.2);
+    this.group.add(stripe);
+
+    // Cockpit canopy
+    const canopy = new THREE.Mesh(
+      new THREE.BoxGeometry(1.9, 1.0, 1.6),
+      new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.9, roughness: 0.15 })
+    );
+    canopy.position.set(0, 0.15, -2.5);
+    this.group.add(canopy);
+
+    // Tail boom & vertical fin
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 4.6), hullMat);
+    tail.position.set(0, 0.25, 4.4);
+    this.group.add(tail);
+
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.4, 0.9), stripeMat);
+    fin.position.set(0, 0.75, 6.4);
+    this.group.add(fin);
+
+    // Main rotor
+    this.mainRotor = new THREE.Mesh(
+      new THREE.BoxGeometry(9.5, 0.08, 0.4),
+      new THREE.MeshBasicMaterial({ color: 0x334155 })
+    );
+    this.mainRotor.position.set(0, 1.15, -0.2);
+    this.group.add(this.mainRotor);
+
+    // Tail rotor
+    this.tailRotor = new THREE.Mesh(
+      new THREE.BoxGeometry(0.08, 1.8, 0.18),
+      new THREE.MeshBasicMaterial({ color: 0x334155 })
+    );
+    this.tailRotor.position.set(0.38, 0.75, 6.4);
+    this.group.add(this.tailRotor);
+
+    // Belly strobes
+    this.strobeRed = new THREE.Mesh(
+      new THREE.SphereGeometry(0.22, 8, 8),
+      new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 3.0 })
+    );
+    this.strobeRed.position.set(-0.9, -0.82, 0.6);
+    this.group.add(this.strobeRed);
+
+    this.strobeBlue = new THREE.Mesh(
+      new THREE.SphereGeometry(0.22, 8, 8),
+      new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x3b82f6, emissiveIntensity: 0.2 })
+    );
+    this.strobeBlue.position.set(0.9, -0.82, 0.6);
+    this.group.add(this.strobeBlue);
+
+    // Ground-tracking searchlight
+    this.spotlightTarget = new THREE.Object3D();
+    scene.add(this.spotlightTarget);
+
+    this.spotlight = new THREE.SpotLight(0xe0f2fe, 14, 95, Math.PI / 11, 0.55, 1.0);
+    this.spotlight.position.set(0, -0.8, -1.8);
+    this.spotlight.target = this.spotlightTarget;
+    this.group.add(this.spotlight);
+
+    // Volumetric-style searchlight cone mesh
+    const coneGeo = new THREE.ConeGeometry(7.5, 42, 16, 1, true);
+    coneGeo.translate(0, -21, 0);
+    const coneMat = new THREE.MeshBasicMaterial({
+      color: 0xe0f2fe,
+      transparent: true,
+      opacity: 0.14,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    this.searchBeam = new THREE.Mesh(coneGeo, coneMat);
+    this.searchBeam.position.set(0, -0.9, -1.8);
+    this.group.add(this.searchBeam);
+
+    this.group.visible = false;
+    scene.add(this.group);
+  }
+
+  public setActive(active: boolean, targetPos?: THREE.Vector3): void {
+    if (this.isActive === active) return;
+    this.isActive = active;
+    this.group.visible = active;
+    this.spotlight.intensity = active ? 14 : 0;
+    if (active && targetPos) {
+      this.group.position.set(targetPos.x + 28, 34, targetPos.z + 28);
+      this.spotlightTarget.position.copy(targetPos);
+    }
+  }
+
+  public update(deltaTime: number, targetPos: THREE.Vector3): void {
+    if (!this.isActive) return;
+
+    this.orbitAngle += deltaTime * 0.55;
+    const radius = 26;
+    const altitude = 30;
+    const desiredX = targetPos.x + Math.cos(this.orbitAngle) * radius;
+    const desiredZ = targetPos.z + Math.sin(this.orbitAngle) * radius;
+    const desiredY = altitude + Math.sin(this.orbitAngle * 2.0) * 1.6;
+
+    this.group.position.lerp(new THREE.Vector3(desiredX, desiredY, desiredZ), Math.min(1, deltaTime * 3.0));
+    this.group.lookAt(targetPos.x, this.group.position.y - 6, targetPos.z);
+
+    // Spin rotors
+    this.mainRotor.rotation.y += deltaTime * 28;
+    this.tailRotor.rotation.x += deltaTime * 36;
+
+    // Track player with spotlight and cone
+    this.spotlightTarget.position.lerp(new THREE.Vector3(targetPos.x, 0.2, targetPos.z), Math.min(1, deltaTime * 4.5));
+    this.searchBeam.lookAt(this.spotlightTarget.position);
+    this.searchBeam.rotateX(-Math.PI / 2);
+
+    // Alternating strobe flash
+    this.strobeTimer += deltaTime;
+    if (this.strobeTimer > 0.14) {
+      this.strobeTimer = 0;
+      this.strobeState = !this.strobeState;
+      (this.strobeRed.material as THREE.MeshStandardMaterial).emissiveIntensity = this.strobeState ? 3.5 : 0.2;
+      (this.strobeBlue.material as THREE.MeshStandardMaterial).emissiveIntensity = this.strobeState ? 0.2 : 3.5;
+    }
+  }
+}
+
 export class PoliceManager {
   private scene: THREE.Scene;
   private audio: AudioManager;
@@ -168,6 +322,7 @@ export class PoliceManager {
 
   public wantedLevel: number = 0;
   public cruisers: PoliceCruiser[] = [];
+  public helicopter: PoliceHelicopter;
   public isEvading: boolean = false;
   public evasionCountdown: number = 0;
   private readonly evasionMaxTime: number = 10.0; // 10 seconds out of sight to clear
@@ -185,6 +340,7 @@ export class PoliceManager {
     this.hud = hud;
     this.vehicleMgr = vehicleMgr;
     this.eventBus = EventBus.getInstance();
+    this.helicopter = new PoliceHelicopter(this.scene);
 
     this.setupEventListeners();
   }
@@ -254,6 +410,7 @@ export class PoliceManager {
     this.cruisers.forEach(c => {
       c.isPursuing = false;
     });
+    this.helicopter.setActive(false);
   }
 
   public update(
@@ -267,6 +424,16 @@ export class PoliceManager {
 
     // 1. Maintain Cruiser Squad Count based on Wanted Level
     this.updateSquadAllocation(deltaTime, targetPos, player.heading);
+
+    // 1b. Air Support Helicopter at 4+ Stars
+    const shouldHaveHeli = this.wantedLevel >= 4;
+    if (shouldHaveHeli && !this.helicopter.isActive) {
+      this.helicopter.setActive(true, targetPos);
+      this.hud.showNotification('VCPD AIR SUPPORT DISPATCHED');
+    } else if (!shouldHaveHeli && this.helicopter.isActive) {
+      this.helicopter.setActive(false);
+    }
+    this.helicopter.update(deltaTime, targetPos);
 
     // 2. Update Active Cruisers
     let closestCruiserDist = Infinity;
