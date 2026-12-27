@@ -612,6 +612,14 @@ export class HUD {
       `;
       this.renderM24BetrayalLogModal(t.traitor, t.source, t.motive);
       this.continueMissionBtn.innerText = 'POCKET TRACKER & ESCAPE REDWATER';
+    } else if (type === 'm26_heist_blueprint') {
+      this.evidenceTitleEl.innerText = 'OPERATION PLAN: NORTH HEIGHTS CAPITAL TOWER BLUEPRINT';
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Target:</strong> Archive Core Terminal &bull; <strong>Team:</strong> Kaleb, Lena, Mara &amp; Nora<br>
+        <em>Architectural sweep of the North Heights lobby. Choose one entry vector: <strong>[1] Nora Hack</strong> (silent bypass), <strong>[2] Ward Support</strong> (health + reserve ammo), or <strong>[3] Direct Assault</strong> (shotgun + shells).</em>
+      `;
+      this.renderM26HeistBlueprintModal();
+      this.continueMissionBtn.innerText = 'LOCK PLAN & SELECT APPROACH';
     } else if (type === 'm27_archive_core') {
       this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: COMPLETE BLACK LEDGER CORE INDEX';
       this.evidenceCaptionEl.innerHTML = `
@@ -1304,6 +1312,76 @@ export class HUD {
     ctx.fillText('COMPROMISED', 0, 3);
     ctx.restore();
     ctx.textAlign = 'left';
+  }
+
+  private renderM26HeistBlueprintModal(): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    // Blueprint navy backdrop
+    ctx.fillStyle = '#061529';
+    ctx.fillRect(0, 0, w, h);
+
+    // Fine architectural grid
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 20) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 0; y < h; y += 20) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(10, 10, w - 20, h - 20);
+
+    // Title block
+    ctx.fillStyle = '#0c4a6e';
+    ctx.fillRect(12, 12, w - 24, 26);
+    ctx.fillStyle = '#e0f2fe';
+    ctx.font = 'bold 10px monospace';
+    ctx.fillText('BLUEPRINT // NORTH HEIGHTS CAPITAL TOWER — LOBBY LEVEL', 20, 29);
+
+    // Tower outer floorplan rectangle
+    ctx.strokeStyle = '#bae6fd';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(108, 62, 184, 130);
+
+    // Archive core inner room
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.18)';
+    ctx.fillRect(160, 78, 80, 44);
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(160, 78, 80, 44);
+    ctx.fillStyle = '#fde68a';
+    ctx.font = 'bold 8.5px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('ARCHIVE CORE', 200, 103);
+
+    // Dashed entry vectors
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = '#2dd4bf';
+    ctx.beginPath(); ctx.moveTo(42, 100); ctx.lineTo(160, 100); ctx.stroke();
+    ctx.strokeStyle = '#60a5fa';
+    ctx.beginPath(); ctx.moveTo(200, 48); ctx.lineTo(200, 78); ctx.stroke();
+    ctx.strokeStyle = '#ef4444';
+    ctx.beginPath(); ctx.moveTo(200, 212); ctx.lineTo(200, 122); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Legend tags
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 8.5px monospace';
+    ctx.fillStyle = '#2dd4bf'; ctx.fillText('[1] HACK', 22, 92);
+    ctx.fillStyle = '#60a5fa'; ctx.fillText('[2] WARD', 208, 56);
+    ctx.fillStyle = '#ef4444'; ctx.fillText('[3] ASSAULT', 210, 212);
+
+    // Footer strip
+    ctx.fillStyle = '#bae6fd';
+    ctx.font = '8px monospace';
+    ctx.fillText('SCALE 1:200  •  TARGET: (-100, -153)  •  M26 PREP -> M27 EXECUTION', 22, 240);
   }
 
   private renderM27ArchiveCoreModal(): void {
