@@ -68,6 +68,9 @@ export class World {
   public drakeHelipadPos: THREE.Vector3 = new THREE.Vector3(-70, 0, -175);
   private helipadLights: THREE.PointLight[] = [];
 
+  // Side Mission J01: RUNNING ON EMPTY location
+  public chopBayPos: THREE.Vector3 = new THREE.Vector3(-125, 0, 85);
+
   // Warehouse 19 Shutter & Interior
   public warehouseShutterMesh!: THREE.Mesh;
   public warehouseShutterCollider!: THREE.Box3;
@@ -147,7 +150,10 @@ export class World {
     // 16. Build Drake's Waterfront Compound & Helipad (M12)
     this.createDrakeCompound();
 
-    // 17. Add Street Furniture & Props (Streetlights, Dumpsters, Hydrants)
+    // 17. Build South-West Industrial Chop-Bay (Side J01)
+    this.createChopBay();
+
+    // 18. Add Street Furniture & Props (Streetlights, Dumpsters, Hydrants)
     this.createStreetProps();
   }
 
@@ -2241,6 +2247,65 @@ export class World {
       name: "Drake's Waterfront Compound",
       position: this.drakeCompoundPos.clone(),
       type: 'docks'
+    });
+  }
+
+  private createChopBay(): void {
+    const pos = this.chopBayPos;
+    const bayW = 28;
+    const bayD = 26;
+
+    // Concrete slab
+    const slab = new THREE.Mesh(
+      new THREE.BoxGeometry(bayW, 0.18, bayD),
+      new THREE.MeshStandardMaterial({ color: 0x262b33, roughness: 0.92 })
+    );
+    slab.position.set(pos.x, 0.08, pos.z);
+    slab.receiveShadow = true;
+    this.scene.add(slab);
+
+    // Connector road on minimap from West Avenue (x = -100)
+    this.roads.push({ x1: -100, z1: pos.z, x2: pos.x, z2: pos.z, width: 10 });
+
+    // Open-air steel canopy with 4 corner pillars
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.75, roughness: 0.4 });
+    const canopy = new THREE.Mesh(
+      new THREE.BoxGeometry(18, 0.5, 16),
+      new THREE.MeshStandardMaterial({ color: 0x1e252e, roughness: 0.85, metalness: 0.25 })
+    );
+    canopy.position.set(pos.x, 6.2, pos.z);
+    this.scene.add(canopy);
+
+    [
+      { x: -8.5, z: -7.5 }, { x: 8.5, z: -7.5 },
+      { x: -8.5, z: 7.5 }, { x: 8.5, z: 7.5 }
+    ].forEach(off => {
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.6, 6.2, 0.6), steelMat);
+      pillar.position.set(pos.x + off.x, 3.1, pos.z + off.z);
+      pillar.castShadow = true;
+      this.scene.add(pillar);
+      this.colliders.push(new THREE.Box3().setFromObject(pillar));
+    });
+
+    // Overhead amber work light
+    const workLight = new THREE.PointLight(0xf59e0b, 3.8, 24);
+    workLight.position.set(pos.x, 5.4, pos.z);
+    this.scene.add(workLight);
+
+    // Side tool cabinet & tire stacks
+    const cab = new THREE.Mesh(
+      new THREE.BoxGeometry(2.6, 1.8, 1.2),
+      new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.55, metalness: 0.45 })
+    );
+    cab.position.set(pos.x - 10, 0.9, pos.z - 8);
+    this.scene.add(cab);
+    this.colliders.push(new THREE.Box3().setFromObject(cab));
+
+    this.pois.push({
+      id: 'sw_chop_bay',
+      name: 'South-West Chop-Bay',
+      position: this.chopBayPos.clone(),
+      type: 'garage'
     });
   }
 
