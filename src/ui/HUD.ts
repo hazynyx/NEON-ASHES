@@ -576,7 +576,15 @@ export class HUD {
       type = typeOrCb;
     }
 
-    if (type === 'm17_traced_message') {
+    if (type === 'm27_archive_core') {
+      this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: COMPLETE BLACK LEDGER CORE INDEX';
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Origin:</strong> North Heights Capital Tower Vault &bull; <strong>Encryption:</strong> 94% Unlocked<br>
+        <em>Master index connecting shell properties, Marrow Syndicate protection ledgers, VCPD payoffs, and VSS surveillance contracts. Only Damien Cross holds the final hardware keycard.</em>
+      `;
+      this.renderM27ArchiveCoreModal();
+      this.continueMissionBtn.innerText = 'SECURE CORE INDEX & ESCAPE TOWER';
+    } else if (type === 'm17_traced_message') {
       this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: SPOOFED MESSAGE TRACE ("STOP LOOKING")';
       this.evidenceCaptionEl.innerHTML = `
         <strong>Message:</strong> "Stop looking for me." &bull; <strong>Verified By:</strong> Nora Kess (Kess Signal Loft)<br>
@@ -1192,6 +1200,49 @@ export class HUD {
     ctx.fillText('ISO 3200  f/2.8  1/125s', w - 165, 40);
     ctx.fillStyle = '#f59e0b';
     ctx.fillText('GPS: 45.2°N, 100.8°W // 01:18 AM', w - 215, h - 14);
+  }
+
+  private renderM27ArchiveCoreModal(): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    ctx.fillStyle = '#050a12';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(10, 10, w - 20, h - 20);
+
+    ctx.fillStyle = '#082f49';
+    ctx.fillRect(12, 12, w - 24, 28);
+    ctx.fillStyle = '#bae6fd';
+    ctx.font = 'bold 10.5px monospace';
+    ctx.fillText('NORTH HEIGHTS // MASTER ARCHIVE CORE INDEX', 22, 30);
+
+    const sectors = [
+      { label: 'SEC-01  REAL ESTATE & SHELL DEEDS', pct: 100, col: '#34d399' },
+      { label: 'SEC-02  MARROW SYNDICATE PAYOUTS', pct: 100, col: '#34d399' },
+      { label: 'SEC-03  VCPD COMMAND & HARLAN TAPES', pct: 96, col: '#38bdf8' },
+      { label: 'SEC-04  DIRECTORATE BOARD IDENTITIES', pct: 80, col: '#f59e0b' }
+    ];
+    sectors.forEach((s, i) => {
+      const y = 68 + i * 36;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 8.5px monospace';
+      ctx.fillText(s.label, 24, y);
+      ctx.fillStyle = s.col;
+      ctx.fillText(`${s.pct}%`, w - 58, y);
+
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(24, y + 6, w - 48, 10);
+      ctx.fillStyle = s.col;
+      ctx.fillRect(24, y + 6, (w - 48) * (s.pct / 100), 10);
+    });
+
+    ctx.fillStyle = '#f59e0b';
+    ctx.font = 'bold 9px monospace';
+    ctx.fillText('MISSING: HARDWARE KEYCARD [HELD BY DAMIEN CROSS — M28]', 24, 232);
   }
 
   private renderAdrianRecordingModal(): void {
