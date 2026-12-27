@@ -15,6 +15,7 @@ import { createMission11Data } from '../missions/data/M11_Broadcast.ts';
 import { createMission12Data } from '../missions/data/M12_Showdown.ts';
 import { createSideMissionJ01Data } from '../missions/data/J01_RunningOnEmpty.ts';
 import { createMission13Data } from '../missions/data/M13_TheMeeting.ts';
+import { createMission14Data } from '../missions/data/M14_RedwaterVault.ts';
 
 interface MissionDef {
   id: string;
@@ -813,6 +814,58 @@ export class DebugMenu {
             heading: Math.PI
           }
         ]
+      },
+      M14: {
+        id: 'M14',
+        name: 'REDWATER VAULT (Act IV // Shadow Registry)',
+        createData: (g) => {
+          g.m14GuardsSpawned = false;
+          return createMission14Data(
+            g.world.redwaterPos,
+            g.world.redwaterTerminalPos
+          );
+        },
+        stages: [
+          {
+            id: 'm14_drive_redwater',
+            label: '1. Drive to Redwater Dockyard',
+            warpPos: new THREE.Vector3(0, 0, 118),
+            heading: Math.PI
+          },
+          {
+            id: 'm14_breach_vault_door',
+            label: '2. Unlock Redwater Vault Gate',
+            warpPos: new THREE.Vector3(0, 0, 132),
+            heading: Math.PI
+          },
+          {
+            id: 'm14_clear_vault_guards',
+            label: '3. Neutralize Vault Guards',
+            warpPos: new THREE.Vector3(0, 0, 136),
+            heading: Math.PI,
+            setup: (g) => {
+              g.m14GuardsSpawned = false;
+            }
+          },
+          {
+            id: 'm14_access_second_archive',
+            label: '4. Decrypt Master Registry Terminal',
+            warpPos: new THREE.Vector3(0, 0, 145),
+            heading: Math.PI
+          },
+          {
+            id: 'm14_inspect_redwater_ledger',
+            label: '5. Inspect Shadow Registry Modal',
+            warpPos: new THREE.Vector3(0, 0, 145),
+            heading: Math.PI
+          },
+          {
+            id: 'm14_escape_redwater',
+            label: '6. Escape Redwater Lockdown (>80m)',
+            warpPos: new THREE.Vector3(0, 0, 120),
+            heading: 0
+          }
+        ]
       }
     };
   }
@@ -954,6 +1007,12 @@ export class DebugMenu {
         category: 'Old Harbor',
         pos: new THREE.Vector3(115, 0, -150),
         heading: 0
+      },
+      {
+        name: 'Redwater Dockyard Vault (Act IV M14)',
+        category: 'Redwater',
+        pos: new THREE.Vector3(0, 0, 130),
+        heading: Math.PI
       }
     ];
   }
