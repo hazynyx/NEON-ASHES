@@ -51,6 +51,7 @@ import { createSideMissionJ02Data } from '../missions/data/J02_TheDebt.ts';
 import { createSideMissionMA01Data } from '../missions/data/MA01_ProtectTheSource.ts';
 import { createSideMissionMA02Data } from '../missions/data/MA02_OffTheRecord.ts';
 import { createSideMissionMA03Data } from '../missions/data/MA03_DeadAir.ts';
+import { createSideMissionMA04Data } from '../missions/data/MA04_MorningEdition.ts';
 import { createSideMissionW01Data } from '../missions/data/W01_DeadDrop.ts';
 import { createSideMissionJ03Data } from '../missions/data/J03_BadCustomers.ts';
 import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
@@ -165,6 +166,8 @@ export class Game {
   public ma02FixersSpawned: boolean = false;
   public ma03CrewSpawned: boolean = false;
   public ma03EthicsChoice: 'anonymous' | 'named' | null = null;
+  public ma04SecuritySpawned: boolean = false;
+  public maraArcComplete: boolean = false;
 
   // Jonah Arc Finale & Nora Kess Arc Flags (J03, J04, N01)
   public j03ExtortionistsSpawned: boolean = false;
@@ -953,6 +956,12 @@ export class Game {
           this.world.southsideDinerPos,
           this.world.substationPos
         );
+      case 'MA04':
+        return createSideMissionMA04Data(
+          this.world.southsideDinerPos,
+          this.world.cityHallPos,
+          this.world.cityHallPodiumPos
+        );
       case 'W01':
         return createSideMissionW01Data(
           this.world.detectiveWardPos,
@@ -1683,6 +1692,12 @@ export class Game {
           return { text: "Inspect Burner Threat Log", key: 'E' };
         } else if (currentObj.id === 'ma03_ethics_choice' && this.player.position.distanceTo(this.world.southsideDinerPos) < 12.0) {
           return { text: "[1] Shield Names  |  [2] Full Attribution", key: '1-2' };
+        }
+      } else if (mId === 'MA04') {
+        if ((currentObj.id === 'ma04_talk_mara' || currentObj.id === 'ma04_return_mara') && this.player.position.distanceTo(this.world.southsideDinerPos) < 6.0) {
+          return { text: "Talk to Mara Vale", key: 'F' };
+        } else if (currentObj.id === 'ma04_publish_edition' && this.player.position.distanceTo(this.world.cityHallPodiumPos) < 7.5) {
+          return { text: "Publish Morning Edition", key: 'E' };
         }
       } else if (mId === 'W01') {
         if (currentObj.id === 'w01_talk_ward' && this.player.position.distanceTo(this.world.detectiveWardPos) < 6.0) {
@@ -4090,6 +4105,56 @@ export class Game {
             { speaker: 'MARA VALE', text: "Then I'm putting my own name beside theirs on page one." }
           ], () => this.missionMgr.advanceObjective());
         }
+      }
+    }
+
+    // ==========================================
+    // Side Mission MA04: MORNING EDITION (Mara Arc Finale)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'MA04') {
+      const maraPos = this.world.southsideDinerPos;
+      const podPos = this.world.cityHallPodiumPos;
+      if (currentObj.id === 'ma04_talk_mara' && this.player.position.distanceTo(maraPos) < 6.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.ma04SecuritySpawned = false;
+        const choiceNote = this.ma03EthicsChoice === 'named'
+          ? "Thorne saw the named witness draft and locked the press room."
+          : "Even with anonymous sources, Thorne sent contractors to kill the feed.";
+        this.dialogueMgr.startDialogue([
+          { speaker: 'MARA VALE', text: `${choiceNote} Get the backup packet to the City Hall press feed before 6 AM.` },
+          { speaker: 'KALEB', text: "Vespera reads the truth with its morning coffee." }
+        ], () => this.missionMgr.advanceObjective());
+      } else if (currentObj.id === 'ma04_clear_security') {
+        if (!this.ma04SecuritySpawned) {
+          this.ma04SecuritySpawned = true;
+          this.enemyMgr.clear();
+          this.enemyMgr.spawnEnemies([
+            new THREE.Vector3(podPos.x - 5, 0, podPos.z + 8),
+            new THREE.Vector3(podPos.x + 5, 0, podPos.z + 8)
+          ]);
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'ma04_publish_edition' && this.player.position.distanceTo(podPos) < 7.5 && this.input.isKeyPressed('KeyE')) {
+        this.input.consumeKey('KeyE');
+        this.audio.playRadioClick();
+        const modal = this.ma03EthicsChoice === 'named' ? 'ma04_morning_edition_named' : 'ma04_morning_edition_anonymous';
+        this.input.exitPointerLock();
+        this.hud.showEvidence(modal, () => {
+          this.input.requestPointerLock();
+          this.hud.showNotification('MORNING EDITION LIVE — RETURN TO MARA');
+          this.missionMgr.advanceObjective();
+        });
+      } else if (currentObj.id === 'ma04_return_mara' && this.player.position.distanceTo(maraPos) < 6.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.maraArcComplete = true;
+        this.dialogueMgr.startDialogue([
+          { speaker: 'MARA VALE', text: "Thorne cleared out his desk twenty minutes ago. Every newsstand on Eastline just sold out." },
+          { speaker: 'KALEB', text: "Keep digging, Mara. You earned the front page." }
+        ], () => this.missionMgr.advanceObjective());
       }
     }
 
