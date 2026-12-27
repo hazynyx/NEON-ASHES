@@ -2657,6 +2657,26 @@ export class World {
     glow.position.set(pos.x, 4.2, pos.z);
     this.scene.add(glow);
 
+    // High-voltage ceramic insulator spires & corner bollards
+    const ceramicMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.3, metalness: 0.2 });
+    [-7.5, -4.5, 4.5, 7.5].forEach(ox => {
+      const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.38, 6.2, 8), ceramicMat);
+      spire.position.set(pos.x + ox, 3.1, pos.z - 5);
+      this.scene.add(spire);
+    });
+    const hazardMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.5 });
+    [
+      { x: -10.5, z: 9.5 }, { x: 10.5, z: 9.5 },
+      { x: -10.5, z: -9.5 }, { x: 10.5, z: -9.5 }
+    ].forEach(off => {
+      const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 1.3, 8), hazardMat);
+      bollard.position.set(pos.x + off.x, 0.65, pos.z + off.z);
+      this.scene.add(bollard);
+    });
+    const redBeacon = new THREE.PointLight(0xef4444, 2.2, 16);
+    redBeacon.position.set(pos.x, 6.5, pos.z - 5);
+    this.scene.add(redBeacon);
+
     this.pois.push({
       id: 'silver_coast_substation',
       name: 'Silver Coast Relay Substation',
@@ -2726,6 +2746,29 @@ export class World {
     light.position.set(pos.x, 4.5, pos.z);
     this.scene.add(light);
 
+    // Concrete jersey barricades flanking rear annex entrance
+    const barrierMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 });
+    [-6.5, 6.5].forEach(ox => {
+      const barrier = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.15, 0.85), barrierMat);
+      barrier.position.set(pos.x + ox, 0.58, pos.z + d / 2 + 2.8);
+      this.scene.add(barrier);
+      this.colliders.push(new THREE.Box3().setFromObject(barrier));
+    });
+
+    // Interior evidence shelving racks
+    const rackMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.35 });
+    [-7.5, 7.5].forEach(ox => {
+      const rack = new THREE.Mesh(new THREE.BoxGeometry(2.0, 4.2, 7.5), rackMat);
+      rack.position.set(pos.x + ox, 2.1, pos.z - 2.5);
+      this.scene.add(rack);
+      this.colliders.push(new THREE.Box3().setFromObject(rack));
+    });
+
+    // Blue VCPD exterior beacon light
+    const policeBeacon = new THREE.PointLight(0x3b82f6, 3.2, 18);
+    policeBeacon.position.set(pos.x, 7.2, pos.z + d / 2 + 0.8);
+    this.scene.add(policeBeacon);
+
     this.buildingRects.push({ x: pos.x, z: pos.z, w, d });
     this.pois.push({
       id: 'precinct_09',
@@ -2791,6 +2834,33 @@ export class World {
     light.position.set(pos.x, 5.5, pos.z);
     this.scene.add(light);
 
+    // Overhead steel gantry beam & cargo crate stacks inside hangar
+    const gantry = new THREE.Mesh(
+      new THREE.BoxGeometry(0.9, 0.8, d - 1.5),
+      new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.8, roughness: 0.35 })
+    );
+    gantry.position.set(pos.x, 6.8, pos.z);
+    this.scene.add(gantry);
+
+    const crateMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.75, metalness: 0.25 });
+    [
+      { x: pos.x + 6.5, z: pos.z - 6.5 },
+      { x: pos.x + 6.5, z: pos.z + 6.5 }
+    ].forEach(c => {
+      const crate = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.8, 3.0), crateMat);
+      crate.position.set(c.x, 1.4, c.z);
+      this.scene.add(crate);
+      this.colliders.push(new THREE.Box3().setFromObject(crate));
+    });
+
+    // Tarmac yellow center guide stripes leading into hangar
+    const stripeMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+    [-16, -12].forEach(ox => {
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.05, 0.35), stripeMat);
+      stripe.position.set(pos.x + ox, 0.2, pos.z);
+      this.scene.add(stripe);
+    });
+
     this.buildingRects.push({ x: pos.x, z: pos.z, w, d });
     this.pois.push({
       id: 'silver_coast_hangar',
@@ -2838,6 +2908,44 @@ export class World {
     const spot = new THREE.PointLight(0xfde68a, 5.5, 34);
     spot.position.set(pos.x, 8.5, pos.z + 2);
     this.scene.add(spot);
+
+    // Grand marble steps leading up to the press podium
+    const stepMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.65 });
+    [0, 1].forEach(idx => {
+      const step = new THREE.Mesh(new THREE.BoxGeometry(24 - idx * 3, 0.28, 1.8), stepMat);
+      step.position.set(pos.x, 0.28 + idx * 0.22, pos.z - 6.0 - idx * 1.4);
+      this.scene.add(step);
+    });
+
+    // Twin flagpoles with Aurelia indigo/gold banners
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.2 });
+    const bannerMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, emissive: 0x1e3a8a, emissiveIntensity: 0.35 });
+    [-12.5, 12.5].forEach(ox => {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 13, 8), poleMat);
+      pole.position.set(pos.x + ox, 6.5, pos.z + 1.5);
+      this.scene.add(pole);
+      const flag = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.8, 0.08), bannerMat);
+      flag.position.set(pos.x + ox + (ox < 0 ? 1.6 : -1.6), 11.4, pos.z + 1.5);
+      this.scene.add(flag);
+    });
+
+    // Row of 4 press camera tripods aimed at the podium
+    const camMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4, metalness: 0.6 });
+    [-6.5, -2.5, 2.5, 6.5].forEach(ox => {
+      const tripod = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.24, 1.6, 6), camMat);
+      tripod.position.set(pos.x + ox, 0.9, pos.z + 6.5);
+      this.scene.add(tripod);
+      const camBody = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.4, 0.9), camMat);
+      camBody.position.set(pos.x + ox, 1.85, pos.z + 6.5);
+      this.scene.add(camBody);
+    });
+
+    // Twin warm facade uplights
+    [-8, 8].forEach(ox => {
+      const uplight = new THREE.PointLight(0xf59e0b, 3.0, 18);
+      uplight.position.set(pos.x + ox, 2.0, pos.z - 5.2);
+      this.scene.add(uplight);
+    });
 
     this.buildingRects.push({ x: pos.x, z: pos.z - 10, w: 28, d: 8 });
     this.pois.push({
