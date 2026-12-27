@@ -17,6 +17,11 @@ import { createSideMissionJ01Data } from '../missions/data/J01_RunningOnEmpty.ts
 import { createMission13Data } from '../missions/data/M13_TheMeeting.ts';
 import { createMission14Data } from '../missions/data/M14_RedwaterVault.ts';
 import { createMission15Data } from '../missions/data/M15_NorthHeights.ts';
+import { createMission16Data } from '../missions/data/M16_Blackout.ts';
+import { createMission17Data } from '../missions/data/M17_Precinct09.ts';
+import { createMission18Data } from '../missions/data/M18_LastStand.ts';
+import { createMission19Data } from '../missions/data/M19_CrossingTheLine.ts';
+import { createMission20Data } from '../missions/data/M20_LastLight.ts';
 
 interface MissionDef {
   id: string;
@@ -919,6 +924,77 @@ export class DebugMenu {
             heading: Math.PI
           }
         ]
+      },
+      M16: {
+        id: 'M16',
+        name: 'BLACKOUT (Act IV // Silver Coast Relay)',
+        createData: (g) => {
+          g.m16GuardsSpawned = false;
+          return createMission16Data(g.world.substationPos, g.world.commsConsolePos);
+        },
+        stages: [
+          { id: 'm16_drive_substation', label: '1. Drive to Silver Coast Substation', warpPos: new THREE.Vector3(105, 0, 55), heading: -Math.PI / 2 },
+          { id: 'm16_clear_vcpd_detail', label: '2. Clear Tactical Detail', warpPos: new THREE.Vector3(120, 0, 55), heading: -Math.PI / 2, setup: (g) => { g.m16GuardsSpawned = false; } },
+          { id: 'm16_sabotage_comms', label: '3. Sabotage Relay Breaker', warpPos: new THREE.Vector3(127, 0, 55), heading: -Math.PI / 2 },
+          { id: 'm16_inspect_comms_log', label: '4. Download Dispatch Log', warpPos: new THREE.Vector3(127, 0, 55), heading: -Math.PI / 2 },
+          { id: 'm16_escape_substation', label: '5. Escape Substation (>80m)', warpPos: new THREE.Vector3(105, 0, 55), heading: Math.PI / 2 }
+        ]
+      },
+      M17: {
+        id: 'M17',
+        name: 'PRECINCT 09 (Act IV // Evidence Annex)',
+        createData: (g) => {
+          g.m17GuardsSpawned = false;
+          return createMission17Data(g.world.precinctPos, g.world.evidenceVaultPos);
+        },
+        stages: [
+          { id: 'm17_drive_precinct', label: '1. Drive to Precinct 09 Annex', warpPos: new THREE.Vector3(-55, 0, -68), heading: 0 },
+          { id: 'm17_breach_annex', label: '2. Breach Annex Gate', warpPos: new THREE.Vector3(-55, 0, -80), heading: 0 },
+          { id: 'm17_clear_corrupt_officers', label: '3. Clear Corrupt Officers', warpPos: new THREE.Vector3(-55, 0, -85), heading: 0, setup: (g) => { g.m17GuardsSpawned = false; } },
+          { id: 'm17_recover_wiretaps', label: '4. Recover Wiretap Tapes', warpPos: new THREE.Vector3(-55, 0, -90), heading: 0 },
+          { id: 'm17_escape_precinct', label: '5. Escape 4★ Lockdown (>85m)', warpPos: new THREE.Vector3(-55, 0, -70), heading: Math.PI }
+        ]
+      },
+      M18: {
+        id: 'M18',
+        name: 'LAST STAND (Act V // Defend Garage)',
+        createData: (g) => {
+          g.m18GuardsSpawned = false;
+          return createMission18Data(g.world.adrianGaragePos, new THREE.Vector3(-56, 0, 67));
+        },
+        stages: [
+          { id: 'm18_drive_garage', label: '1. Rush to Adrian\'s Auto Repair', warpPos: new THREE.Vector3(-60, 0, 82), heading: Math.PI },
+          { id: 'm18_defend_garage', label: '2. Eliminate Hit Squad', warpPos: new THREE.Vector3(-60, 0, 72), heading: Math.PI, setup: (g) => { g.m18GuardsSpawned = false; } },
+          { id: 'm18_check_jonah', label: '3. Check on Jonah Reyes', warpPos: new THREE.Vector3(-56, 0, 70), heading: Math.PI },
+          { id: 'm18_brief_lena', label: '4. Decode Transponder Ping', warpPos: new THREE.Vector3(-56, 0, 70), heading: Math.PI }
+        ]
+      },
+      M19: {
+        id: 'M19',
+        name: 'CROSSING THE LINE (Act V // Silver Coast Hangar)',
+        createData: (g) => {
+          g.m19GuardsSpawned = false;
+          return createMission19Data(g.world.hangarPos, g.world.crossDeskPos);
+        },
+        stages: [
+          { id: 'm19_drive_hangar', label: '1. Drive to Silver Coast Hangar', warpPos: new THREE.Vector3(96, 0, 140), heading: -Math.PI / 2 },
+          { id: 'm19_breach_hangar', label: '2. Breach Hangar Entrance', warpPos: new THREE.Vector3(102, 0, 140), heading: -Math.PI / 2 },
+          { id: 'm19_clear_elite_guard', label: '3. Neutralize Elite Guard', warpPos: new THREE.Vector3(108, 0, 140), heading: -Math.PI / 2, setup: (g) => { g.m19GuardsSpawned = false; } },
+          { id: 'm19_confront_cross', label: '4. Confront Damien Cross', warpPos: new THREE.Vector3(114, 0, 140), heading: -Math.PI / 2 },
+          { id: 'm19_inspect_cross_key', label: '5. Claim Master Archive Keycard', warpPos: new THREE.Vector3(114, 0, 140), heading: -Math.PI / 2 }
+        ]
+      },
+      M20: {
+        id: 'M20',
+        name: 'LAST LIGHT (Act V FINALE // City Hall)',
+        createData: (g) => createMission20Data(g.world.cityHallPos, g.world.cityHallPodiumPos),
+        stages: [
+          { id: 'm20_drive_city_hall', label: '1. Drive to City Hall Plaza', warpPos: new THREE.Vector3(0, 0, -68), heading: 0 },
+          { id: 'm20_confront_harlan', label: '2. Confront Chief Harlan', warpPos: new THREE.Vector3(0, 0, -88), heading: 0 },
+          { id: 'm20_final_choice', label: '3. Final Choice: [1] Tribunal | [2] Leak | [3] Walk Away', warpPos: new THREE.Vector3(0, 0, -88), heading: 0 },
+          { id: 'm20_inspect_finale_epilogue', label: '4. Read Vespera Chronicle Epilogue', warpPos: new THREE.Vector3(0, 0, -88), heading: 0 },
+          { id: 'm20_final_walk', label: '5. Step Into the Dawn', warpPos: new THREE.Vector3(0, 0, -80), heading: Math.PI }
+        ]
       }
     };
   }
@@ -1072,7 +1148,11 @@ export class DebugMenu {
         category: 'North Heights',
         pos: new THREE.Vector3(-100, 0, -134),
         heading: 0
-      }
+      },
+      { name: 'Silver Coast Substation (M16)', category: 'Silver Coast', pos: new THREE.Vector3(118, 0, 55), heading: -Math.PI / 2 },
+      { name: 'VCPD Precinct 09 Annex (M17)', category: 'Central', pos: new THREE.Vector3(-55, 0, -76), heading: 0 },
+      { name: 'Silver Coast Docks Hangar (M19)', category: 'Silver Coast', pos: new THREE.Vector3(98, 0, 140), heading: -Math.PI / 2 },
+      { name: 'Vespera City Hall Plaza (M20 Finale)', category: 'Central', pos: new THREE.Vector3(0, 0, -78), heading: 0 }
     ];
   }
 
