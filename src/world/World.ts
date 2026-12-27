@@ -75,6 +75,10 @@ export class World {
   public overlookPos: THREE.Vector3 = new THREE.Vector3(115, 0, -155);
   public lenaMeetingPos: THREE.Vector3 = new THREE.Vector3(115, 0, -158);
 
+  // Mission M14: REDWATER VAULT locations (Act IV — South Waterfront)
+  public redwaterPos: THREE.Vector3 = new THREE.Vector3(0, 0, 145);
+  public redwaterTerminalPos: THREE.Vector3 = new THREE.Vector3(0, 0, 148);
+
   // Warehouse 19 Shutter & Interior
   public warehouseShutterMesh!: THREE.Mesh;
   public warehouseShutterCollider!: THREE.Box3;
@@ -160,7 +164,10 @@ export class World {
     // 18. Build Coastal Pier Overlook (Act IV M13)
     this.createCoastalOverlook();
 
-    // 19. Add Street Furniture & Props (Streetlights, Dumpsters, Hydrants)
+    // 19. Build Redwater Dockyard Archive Vault (Act IV M14)
+    this.createRedwaterVault();
+
+    // 20. Add Street Furniture & Props (Streetlights, Dumpsters, Hydrants)
     this.createStreetProps();
   }
 
@@ -2367,6 +2374,117 @@ export class World {
       id: 'coastal_overlook',
       name: 'Coastal Pier Overlook',
       position: this.overlookPos.clone(),
+      type: 'docks'
+    });
+  }
+
+  private createRedwaterVault(): void {
+    const pos = this.redwaterPos;
+    const w = 26;
+    const d = 22;
+    const h = 7.0;
+    const thick = 0.9;
+    const doorHalf = 4.2;
+
+    // Exterior concrete dock apron
+    const apron = new THREE.Mesh(
+      new THREE.BoxGeometry(36, 0.2, 34),
+      new THREE.MeshStandardMaterial({ color: 0x1e2228, roughness: 0.92 })
+    );
+    apron.position.set(pos.x, 0.08, pos.z);
+    apron.receiveShadow = true;
+    this.scene.add(apron);
+
+    // Minimap road connector from South Cross Street (z=120)
+    this.roads.push({ x1: 0, z1: 120, x2: pos.x, z2: pos.z - 12, width: 12 });
+
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x1b2029, roughness: 0.72, metalness: 0.45 });
+
+    // South back wall
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(w, h, thick), wallMat);
+    backWall.position.set(pos.x, h / 2, pos.z + d / 2);
+    backWall.castShadow = true;
+    this.scene.add(backWall);
+    this.colliders.push(new THREE.Box3().setFromObject(backWall));
+
+    // West & East walls
+    const westWall = new THREE.Mesh(new THREE.BoxGeometry(thick, h, d), wallMat);
+    westWall.position.set(pos.x - w / 2, h / 2, pos.z);
+    this.scene.add(westWall);
+    this.colliders.push(new THREE.Box3().setFromObject(westWall));
+
+    const eastWall = new THREE.Mesh(new THREE.BoxGeometry(thick, h, d), wallMat);
+    eastWall.position.set(pos.x + w / 2, h / 2, pos.z);
+    this.scene.add(eastWall);
+    this.colliders.push(new THREE.Box3().setFromObject(eastWall));
+
+    // Split North front wall (wide entrance facing Central Avenue)
+    const segW = (w - doorHalf * 2) / 2;
+    const frontLeft = new THREE.Mesh(new THREE.BoxGeometry(segW, h, thick), wallMat);
+    frontLeft.position.set(pos.x - doorHalf - segW / 2, h / 2, pos.z - d / 2);
+    this.scene.add(frontLeft);
+    this.colliders.push(new THREE.Box3().setFromObject(frontLeft));
+
+    const frontRight = new THREE.Mesh(new THREE.BoxGeometry(segW, h, thick), wallMat);
+    frontRight.position.set(pos.x + doorHalf + segW / 2, h / 2, pos.z - d / 2);
+    this.scene.add(frontRight);
+    this.colliders.push(new THREE.Box3().setFromObject(frontRight));
+
+    // Header lintel + Roof
+    const header = new THREE.Mesh(new THREE.BoxGeometry(doorHalf * 2, 2.0, thick), wallMat);
+    header.position.set(pos.x, h - 1.0, pos.z - d / 2);
+    this.scene.add(header);
+
+    const roof = new THREE.Mesh(
+      new THREE.BoxGeometry(w + 1, 0.7, d + 1),
+      new THREE.MeshStandardMaterial({ color: 0x0f1318, roughness: 0.88 })
+    );
+    roof.position.set(pos.x, h + 0.35, pos.z);
+    this.scene.add(roof);
+
+    this.buildingRects.push({ x: pos.x, z: pos.z, w, d });
+
+    // Glowing crimson Redwater signage
+    const sign = new THREE.Mesh(
+      new THREE.BoxGeometry(11, 1.3, 0.35),
+      new THREE.MeshStandardMaterial({
+        color: 0x0f172a,
+        emissive: 0xdc2626,
+        emissiveIntensity: 1.2,
+        roughness: 0.25
+      })
+    );
+    sign.position.set(pos.x, h - 0.8, pos.z - d / 2 - 0.45);
+    this.scene.add(sign);
+
+    // Master Registry Terminal inside vault
+    const termDesk = new THREE.Mesh(
+      new THREE.BoxGeometry(3.2, 1.1, 1.5),
+      new THREE.MeshStandardMaterial({ color: 0x272e3a, metalness: 0.5, roughness: 0.5 })
+    );
+    termDesk.position.set(this.redwaterTerminalPos.x, 0.55, this.redwaterTerminalPos.z);
+    this.scene.add(termDesk);
+    this.colliders.push(new THREE.Box3().setFromObject(termDesk));
+
+    const termScreen = new THREE.Mesh(
+      new THREE.BoxGeometry(2.2, 1.1, 0.14),
+      new THREE.MeshBasicMaterial({ color: 0xef4444 })
+    );
+    termScreen.position.set(this.redwaterTerminalPos.x, 1.65, this.redwaterTerminalPos.z + 0.4);
+    this.scene.add(termScreen);
+
+    const vaultLight = new THREE.PointLight(0xef4444, 3.6, 22);
+    vaultLight.position.set(pos.x, 4.8, pos.z);
+    this.scene.add(vaultLight);
+
+    const entryLight = new THREE.PointLight(0xfef08a, 3.5, 22);
+    entryLight.position.set(pos.x, 5.2, pos.z - d / 2 - 3);
+    this.scene.add(entryLight);
+
+    this.pois.push({
+      id: 'redwater_vault',
+      name: 'Redwater Dockyard Vault',
+      position: this.redwaterPos.clone(),
       type: 'docks'
     });
   }
