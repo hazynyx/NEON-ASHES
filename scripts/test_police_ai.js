@@ -124,11 +124,12 @@ async function run() {
   assert(evadingState.isEvading === true, 'Player entered evading state after breaking pursuit perimeter');
   assert(evadingState.evasionCountdown > 0, `Evasion countdown initiated (${evadingState.evasionCountdown.toFixed(1)}s remaining)`);
 
-  // Fast-forward evasion countdown to completion
+  // Fast-forward evasion countdown while player drives away outside the 65m perimeter
   console.log('Fast-forwarding evasion countdown to evasion success...');
   await page.evaluate(() => {
-    // Fast forward 11 seconds of game simulation
     for (let i = 0; i < 700; i++) {
+      // Simulate keeping distance (>65m) as the player escapes
+      window.game.player.position.x += 0.35;
       window.game.policeMgr.update(
         0.016,
         window.game.player,
