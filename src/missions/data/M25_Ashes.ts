@@ -37,6 +37,14 @@ export function createMission25Data(
         targetPosition: workbenchPos.clone(),
         targetDistance: 7.5,
         isCompleted: false
+      },
+      {
+        id: 'm25_leave_garage',
+        type: ObjectiveType.GO_TO,
+        description: "Step back onto Southside Avenue — begin Act V",
+        targetPosition: new THREE.Vector3(garagePos.x, 0, garagePos.z + 32),
+        targetDistance: 10.0,
+        isCompleted: false
       }
     ]
   };
