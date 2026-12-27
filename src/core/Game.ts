@@ -49,6 +49,7 @@ import { createMission29Data } from '../missions/data/M29_TheLedger.ts';
 import { createMission30Data } from '../missions/data/M30_LastLight.ts';
 import { createSideMissionJ02Data } from '../missions/data/J02_TheDebt.ts';
 import { createSideMissionMA01Data } from '../missions/data/MA01_ProtectTheSource.ts';
+import { createSideMissionMA02Data } from '../missions/data/MA02_OffTheRecord.ts';
 import { createSideMissionW01Data } from '../missions/data/W01_DeadDrop.ts';
 import { createSideMissionJ03Data } from '../missions/data/J03_BadCustomers.ts';
 import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
@@ -159,6 +160,8 @@ export class Game {
   // Side Mission Arc Flags (J02, MA01, W01)
   public j02CollectorsSpawned: boolean = false;
   public ma01SweepersSpawned: boolean = false;
+  public ma02ProofsSecured: boolean = false;
+  public ma02FixersSpawned: boolean = false;
 
   // Jonah Arc Finale & Nora Kess Arc Flags (J03, J04, N01)
   public j03ExtortionistsSpawned: boolean = false;
@@ -936,6 +939,12 @@ export class Game {
           this.world.southsideDinerPos,
           this.world.railYardPos
         );
+      case 'MA02':
+        return createSideMissionMA02Data(
+          this.world.southsideDinerPos,
+          this.world.meridianDeskPos,
+          this.world.vbnStationPos
+        );
       case 'W01':
         return createSideMissionW01Data(
           this.world.detectiveWardPos,
@@ -1652,6 +1661,12 @@ export class Game {
       } else if (mId === 'MA01') {
         if ((currentObj.id === 'ma01_talk_mara' || currentObj.id === 'ma01_return_mara') && this.player.position.distanceTo(this.world.southsideDinerPos) < 6.0) {
           return { text: "Talk to Mara Vale", key: 'F' };
+        }
+      } else if (mId === 'MA02') {
+        if ((currentObj.id === 'ma02_talk_mara' || currentObj.id === 'ma02_return_mara') && this.player.position.distanceTo(this.world.southsideDinerPos) < 6.0) {
+          return { text: "Talk to Mara Vale", key: 'F' };
+        } else if (currentObj.id === 'ma02_recover_proofs' && this.player.position.distanceTo(this.world.meridianDeskPos) < 6.0) {
+          return { text: "Pull Killed Galley Proofs", key: 'E' };
         }
       } else if (mId === 'W01') {
         if (currentObj.id === 'w01_talk_ward' && this.player.position.distanceTo(this.world.detectiveWardPos) < 6.0) {
@@ -3945,6 +3960,56 @@ export class Game {
         this.input.consumeKey('KeyE');
         this.dialogueMgr.startDialogue([
           { speaker: 'MARA VALE', text: "She made it out safe with the shipping logs. Thank you, Kaleb." }
+        ], () => this.missionMgr.advanceObjective());
+      }
+    }
+
+    // ==========================================
+    // Side Mission MA02: OFF THE RECORD (Mara Arc 02)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'MA02') {
+      const maraPos = this.world.southsideDinerPos;
+      const deskPos = this.world.meridianDeskPos;
+      const vbnPos = this.world.vbnStationPos;
+      if (currentObj.id === 'ma02_talk_mara' && this.player.position.distanceTo(maraPos) < 6.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.ma02ProofsSecured = false;
+        this.ma02FixersSpawned = false;
+        this.dialogueMgr.startDialogue([
+          { speaker: 'MARA VALE', text: "Night desk killed my Southside housing piece before ink hit the press. My editor took an Apex retainer." },
+          { speaker: 'MARA VALE', text: "The stamped galley proofs are still sitting on Meridian's archive desk. Grab them and back them up through VBN." },
+          { speaker: 'KALEB', text: "Nobody gets to erase fourteen blocks with a rubber stamp. I'm on it." }
+        ], () => this.missionMgr.advanceObjective());
+      } else if (currentObj.id === 'ma02_recover_proofs' && this.player.position.distanceTo(deskPos) < 6.0 && this.input.isKeyPressed('KeyE')) {
+        this.input.consumeKey('KeyE');
+        this.audio.playRadioClick();
+        this.ma02ProofsSecured = true;
+        this.input.exitPointerLock();
+        this.hud.showEvidence('ma02_spiked_proof', () => {
+          this.input.requestPointerLock();
+          this.missionMgr.advanceObjective();
+        });
+      } else if (currentObj.id === 'ma02_clear_fixers') {
+        if (!this.ma02FixersSpawned) {
+          this.ma02FixersSpawned = true;
+          this.enemyMgr.clear();
+          this.enemyMgr.spawnEnemies([
+            new THREE.Vector3(vbnPos.x - 4, 0, vbnPos.z + 6),
+            new THREE.Vector3(vbnPos.x + 4, 0, vbnPos.z + 6)
+          ]);
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.audio.playRadioClick();
+          this.hud.showNotification('BACKUP UPLOADED TO VBN MIRROR — RETURN TO MARA');
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'ma02_return_mara' && this.player.position.distanceTo(maraPos) < 6.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.dialogueMgr.startDialogue([
+          { speaker: 'MARA VALE', text: "Thorne's initials right next to the Apex retainer code. Even he can't bury a VBN mirror." },
+          { speaker: 'KALEB', text: "Keep it off the main desk until the morning edition runs." }
         ], () => this.missionMgr.advanceObjective());
       }
     }
