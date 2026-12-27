@@ -576,7 +576,23 @@ export class HUD {
       type = typeOrCb;
     }
 
-    if (
+    if (type === 'j03_extortion_invoice') {
+      this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: FORGED GARAGE EXTORTION INVOICE';
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Issued By:</strong> Harborline Towing &amp; Security LLC &bull; <strong>Target:</strong> Adrian's Auto Repair<br>
+        <em>A carbon-copy shakedown bill dropped by the ambush crew. Weekly "protection" dues routed to an old Marrow Syndicate shell account — confirming Jonah wasn't behind on honest debt.</em>
+      `;
+      this.renderJ03ExtortionInvoice();
+      this.continueMissionBtn.innerText = 'CONFISCATE INVOICE & TALK TO JONAH';
+    } else if (type === 'n01_vss_manifest') {
+      this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: VSS SURVEILLANCE NODE MANIFEST';
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Source:</strong> Nora Kess Encrypted Transceiver &bull; <strong>Network:</strong> Vespera Strategic Security<br>
+        <em>Internal relay map recovered from West Industrial. Highlights four covert monitoring nodes feeding license-plate and audio logs straight to North Heights — proof VSS answers to the Directorate.</em>
+      `;
+      this.renderN01VSSManifest();
+      this.continueMissionBtn.innerText = 'RETURN HARDWARE TO NORA KESS';
+    } else if (
       type === 'm16_comms_intercept' ||
       type === 'm17_harlan_wiretap' ||
       type === 'm18_cross_coordinates' ||
@@ -1076,6 +1092,136 @@ export class HUD {
     ctx.fillText('ISO 3200  f/2.8  1/125s', w - 165, 40);
     ctx.fillStyle = '#f59e0b';
     ctx.fillText('GPS: 45.2°N, 100.8°W // 01:18 AM', w - 215, h - 14);
+  }
+
+  private renderJ03ExtortionInvoice(): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    ctx.fillStyle = '#0e1014';
+    ctx.fillRect(0, 0, w, h);
+
+    // Yellowed carbon-copy invoice sheet
+    ctx.fillStyle = '#f3e7b8';
+    ctx.fillRect(26, 14, w - 52, h - 28);
+    ctx.strokeStyle = '#92400e';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(26, 14, w - 52, h - 28);
+
+    // Header band
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(26, 14, w - 52, 34);
+    ctx.fillStyle = '#fef3c7';
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText('HARBORLINE TOWING & SECURITY LLC', 40, 35);
+
+    ctx.fillStyle = '#1f2937';
+    ctx.font = 'bold 9px monospace';
+    ctx.fillText('BILL TO : ADRIAN AUTO REPAIR — SOUTHSIDE', 40, 68);
+    ctx.fillText('REF     : MS-EXT-0049  |  DUE: IMMEDIATELY', 40, 84);
+
+    // Line items
+    ctx.strokeStyle = '#b45309';
+    ctx.beginPath();
+    ctx.moveTo(40, 96);
+    ctx.lineTo(w - 40, 96);
+    ctx.stroke();
+
+    const rows = [
+      ['"BAY SECURITY RETAINER" (WK 1)', '$1,200'],
+      ['"YARD TOWING SURCHARGE"', '$800'],
+      ['LATE ENFORCEMENT PENALTY', '$1,500'],
+      ['TOTAL DEMANDED (CASH ONLY)', '$3,500']
+    ];
+    rows.forEach((r, i) => {
+      const y = 118 + i * 24;
+      ctx.fillStyle = i === 3 ? '#991b1b' : '#1f2937';
+      ctx.font = i === 3 ? 'bold 9.5px monospace' : '9px monospace';
+      ctx.fillText(r[0], 42, y);
+      ctx.fillText(r[1], w - 98, y);
+    });
+
+    // Red overdue stamp
+    ctx.save();
+    ctx.translate(274, 212);
+    ctx.rotate(-0.11);
+    ctx.strokeStyle = '#b91c1c';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-68, -13, 136, 24);
+    ctx.fillStyle = '#b91c1c';
+    ctx.font = 'bold 9.5px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('FINAL NOTICE', 0, 3);
+    ctx.restore();
+    ctx.textAlign = 'left';
+  }
+
+  private renderN01VSSManifest(): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    ctx.fillStyle = '#061014';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = '#14b8a6';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(10, 10, w - 20, h - 20);
+
+    // Subtle grid backdrop
+    ctx.strokeStyle = 'rgba(20, 184, 166, 0.14)';
+    ctx.lineWidth = 1;
+    for (let x = 20; x < w - 20; x += 28) {
+      ctx.beginPath(); ctx.moveTo(x, 42); ctx.lineTo(x, h - 20); ctx.stroke();
+    }
+    for (let y = 42; y < h - 20; y += 28) {
+      ctx.beginPath(); ctx.moveTo(18, y); ctx.lineTo(w - 18, y); ctx.stroke();
+    }
+
+    ctx.fillStyle = '#042f2e';
+    ctx.fillRect(12, 12, w - 24, 28);
+    ctx.fillStyle = '#5eead4';
+    ctx.font = 'bold 10.5px monospace';
+    ctx.fillText('VSS // COVERT SURVEILLANCE NODE TOPOLOGY', 22, 30);
+
+    // Nodes & links
+    const nodes = [
+      { label: 'WESTIND-02', x: 76, y: 112, c: '#2dd4bf' },
+      { label: 'HARBOR-19', x: 205, y: 74, c: '#38bdf8' },
+      { label: 'EASTLINE-04', x: 278, y: 146, c: '#f59e0b' },
+      { label: 'NORTHHGTS-01', x: 148, y: 184, c: '#ef4444' }
+    ];
+    ctx.strokeStyle = 'rgba(94, 234, 212, 0.55)';
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      const b = nodes[(i + 1) % nodes.length];
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    nodes.forEach(n => {
+      ctx.fillStyle = n.c;
+      ctx.beginPath(); ctx.arc(n.x, n.y, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 8.5px monospace';
+      ctx.fillText(n.label, n.x + 10, n.y + 3);
+    });
+
+    // Bottom status seal
+    ctx.save();
+    ctx.translate(296, 222);
+    ctx.rotate(-0.06);
+    ctx.strokeStyle = '#2dd4bf';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-72, -12, 144, 22);
+    ctx.fillStyle = '#2dd4bf';
+    ctx.font = 'bold 9px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('GHOST KEY VERIFIED', 0, 3);
+    ctx.restore();
+    ctx.textAlign = 'left';
   }
 
   private renderM16SpectrogramModal(stamp: string): void {
