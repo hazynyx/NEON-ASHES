@@ -787,6 +787,14 @@ export class HUD {
       `;
       this.renderMA02SpikedProof();
       this.continueMissionBtn.innerText = 'TAKE PROOFS TO VBN RELAY';
+    } else if (type === 'ma03_burner_list') {
+      this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: SPOOFED WITNESS THREAT LOG';
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Source:</strong> Silver Coast Relay Substation &bull; <strong>Billing Code:</strong> APEX-PR-077<br>
+        <em>Automated intimidation calls routed through hijacked relay lines to silence four Southside residents who spoke on the record to Mara Vale.</em>
+      `;
+      this.renderMA03BurnerList();
+      this.continueMissionBtn.innerText = 'RETURN LOG TO MARA VALE';
     } else if (
       type === 'm16_comms_intercept' ||
       type === 'm17_harlan_wiretap' ||
@@ -1680,6 +1688,60 @@ export class HUD {
     ctx.fillStyle = '#78716c';
     ctx.font = '8.5px monospace';
     ctx.fillText('— ADRIAN VOSS  •  ACT IV FINALE (M25 ASHES)', w / 2, 240);
+    ctx.textAlign = 'left';
+  }
+
+  private renderMA03BurnerList(): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    ctx.fillStyle = '#090c10';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = '#d97706';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(18, 12, w - 36, h - 24);
+
+    // Header
+    ctx.fillStyle = '#1f1608';
+    ctx.fillRect(18, 12, w - 36, 32);
+    ctx.fillStyle = '#f59e0b';
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText('SPOOF-RIG CALL TRACE // SILVER COAST RELAY', 32, 32);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '9px monospace';
+    ctx.fillText('TARGET LINE       STATUS          BILLING TAG', 32, 62);
+    ctx.strokeStyle = '#334155';
+    ctx.beginPath();
+    ctx.moveTo(32, 68);
+    ctx.lineTo(w - 32, 68);
+    ctx.stroke();
+
+    const rows = [
+      { line: 'WITNESS-01 (H. RUIZ)', status: 'THREATENED x3', col: '#ef4444' },
+      { line: 'WITNESS-02 (D. CHEN)', status: 'FOLLOWED', col: '#f59e0b' },
+      { line: 'WITNESS-03 (M. OKAFOR)', status: 'EVICT NOTICE', col: '#ef4444' },
+      { line: 'WITNESS-04 (P. SATO)', status: 'CALL BLOCKED', col: '#38bdf8' }
+    ];
+    rows.forEach((r, idx) => {
+      const y = 92 + idx * 24;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText(r.line.padEnd(20, ' '), 32, y);
+      ctx.fillStyle = r.col;
+      ctx.fillText(r.status.padEnd(16, ' '), 186, y);
+      ctx.fillStyle = '#64748b';
+      ctx.fillText('APEX-PR-077', 310, y);
+    });
+
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(32, h - 54, w - 64, 28);
+    ctx.fillStyle = '#f59e0b';
+    ctx.font = 'bold 9px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('RELAY TERMINATED  •  RETURN TO MARA FOR ETHICS CALL [1 / 2]', w / 2, h - 36);
     ctx.textAlign = 'left';
   }
 
