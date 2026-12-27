@@ -576,7 +576,15 @@ export class HUD {
       type = typeOrCb;
     }
 
-    if (type === 'act3_epilogue_justice' || type === 'act3_epilogue_exposure' || type === 'act3_epilogue_shadow') {
+    if (type === 'adrian_last_letter') {
+      this.evidenceTitleEl.innerText = "EVIDENCE COLLECTED: ADRIAN VOSS'S FINAL LETTER TO LENA";
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Author:</strong> Adrian Voss &bull; <strong>Kept By:</strong> Lena Voss (Coastal Pier Overlook)<br>
+        <em>Handwritten letter folded inside Lena's coat pocket. Adrian warned her not to let Kaleb repeat his mistakes — and revealed a second, deeper archive vault still hidden beneath Redwater Dockyard.</em>
+      `;
+      this.renderAdrianLastLetter();
+      this.continueMissionBtn.innerText = 'FOLD LETTER & CONTINUE';
+    } else if (type === 'act3_epilogue_justice' || type === 'act3_epilogue_exposure' || type === 'act3_epilogue_shadow') {
       const verdict = type === 'act3_epilogue_justice'
         ? {
             title: 'CASE CLOSED: FEDERAL INDICTMENT UNSEALED',
@@ -932,6 +940,58 @@ export class HUD {
     ctx.fillText('ISO 3200  f/2.8  1/125s', w - 165, 40);
     ctx.fillStyle = '#f59e0b';
     ctx.fillText('GPS: 45.2°N, 100.8°W // 01:18 AM', w - 215, h - 14);
+  }
+
+  private renderAdrianLastLetter(): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    // Warm dark desk mat border
+    ctx.fillStyle = '#0f1216';
+    ctx.fillRect(0, 0, w, h);
+
+    // Aged cream paper sheet
+    ctx.fillStyle = '#e7dec8';
+    ctx.fillRect(28, 16, w - 56, h - 32);
+    ctx.strokeStyle = '#b4a586';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(28, 16, w - 56, h - 32);
+
+    // Fold crease line
+    ctx.strokeStyle = 'rgba(120, 100, 72, 0.25)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(28, h / 2);
+    ctx.lineTo(w - 28, h / 2);
+    ctx.stroke();
+
+    // Letter text
+    ctx.fillStyle = '#1f2937';
+    ctx.font = 'bold 11px Georgia, serif';
+    ctx.fillText('Lena,', 48, 44);
+
+    ctx.font = '10.5px Georgia, serif';
+    const body = [
+      "If you're reading this, I ran out of road.",
+      "I never wanted Kaleb near the ledger. Tell him",
+      "not to become what I became trying to fix this city.",
+      "",
+      "There is a second key under Redwater Dockyard —",
+      "the names above Albright. Finish it cleanly, or walk",
+      "away while you both still have a future.",
+      "",
+      "— Dad (Adrian Voss)"
+    ];
+    body.forEach((line, i) => {
+      ctx.fillText(line, 48, 68 + i * 18);
+    });
+
+    // Bottom evidence stamp
+    ctx.fillStyle = '#991b1b';
+    ctx.font = 'bold 8.5px monospace';
+    ctx.fillText('RECOVERED // ACT IV — THE MEETING', 48, h - 26);
   }
 
   private renderAct3EpilogueModal(subtitle: string, stampText: string, accent: string): void {
