@@ -11,6 +11,7 @@ import { createMission07Data } from '../missions/data/M07_OldFriends.ts';
 import { createMission08Data } from '../missions/data/M08_PaperTrail.ts';
 import { createMission09Data } from '../missions/data/M09_NightShift.ts';
 import { createMission10Data } from '../missions/data/M10_Ward.ts';
+import { createMission11Data } from '../missions/data/M11_Broadcast.ts';
 
 interface MissionDef {
   id: string;
@@ -614,6 +615,59 @@ export class DebugMenu {
             heading: 0
           }
         ]
+      },
+      M11: {
+        id: 'M11',
+        name: 'BROADCAST (Act III // VBN East Ridge Relay Takeover)',
+        createData: (g) => {
+          g.m11SquadSpawned = false;
+          return createMission11Data(
+            g.world.vbnStationPos,
+            g.world.vbnUplinkPos,
+            g.world.vbnMonitorPos
+          );
+        },
+        stages: [
+          {
+            id: 'drive_to_vbn',
+            label: '1. Drive to VBN Broadcast Relay Station',
+            warpPos: new THREE.Vector3(100, 0, -25),
+            heading: -Math.PI / 2
+          },
+          {
+            id: 'breach_relay_station',
+            label: '2. Breach VBN Relay Entrance',
+            warpPos: new THREE.Vector3(115, 0, -25),
+            heading: -Math.PI / 2
+          },
+          {
+            id: 'patch_uplink_console',
+            label: '3. Patch Mara\'s Drive into Uplink Console',
+            warpPos: new THREE.Vector3(124, 0, -22),
+            heading: -Math.PI / 2
+          },
+          {
+            id: 'inspect_broadcast_signal',
+            label: '4. Verify Live Broadcast Signal Monitor',
+            warpPos: new THREE.Vector3(129, 0, -25),
+            heading: -Math.PI / 2
+          },
+          {
+            id: 'defend_transmission',
+            label: '5. Defend Transmission vs Hit Squad',
+            warpPos: new THREE.Vector3(118, 0, -25),
+            heading: Math.PI / 2,
+            setup: (g) => {
+              g.m11SquadSpawned = false;
+            }
+          },
+          {
+            id: 'escape_broadcast_zone',
+            label: '6. Escape VBN Blackout Perimeter (>85m)',
+            warpPos: new THREE.Vector3(102, 0, -25),
+            heading: Math.PI / 2
+          }
+        ]
       }
     };
   }
@@ -731,6 +785,12 @@ export class DebugMenu {
         category: 'Eastline',
         pos: new THREE.Vector3(75, 0, 72),
         heading: 0
+      },
+      {
+        name: 'VBN Broadcast Relay Station (M11 East Ridge)',
+        category: 'East Ridge',
+        pos: new THREE.Vector3(112, 0, -25),
+        heading: -Math.PI / 2
       }
     ];
   }
