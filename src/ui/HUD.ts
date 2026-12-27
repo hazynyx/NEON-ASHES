@@ -576,7 +576,43 @@ export class HUD {
       type = typeOrCb;
     }
 
-    if (type === 'm27_archive_core') {
+    if (
+      type === 'm24_betrayal_jonah' ||
+      type === 'm24_betrayal_nora' ||
+      type === 'm24_betrayal_ward' ||
+      type === 'm24_betrayal_mara'
+    ) {
+      const info: Record<string, { traitor: string; source: string; motive: string }> = {
+        m24_betrayal_jonah: {
+          traitor: 'JONAH REYES',
+          source: 'SOUTH-SIDE GARAGE LINE',
+          motive: 'EXTORTION LEVERAGE ON GARAGE'
+        },
+        m24_betrayal_nora: {
+          traitor: 'NORA KESS',
+          source: 'VSS BACKDOOR RELAY KEY',
+          motive: 'FAMILY FILE COERCION BY CROSS'
+        },
+        m24_betrayal_ward: {
+          traitor: 'DET. ELIAS WARD',
+          source: 'VCPD INTERNAL BADGE LOG',
+          motive: 'DEPARTMENTAL TRACE BY HARLAN'
+        },
+        m24_betrayal_mara: {
+          traitor: 'MARA VALE',
+          source: 'PRESS DESK SECURE LINE',
+          motive: 'LEGAL BLACKMAIL / SHUTDOWN'
+        }
+      };
+      const t = info[type];
+      this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: COMPROMISED REDWATER RELAY LOG';
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Leak Origin:</strong> ${t.traitor} (${t.source}) &bull; <strong>Lena Voss:</strong> Tracker Offline<br>
+        <em>Timestamped relay dump confirms the Redwater vault operation was burned five minutes before Kaleb arrived. Lena's earpiece was crushed near the south blast door — zero outgoing pings remain.</em>
+      `;
+      this.renderM24BetrayalLogModal(t.traitor, t.source, t.motive);
+      this.continueMissionBtn.innerText = 'POCKET TRACKER & ESCAPE REDWATER';
+    } else if (type === 'm27_archive_core') {
       this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: COMPLETE BLACK LEDGER CORE INDEX';
       this.evidenceCaptionEl.innerHTML = `
         <strong>Origin:</strong> North Heights Capital Tower Vault &bull; <strong>Encryption:</strong> 94% Unlocked<br>
@@ -1200,6 +1236,74 @@ export class HUD {
     ctx.fillText('ISO 3200  f/2.8  1/125s', w - 165, 40);
     ctx.fillStyle = '#f59e0b';
     ctx.fillText('GPS: 45.2°N, 100.8°W // 01:18 AM', w - 215, h - 14);
+  }
+
+  private renderM24BetrayalLogModal(traitor: string, source: string, motive: string): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    ctx.fillStyle = '#0d0608';
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle red scanlines
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.05)';
+    for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 2);
+
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(10, 10, w - 20, h - 20);
+
+    ctx.fillStyle = '#450a0a';
+    ctx.fillRect(12, 12, w - 24, 30);
+    ctx.fillStyle = '#fecaca';
+    ctx.font = 'bold 10.5px monospace';
+    ctx.fillText('REDWATER VAULT // BREACH TRACE LOG [AV-04]', 22, 31);
+
+    const rows = [
+      { k: '22:14:02', v: `OUTGOING PING -> ${source}`, col: '#f59e0b' },
+      { k: '22:14:19', v: `SIGNATORY     -> ${traitor}`, col: '#f87171' },
+      { k: '22:16:40', v: `PRESSURE      -> ${motive}`, col: '#cbd5e1' },
+      { k: '22:19:08', v: 'LENA TRACKER  -> SIGNAL LOST [CRUSHED]', col: '#ef4444' }
+    ];
+    rows.forEach((r, i) => {
+      const y = 72 + i * 32;
+      ctx.fillStyle = 'rgba(30, 10, 14, 0.9)';
+      ctx.fillRect(20, y - 17, w - 40, 24);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 8.5px monospace';
+      ctx.fillText(r.k, 28, y - 1);
+      ctx.fillStyle = r.col;
+      ctx.fillText(r.v, 94, y - 1);
+    });
+
+    // Dead signal flatline graph
+    ctx.fillStyle = '#14080b';
+    ctx.fillRect(20, 196, w - 168, 36);
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(26, 214);
+    ctx.lineTo(78, 214);
+    ctx.lineTo(86, 200);
+    ctx.lineTo(94, 228);
+    ctx.lineTo(104, 214);
+    ctx.lineTo(w - 154, 214);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(302, 216);
+    ctx.rotate(-0.08);
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-68, -13, 136, 24);
+    ctx.fillStyle = '#ef4444';
+    ctx.font = 'bold 9.5px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('COMPROMISED', 0, 3);
+    ctx.restore();
+    ctx.textAlign = 'left';
   }
 
   private renderM27ArchiveCoreModal(): void {
