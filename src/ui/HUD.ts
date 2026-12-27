@@ -779,6 +779,14 @@ export class HUD {
       `;
       this.renderN01VSSManifest();
       this.continueMissionBtn.innerText = 'RETURN HARDWARE TO NORA KESS';
+    } else if (type === 'ma02_spiked_proof') {
+      this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: KILLED CHRONICLE GALLEY PROOF';
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Publication:</strong> The Vespera Chronicle (Night Desk) &bull; <strong>Author:</strong> Mara Vale<br>
+        <em>Stamped "KILLED" hours before print. Handwritten margin notes confirm managing editor E. Thorne received an Apex Land Holdings retainer to bury the Southside housing seizure expos&eacute;.</em>
+      `;
+      this.renderMA02SpikedProof();
+      this.continueMissionBtn.innerText = 'TAKE PROOFS TO VBN RELAY';
     } else if (
       type === 'm16_comms_intercept' ||
       type === 'm17_harlan_wiretap' ||
@@ -1672,6 +1680,90 @@ export class HUD {
     ctx.fillStyle = '#78716c';
     ctx.font = '8.5px monospace';
     ctx.fillText('— ADRIAN VOSS  •  ACT IV FINALE (M25 ASHES)', w / 2, 240);
+    ctx.textAlign = 'left';
+  }
+
+  private renderMA02SpikedProof(): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    ctx.fillStyle = '#0d1014';
+    ctx.fillRect(0, 0, w, h);
+
+    // Off-white newsprint galley proof
+    ctx.fillStyle = '#e7e1d1';
+    ctx.fillRect(24, 12, w - 48, h - 24);
+    ctx.strokeStyle = '#3f3a31';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(24, 12, w - 48, h - 24);
+
+    // Masthead
+    ctx.fillStyle = '#18181b';
+    ctx.font = 'bold 14px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('THE VESPERA CHRONICLE', w / 2, 34);
+    ctx.font = '9px monospace';
+    ctx.fillStyle = '#52525b';
+    ctx.fillText('GALLEY PROOF #0419-B  •  BY MARA VALE  •  HOLD FOR REVIEW', w / 2, 48);
+
+    ctx.strokeStyle = '#18181b';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(40, 56);
+    ctx.lineTo(w - 40, 56);
+    ctx.stroke();
+
+    // Headline
+    ctx.fillStyle = '#111827';
+    ctx.font = 'bold 12px Georgia, serif';
+    ctx.fillText('APEX SHELLS SEIZED 14 SOUTHSIDE BLOCKS', w / 2, 78);
+
+    // Body copy with black redaction bars
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#27272a';
+    ctx.font = '9px monospace';
+    const rows = [
+      'Meridian Properties routed $4.2M through',
+      '██████████████ to buy condemned leases',
+      'hours before the city rezoning vote.',
+      'Internal Memo Ref: APEX-LH-2026-088',
+      'Editor Note (E.T.): "Pull front page."',
+      'Retainer Confirmed: Acct #9941-APEX'
+    ];
+    rows.forEach((line, idx) => {
+      const y = 104 + idx * 18;
+      if (idx === 1) {
+        ctx.fillStyle = '#111827';
+        ctx.fillRect(44, y - 8, 92, 11);
+        ctx.fillStyle = '#27272a';
+        ctx.fillText('to buy condemned leases', 142, y);
+      } else {
+        ctx.fillStyle = idx >= 4 ? '#7f1d1d' : '#27272a';
+        ctx.fillText(line, 44, y);
+      }
+    });
+
+    // Bottom margin
+    ctx.fillStyle = '#52525b';
+    ctx.font = '8px monospace';
+    ctx.fillText('BACKUP ROUTE: VBN RELAY STATION (EAST RIDGE)', 44, h - 24);
+
+    // Angled crimson KILLED stamp
+    ctx.save();
+    ctx.translate(w - 118, h - 76);
+    ctx.rotate(-0.22);
+    ctx.strokeStyle = '#b91c1c';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(-72, -16, 144, 32);
+    ctx.fillStyle = 'rgba(185, 28, 28, 0.12)';
+    ctx.fillRect(-72, -16, 144, 32);
+    ctx.fillStyle = '#b91c1c';
+    ctx.font = 'bold 11px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('KILLED BY EDITORIAL', 0, 4);
+    ctx.restore();
     ctx.textAlign = 'left';
   }
 
