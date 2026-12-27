@@ -3565,15 +3565,26 @@ export class Game {
       const bench = new THREE.Vector3(-56, 0, 67);
       if (currentObj.id === 'm25_search_workbench' && this.player.position.distanceTo(bench) < 7.5 && this.input.isKeyPressed('KeyE')) {
         this.input.consumeKey('KeyE');
+        this.policeMgr.clearWanted();
+        this.lighting.timeOfDay = 22.5;
+        this.world.openGarageShutter();
+        this.audio.playUIClick();
         this.dialogueMgr.startDialogue([
-          { speaker: 'KALEB', text: "There's a cassette taped under the oil tray... labeled AV-LAST-00." }
+          { speaker: 'KALEB (INTERNAL)', text: `The shop's quiet for the first time since Redwater. ${this.m24Traitor} broke the circle. Lena's gone.` },
+          { speaker: 'KALEB', text: "Wait — Dad kept his spare blueprints under the oil tray. There's something taped underneath." },
+          { speaker: 'KALEB', text: "A magnetic cassette... labeled 'AV-LAST-00 — FOR KALEB ONLY'." }
         ], () => this.missionMgr.advanceObjective());
       } else if (currentObj.id === 'm25_listen_recording' && this.player.position.distanceTo(bench) < 7.5 && this.input.isKeyPressed('KeyE')) {
         this.input.consumeKey('KeyE');
+        this.audio.playRadioClick();
         this.input.exitPointerLock();
         this.hud.showEvidence('m25_adrian_recording', () => {
           this.input.requestPointerLock();
-          this.missionMgr.advanceObjective();
+          this.dialogueMgr.startDialogue([
+            { speaker: 'ADRIAN VOSS (TAPE)', text: "Kaleb, if you're hearing this, you dug deeper than I ever wanted you to. I chased the Black Ledger until it owned every breath I took." },
+            { speaker: 'ADRIAN VOSS (TAPE)', text: "Do not become me. Burn the darkness out of Vespera — or walk away before it takes your sister too." },
+            { speaker: 'KALEB (INTERNAL)', text: "I hear you, Dad. No more running on rage. One last move — and we end this cleanly." }
+          ], () => this.missionMgr.advanceObjective());
         });
       }
     }
