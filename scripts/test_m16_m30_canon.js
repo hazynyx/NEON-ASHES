@@ -192,11 +192,12 @@ async function run() {
 
   // M27: CITY OF SECRETS
   await page.evaluate(() => { window.game.hud.dismissMissionResult(); window.game.debugMenu.warpToMission('M27', 0); });
+  await tp(page, -100, -137, 0); await pressKey(page, 'KeyE'); await advanceDialogue(page); // m27_execute_entry
   await tp(page, -100, -142, 0); await killAllEnemies(page);
   await tp(page, -100, -150, 0); await pressKey(page, 'KeyE');
   assert(await page.evaluate(() => window.game.hud.isEvidenceOpen), 'M27 bespoke archive core modal opened');
   await page.screenshot({ path: path.join(screenshotDir, 'm27_archive_core.png') });
-  await closeModal(page);
+  await closeModal(page); await advanceDialogue(page);
   await tp(page, -100, -40, Math.PI);
   assert(await page.evaluate(() => window.game.missionMgr.completedMissions.has('M27')), 'M27 completed');
 
