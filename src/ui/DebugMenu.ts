@@ -35,6 +35,7 @@ import { createMission30Data } from '../missions/data/M30_LastLight.ts';
 import { createSideMissionJ02Data } from '../missions/data/J02_TheDebt.ts';
 import { createSideMissionMA01Data } from '../missions/data/MA01_ProtectTheSource.ts';
 import { createSideMissionMA02Data } from '../missions/data/MA02_OffTheRecord.ts';
+import { createSideMissionMA03Data } from '../missions/data/MA03_DeadAir.ts';
 import { createSideMissionW01Data } from '../missions/data/W01_DeadDrop.ts';
 import { createSideMissionJ03Data } from '../missions/data/J03_BadCustomers.ts';
 import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
@@ -1223,6 +1224,22 @@ export class DebugMenu {
           { id: 'ma02_goto_vbn', label: '4. Drive to VBN Relay', warpPos: new THREE.Vector3(120, 0, -25), heading: -Math.PI / 2 },
           { id: 'ma02_clear_fixers', label: '5. Clear Apex Fixers', warpPos: new THREE.Vector3(126, 0, -15), heading: 0, setup: (g) => { g.ma02FixersSpawned = false; } },
           { id: 'ma02_return_mara', label: '6. Deliver Proofs to Mara', warpPos: new THREE.Vector3(50, 0, 38), heading: 0 }
+        ]
+      },
+      MA03: {
+        id: 'MA03',
+        name: 'DEAD AIR (Side // Mara 03)',
+        createData: (g) => {
+          g.ma03CrewSpawned = false;
+          return createSideMissionMA03Data(g.world.southsideDinerPos, g.world.substationPos);
+        },
+        stages: [
+          { id: 'ma03_talk_mara', label: '1. Meet Mara at Diner', warpPos: new THREE.Vector3(50, 0, 38), heading: 0 },
+          { id: 'ma03_goto_substation', label: '2. Drive to Silver Coast Relay', warpPos: new THREE.Vector3(124, 0, 55), heading: -Math.PI / 2 },
+          { id: 'ma03_clear_crew', label: '3. Clear Spoof-Rig Crew', warpPos: new THREE.Vector3(128, 0, 62), heading: 0, setup: (g) => { g.ma03CrewSpawned = false; } },
+          { id: 'ma03_inspect_calllist', label: '4. Inspect Burner Threat Log', warpPos: new THREE.Vector3(130, 0, 55), heading: 0 },
+          { id: 'ma03_return_mara', label: '5. Return Log to Mara', warpPos: new THREE.Vector3(50, 0, 38), heading: 0 },
+          { id: 'ma03_ethics_choice', label: '6. [1]Shield [2]Full Name', warpPos: new THREE.Vector3(50, 0, 38), heading: 0 }
         ]
       },
       W01: {
