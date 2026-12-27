@@ -3257,8 +3257,11 @@ export class Game {
         if (this.player.position.distanceTo(this.world.crossDeskPos) < 6.0 && this.input.isKeyPressed('KeyE')) {
           this.input.consumeKey('KeyE');
           this.dialogueMgr.startDialogue([
-            { speaker: 'DAMIEN CROSS', text: "You beat the Directorate's best, Voss. Take the key — Harlan's yours at City Hall." },
-            { speaker: 'KALEB', text: "This city doesn't belong to ghosts anymore." }
+            { speaker: 'DAMIEN CROSS', text: "Easy, Voss. Every man on this tarmac was paid to stop an army — and you still walked through the bay doors." },
+            { speaker: 'KALEB', text: "You sent hit squads to Adrian's garage. You turned my sister into a ghost. Where's the master key?" },
+            { speaker: 'DAMIEN CROSS', text: "You think killing me changes Aurelia? Harlan will just sign another burn order before sunrise." },
+            { speaker: 'KALEB', text: "Let him try. Hand it over." },
+            { speaker: 'DAMIEN CROSS', text: "Take it. Harlan's at City Hall Plaza with every press camera in the city. Go see how much truth they can stomach." }
           ], () => {
             this.missionMgr.advanceObjective();
           });
@@ -3285,8 +3288,11 @@ export class Game {
           this.input.consumeKey('KeyE');
           this.policeMgr.clearWanted();
           this.dialogueMgr.startDialogue([
-            { speaker: 'CHIEF HARLAN', text: "Every camera in Aurelia is rolling, Voss. How do you want this story to end?" },
-            { speaker: 'KALEB', text: "For Adrian. For Lena. For everyone you buried." }
+            { speaker: 'CHIEF HARLAN', text: "Hold your fire! Cameras are live across the whole bay. Look around, Voss — you made it all the way to the marble steps." },
+            { speaker: 'KALEB', text: "Fourteen years of stolen harbor money. Burn order #449. And my father's blood on your hands." },
+            { speaker: 'CHIEF HARLAN', text: "Adrian kept this city from collapsing under worse men than me! You burn the Directorate down, Vespera burns with it." },
+            { speaker: 'LENA VOSS (RADIO)', text: "Kaleb, Mara's uplink is live and Ward's federal units are standing by. It's your call." },
+            { speaker: 'KALEB', text: "No more hiding in the dark. This ends in the light." }
           ], () => {
             this.missionMgr.advanceObjective();
           });
