@@ -2,56 +2,57 @@ import * as THREE from 'three';
 import { MissionData, ObjectiveType } from '../Mission.ts';
 
 export function createMission19Data(
-  hangarPos: THREE.Vector3,
-  crossDeskPos: THREE.Vector3
+  garagePos: THREE.Vector3,
+  jonahPos: THREE.Vector3
 ): MissionData {
   return {
     id: 'M19',
-    title: 'CROSSING THE LINE',
-    category: 'ACT V // M19',
+    title: 'BURN NOTICE',
+    category: 'ACT III // M19 FINALE',
     rewards: {
-      cash: 9000,
-      description: "+$9,000 • Damien Cross Defeated • Master Archive Keycard"
+      cash: 6000,
+      description: "+$6,000 • Escaped Cross's Hit Squad • High Security Alert"
     },
     objectives: [
       {
-        id: 'm19_drive_hangar',
+        id: 'm19_drive_garage',
         type: ObjectiveType.DRIVE_TO,
-        description: "Drive to Silver Coast Docks Hangar",
-        targetPosition: hangarPos.clone(),
-        targetDistance: 22.0,
+        description: "Cross marked you dangerous — rush to Adrian's Auto Repair!",
+        targetPosition: garagePos.clone(),
+        targetDistance: 24.0,
         isCompleted: false
       },
       {
-        id: 'm19_breach_hangar',
-        type: ObjectiveType.ENTER,
-        description: "Breach the Silver Coast Hangar entrance [E]",
-        targetPosition: new THREE.Vector3(hangarPos.x - 12, 0, hangarPos.z),
-        targetDistance: 6.0,
-        isCompleted: false
-      },
-      {
-        id: 'm19_clear_elite_guard',
+        id: 'm19_defend_garage',
         type: ObjectiveType.ELIMINATE,
-        description: "Neutralize Damien Cross's elite security unit",
-        targetPosition: hangarPos.clone(),
-        targetDistance: 35.0,
+        description: "Fight through Cross's strike team at the garage",
+        targetPosition: garagePos.clone(),
+        targetDistance: 36.0,
         isCompleted: false
       },
       {
-        id: 'm19_confront_cross',
-        type: ObjectiveType.INVESTIGATE,
-        description: "Confront Damien Cross inside the hangar [E]",
-        targetPosition: crossDeskPos.clone(),
+        id: 'm19_check_jonah',
+        type: ObjectiveType.TALK_TO,
+        description: "Warn Jonah Reyes & grab the escape transponder [F]",
+        targetEntityId: 'jonah_reyes',
+        targetPosition: jonahPos.clone(),
         targetDistance: 6.0,
         isCompleted: false
       },
       {
-        id: 'm19_inspect_cross_key',
+        id: 'm19_inspect_burn_transponder',
         type: ObjectiveType.INVESTIGATE,
-        description: "Claim Cross's Master Archive Keycard [E]",
-        targetPosition: crossDeskPos.clone(),
+        description: "Inspect Cross's active citywide burn alert [E]",
+        targetPosition: jonahPos.clone(),
         targetDistance: 6.0,
+        isCompleted: false
+      },
+      {
+        id: 'm19_escape_city_sweep',
+        type: ObjectiveType.ESCAPE,
+        description: "Break the multi-district dragnet (>90m from garage)",
+        targetPosition: garagePos.clone(),
+        targetDistance: 90.0,
         isCompleted: false
       }
     ]
