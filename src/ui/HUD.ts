@@ -576,7 +576,15 @@ export class HUD {
       type = typeOrCb;
     }
 
-    if (type === 'redwater_shadow_registry') {
+    if (type === 'directorate_kill_order') {
+      this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: DIRECTORATE BURN ORDER #449';
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Authorized By:</strong> Chief M. Harlan &amp; D. Cross &bull; <strong>Location:</strong> North Heights Capital Tower<br>
+        <em>Active executive burn notice ordering full tactical elimination of Kaleb Voss and Lena Voss following the Redwater Vault breach. Exposes Harlan's signature directly authorizing unmarked strike teams.</em>
+      `;
+      this.renderDirectorateKillOrderModal();
+      this.continueMissionBtn.innerText = 'COPY ORDER & EVACUATE TOWER';
+    } else if (type === 'redwater_shadow_registry') {
       this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: REDWATER SHADOW REGISTRY';
       this.evidenceCaptionEl.innerHTML = `
         <strong>Archive:</strong> Redwater Vault 02 &bull; <strong>Clearance:</strong> Tier-0 Executive<br>
@@ -948,6 +956,59 @@ export class HUD {
     ctx.fillText('ISO 3200  f/2.8  1/125s', w - 165, 40);
     ctx.fillStyle = '#f59e0b';
     ctx.fillText('GPS: 45.2°N, 100.8°W // 01:18 AM', w - 215, h - 14);
+  }
+
+  private renderDirectorateKillOrderModal(): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    ctx.fillStyle = '#080c14';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(10, 10, w - 20, h - 20);
+
+    ctx.fillStyle = '#0c4a6e';
+    ctx.fillRect(12, 12, w - 24, 30);
+    ctx.fillStyle = '#e0f2fe';
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText('AURELIA DIRECTORATE // BURN ORDER #449', 22, 31);
+
+    ctx.fillStyle = '#f87171';
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText('TARGETS : KALEB VOSS & LENA VOSS', 24, 70);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '9.5px monospace';
+    const lines = [
+      'AUTHORITY : CHIEF M. HARLAN (VCPD COMMAND)',
+      'LIAISON   : DAMIEN CROSS (NORTH HEIGHTS)',
+      'DIRECTIVE : FULL CITYWIDE LOCKDOWN — 3★',
+      'PRIORITY  : RECOVER REDWATER REGISTRY',
+      'STATUS    : ACTIVE STRIKE AUTHORIZATION'
+    ];
+    lines.forEach((l, i) => {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.fillRect(22, 86 + i * 24, w - 44, 20);
+      ctx.fillStyle = i === 4 ? '#f59e0b' : '#e2e8f0';
+      ctx.fillText(l, 28, 100 + i * 24);
+    });
+
+    ctx.save();
+    ctx.translate(292, 224);
+    ctx.rotate(-0.07);
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-64, -13, 128, 24);
+    ctx.fillStyle = '#ef4444';
+    ctx.font = 'bold 10px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('BURN ON SIGHT', 0, 3);
+    ctx.restore();
+    ctx.textAlign = 'left';
   }
 
   private renderRedwaterRegistryModal(): void {
