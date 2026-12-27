@@ -1159,11 +1159,24 @@ export class DebugMenu {
       M30: {
         id: 'M30',
         name: 'LAST LIGHT (Act V GRAND FINALE // M01–M30)',
-        createData: (g) => createMission30Data(g.world.cityHallPos, g.world.cityHallPodiumPos),
+        createData: (g) => {
+          g.stageFinalePlazaTeam(true);
+          return createMission30Data(g.world.cityHallPos, g.world.cityHallPodiumPos);
+        },
         stages: [
           { id: 'm30_confront_harlan', label: '1. Face Chief Harlan', warpPos: new THREE.Vector3(0, 0, -89), heading: 0 },
           { id: 'm30_inspect_epilogue', label: '2. Read Chronicle Epilogue', warpPos: new THREE.Vector3(0, 0, -89), heading: 0 },
-          { id: 'm30_final_walk', label: '3. Walk Into the Dawn', warpPos: new THREE.Vector3(0, 0, -80), heading: Math.PI }
+          {
+            id: 'm30_final_walk',
+            label: '3. Walk Into the Dawn',
+            warpPos: new THREE.Vector3(0, 0, -80),
+            heading: Math.PI,
+            setup: (g) => {
+              g.lighting.timeOfDay = 6.75;
+              g.lighting.update(0, g.player.position);
+              g.world.updateStreetlights(g.lighting.timeOfDay);
+            }
+          }
         ]
       },
       J02: {
