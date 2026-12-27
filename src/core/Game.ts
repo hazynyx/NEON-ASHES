@@ -37,6 +37,9 @@ import { createMission17Data } from '../missions/data/M17_Precinct09.ts';
 import { createMission18Data } from '../missions/data/M18_LastStand.ts';
 import { createMission19Data } from '../missions/data/M19_CrossingTheLine.ts';
 import { createMission20Data } from '../missions/data/M20_LastLight.ts';
+import { createSideMissionJ02Data } from '../missions/data/J02_TheDebt.ts';
+import { createSideMissionMA01Data } from '../missions/data/MA01_ProtectTheSource.ts';
+import { createSideMissionW01Data } from '../missions/data/W01_DeadDrop.ts';
 import { PoliceManager } from '../police/PoliceAI.ts';
 import { DestinationMarker } from '../world/DestinationMarker.ts';
 import { NarrationManager } from '../audio/NarrationManager.ts';
@@ -127,6 +130,10 @@ export class Game {
   public m19GuardsSpawned: boolean = false;
   public m20EndingChoice: 'tribunal' | 'leak' | 'walkaway' | null = null;
   public campaignComplete: boolean = false;
+
+  // Side Mission Arc Flags (J02, MA01, W01)
+  public j02CollectorsSpawned: boolean = false;
+  public ma01SweepersSpawned: boolean = false;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -843,6 +850,21 @@ export class Game {
           this.world.cityHallPos,
           this.world.cityHallPodiumPos
         );
+      case 'J02':
+        return createSideMissionJ02Data(
+          new THREE.Vector3(-56, 0, 67),
+          new THREE.Vector3(50, 0, 62)
+        );
+      case 'MA01':
+        return createSideMissionMA01Data(
+          this.world.southsideDinerPos,
+          this.world.railYardPos
+        );
+      case 'W01':
+        return createSideMissionW01Data(
+          this.world.detectiveWardPos,
+          this.world.pier19Pos
+        );
       default:
         return null;
     }
@@ -1462,6 +1484,21 @@ export class Game {
           return { text: "[1] Tribunal | [2] Full Leak | [3] Walk Away", key: '1-3' };
         } else if (currentObj.id === 'm20_inspect_finale_epilogue' && this.player.position.distanceTo(this.world.cityHallPodiumPos) < 7.0) {
           return { text: "Read Vespera Chronicle Epilogue", key: 'E' };
+        }
+      } else if (mId === 'J02') {
+        const jonahPos = new THREE.Vector3(-56, 0, 67);
+        if ((currentObj.id === 'j02_talk_jonah' || currentObj.id === 'j02_return_jonah') && this.player.position.distanceTo(jonahPos) < 6.0) {
+          return { text: "Talk to Jonah Reyes", key: 'F' };
+        }
+      } else if (mId === 'MA01') {
+        if ((currentObj.id === 'ma01_talk_mara' || currentObj.id === 'ma01_return_mara') && this.player.position.distanceTo(this.world.southsideDinerPos) < 6.0) {
+          return { text: "Talk to Mara Vale", key: 'F' };
+        }
+      } else if (mId === 'W01') {
+        if (currentObj.id === 'w01_talk_ward' && this.player.position.distanceTo(this.world.detectiveWardPos) < 6.0) {
+          return { text: "Talk to Detective Ward", key: 'F' };
+        } else if (currentObj.id === 'w01_collect_drop' && this.player.position.distanceTo(this.world.pier19Pos) < 6.5) {
+          return { text: "Recover IA Dead-Drop Briefcase", key: 'E' };
         }
       }
     }
@@ -3338,6 +3375,100 @@ export class Game {
             this.missionMgr.advanceObjective();
           });
         }
+      }
+    }
+
+    // ==========================================
+    // Side Mission J02: THE DEBT (Jonah Arc)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'J02') {
+      const jonahPos = new THREE.Vector3(-56, 0, 67);
+      const alleyPos = new THREE.Vector3(50, 0, 62);
+      if (currentObj.id === 'j02_talk_jonah' && this.player.position.distanceTo(jonahPos) < 6.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.j02CollectorsSpawned = false;
+        this.dialogueMgr.startDialogue([
+          { speaker: 'JONAH REYES', text: "Same loan collector's hanging behind Southside Diner. Says I still owe vigorish on Adrian's lifts." },
+          { speaker: 'KALEB', text: "Stay by the bay. I'll clear the ledger permanently." }
+        ], () => this.missionMgr.advanceObjective());
+      } else if (currentObj.id === 'j02_clear_collectors') {
+        if (!this.j02CollectorsSpawned) {
+          this.j02CollectorsSpawned = true;
+          this.enemyMgr.clear();
+          this.enemyMgr.spawnEnemies([
+            new THREE.Vector3(alleyPos.x - 4, 0, alleyPos.z + 2),
+            new THREE.Vector3(alleyPos.x + 4, 0, alleyPos.z + 2)
+          ]);
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'j02_return_jonah' && this.player.position.distanceTo(jonahPos) < 6.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.dialogueMgr.startDialogue([
+          { speaker: 'JONAH REYES', text: "Debt's done. You've always got a lift and a safehouse here, Kaleb." }
+        ], () => this.missionMgr.advanceObjective());
+      }
+    }
+
+    // ==========================================
+    // Side Mission MA01: PROTECT THE SOURCE (Mara Arc)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'MA01') {
+      const maraPos = this.world.southsideDinerPos;
+      if (currentObj.id === 'ma01_talk_mara' && this.player.position.distanceTo(maraPos) < 6.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.ma01SweepersSpawned = false;
+        this.dialogueMgr.startDialogue([
+          { speaker: 'MARA VALE', text: "A port auditor is pinned down at the Eastline Rail Yard. Clear the sweepers before they silence her." },
+          { speaker: 'KALEB', text: "On my way." }
+        ], () => this.missionMgr.advanceObjective());
+      } else if (currentObj.id === 'ma01_clear_sweepers') {
+        if (!this.ma01SweepersSpawned) {
+          this.ma01SweepersSpawned = true;
+          this.enemyMgr.clear();
+          const ry = this.world.railYardPos;
+          this.enemyMgr.spawnEnemies([
+            new THREE.Vector3(ry.x - 5, 0, ry.z - 4),
+            new THREE.Vector3(ry.x + 5, 0, ry.z - 4),
+            new THREE.Vector3(ry.x, 0, ry.z + 5)
+          ]);
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'ma01_return_mara' && this.player.position.distanceTo(maraPos) < 6.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.dialogueMgr.startDialogue([
+          { speaker: 'MARA VALE', text: "She made it out safe with the shipping logs. Thank you, Kaleb." }
+        ], () => this.missionMgr.advanceObjective());
+      }
+    }
+
+    // ==========================================
+    // Side Mission W01: DEAD DROP (Ward Arc)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'W01') {
+      const wardPos = this.world.detectiveWardPos;
+      if (currentObj.id === 'w01_talk_ward' && this.player.position.distanceTo(wardPos) < 6.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.dialogueMgr.startDialogue([
+          { speaker: 'DET. MARCUS WARD', text: "An Internal Affairs courier left a clean case file at Pier 19. Grab it and shake any patrol that clocks you." }
+        ], () => this.missionMgr.advanceObjective());
+      } else if (currentObj.id === 'w01_collect_drop' && this.player.position.distanceTo(this.world.pier19Pos) < 6.5 && this.input.isKeyPressed('KeyE')) {
+        this.input.consumeKey('KeyE');
+        this.audio.playRadioClick();
+        this.wardAlliance = true;
+        this.policeMgr.setWantedLevel(Math.max(this.policeMgr.wantedLevel, 2));
+        this.hud.showNotification('IA BRIEFCASE SECURED — CLEAR OLD HARBOR');
+        this.missionMgr.advanceObjective();
+      } else if (currentObj.id === 'w01_escape_harbor' && this.player.position.distanceTo(this.world.pier19Pos) > 80.0) {
+        this.missionMgr.advanceObjective();
       }
     }
   }
