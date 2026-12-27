@@ -197,6 +197,32 @@ async function run() {
   assert(debug0Stars.wantedLevel === 0, 'Debug menu 0-star button reset wanted level to 0');
   assert(debug0Stars.isSirenActive === false, 'Siren stopped via debug menu 0-star reset');
 
+  // ==========================================
+  // TEST 5: 4+ Star Helicopter Air Support
+  // ==========================================
+  console.log('\n--- TEST 5: 4+ Star Helicopter Air Support ---');
+  await page.evaluate(() => {
+    window.game.policeMgr.setWantedLevel(5);
+    window.game.policeMgr.update(
+      0.016,
+      window.game.player,
+      window.game.vehicleMgr.activeVehicle,
+      window.game.world.colliders
+    );
+  });
+  await new Promise(r => setTimeout(r, 300));
+  const heliActive = await page.evaluate(() => ({
+    isActive: window.game.policeMgr.helicopter.isActive,
+    visible: window.game.policeMgr.helicopter.group.visible
+  }));
+  assert(heliActive.isActive === true && heliActive.visible === true, 'Helicopter air support dispatched at 5 stars');
+
+  await page.evaluate(() => {
+    window.game.policeMgr.clearWanted();
+  });
+  const heliCleared = await page.evaluate(() => window.game.policeMgr.helicopter.isActive);
+  assert(heliCleared === false, 'Helicopter air support recalled when wanted cleared');
+
   console.log('\n================================================================');
   console.log('  ALL POLICE PURSUIT & SIREN TESTS PASSED SUCCESSFULLY!         ');
   console.log('================================================================\n');
