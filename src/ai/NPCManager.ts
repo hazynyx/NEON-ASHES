@@ -67,6 +67,14 @@ export class NPC {
       this.buildHarlanMesh();
       return;
     }
+    if (this.data.id === 'lena_voss') {
+      this.buildLenaMesh();
+      return;
+    }
+    if (this.data.id === 'mara_vale') {
+      this.buildMaraMesh();
+      return;
+    }
 
     const skinMat = new THREE.MeshStandardMaterial({ color: 0xd2a078 });
     const clothesColors = [0x334155, 0x475569, 0x64748b, 0x1e293b, 0x581c87];
@@ -559,6 +567,212 @@ export class NPC {
     this.rightLeg.add(rs);
     const rShoe = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.11, 0.26), darkTrimMat);
     rShoe.position.set(0, -0.66, 0.04);
+    this.rightLeg.add(rShoe);
+    this.mesh.add(this.rightLeg);
+  }
+
+  private buildLenaMesh(): void {
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xd4ab8e, roughness: 0.75 });
+    const jacketMat = new THREE.MeshStandardMaterial({ color: 0x5b1d2e, roughness: 0.5, metalness: 0.15 }); // Burgundy leather jacket
+    const sweaterMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.8 });
+    const jeansMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+    const bootMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.45 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x2b1b17, roughness: 0.65 }); // Dark chestnut
+    const bagMat = new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.7 });
+    const silverMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 });
+
+    // Torso (burgundy cropped leather jacket + dark knit center)
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.64, 0.26), jacketMat);
+    torso.position.y = 1.12;
+    torso.castShadow = true;
+    this.mesh.add(torso);
+
+    const inner = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.52, 0.05), sweaterMat);
+    inner.position.set(0, 1.14, 0.13);
+    this.mesh.add(inner);
+
+    // Silver pendant
+    const pendant = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 0.03), silverMat);
+    pendant.position.set(0, 1.34, 0.16);
+    this.mesh.add(pendant);
+
+    // Crossbody satchel strap & small data pouch
+    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.68, 0.28), bagMat);
+    strap.position.set(0.04, 1.08, 0);
+    strap.rotation.z = -0.35;
+    this.mesh.add(strap);
+
+    const pouch = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 0.1), bagMat);
+    pouch.position.set(-0.26, 0.82, 0.04);
+    this.mesh.add(pouch);
+
+    // Head & shoulder-length dark chestnut hair
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.27, 0.25), skinMat);
+    head.position.y = 1.6;
+    head.castShadow = true;
+    this.mesh.add(head);
+
+    const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.12, 0.28), hairMat);
+    hairTop.position.set(0, 1.73, -0.01);
+    this.mesh.add(hairTop);
+
+    const hairBack = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.34, 0.12), hairMat);
+    hairBack.position.set(0, 1.54, -0.11);
+    this.mesh.add(hairBack);
+
+    const sideHairGeo = new THREE.BoxGeometry(0.06, 0.28, 0.14);
+    const lh = new THREE.Mesh(sideHairGeo, hairMat);
+    lh.position.set(-0.14, 1.56, -0.02);
+    this.mesh.add(lh);
+    const rh = new THREE.Mesh(sideHairGeo, hairMat);
+    rh.position.set(0.14, 1.56, -0.02);
+    this.mesh.add(rh);
+
+    // Arms
+    const armGeo = new THREE.BoxGeometry(0.14, 0.56, 0.14);
+    this.leftArm = new THREE.Group();
+    this.leftArm.position.set(-0.3, 1.38, 0);
+    const la = new THREE.Mesh(armGeo, jacketMat);
+    la.position.y = -0.26;
+    la.castShadow = true;
+    this.leftArm.add(la);
+    this.mesh.add(this.leftArm);
+
+    this.rightArm = new THREE.Group();
+    this.rightArm.position.set(0.3, 1.38, 0);
+    const ra = new THREE.Mesh(armGeo, jacketMat);
+    ra.position.y = -0.26;
+    ra.castShadow = true;
+    this.rightArm.add(ra);
+    this.mesh.add(this.rightArm);
+
+    // Legs & boots
+    const legGeo = new THREE.BoxGeometry(0.17, 0.68, 0.19);
+    this.leftLeg = new THREE.Group();
+    this.leftLeg.position.set(-0.12, 0.68, 0);
+    const ll = new THREE.Mesh(legGeo, jeansMat);
+    ll.position.y = -0.34;
+    this.leftLeg.add(ll);
+    const lBoot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.23), bootMat);
+    lBoot.position.set(0, -0.64, 0.03);
+    this.leftLeg.add(lBoot);
+    this.mesh.add(this.leftLeg);
+
+    this.rightLeg = new THREE.Group();
+    this.rightLeg.position.set(0.12, 0.68, 0);
+    const rl = new THREE.Mesh(legGeo, jeansMat);
+    rl.position.y = -0.34;
+    this.rightLeg.add(rl);
+    const rBoot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.23), bootMat);
+    rBoot.position.set(0, -0.64, 0.03);
+    this.rightLeg.add(rBoot);
+    this.mesh.add(this.rightLeg);
+  }
+
+  private buildMaraMesh(): void {
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xd1a486, roughness: 0.75 });
+    const coatMat = new THREE.MeshStandardMaterial({ color: 0x8a6d4b, roughness: 0.65 }); // Camel reporter trench
+    const blouseMat = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.55 });
+    const beltMat = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.5 });
+    const slacksMat = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.8 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x3b241c, roughness: 0.65 }); // Auburn-brown bob
+    const padMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.6 });
+    const badgeAccent = new THREE.MeshBasicMaterial({ color: 0xe58e26 }); // Chronicle amber press badge
+
+    // Trench torso & lower skirt
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.68, 0.28), coatMat);
+    torso.position.y = 1.12;
+    torso.castShadow = true;
+    this.mesh.add(torso);
+
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.34, 0.28), coatMat);
+    skirt.position.y = 0.64;
+    this.mesh.add(skirt);
+
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.3), beltMat);
+    belt.position.y = 0.84;
+    this.mesh.add(belt);
+
+    // Ivory blouse V-cut
+    const blouse = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.26, 0.05), blouseMat);
+    blouse.position.set(0, 1.32, 0.145);
+    this.mesh.add(blouse);
+
+    // Vespera Chronicle PRESS badge lanyard on left chest
+    const pressCard = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.11, 0.03), padMat);
+    pressCard.position.set(-0.14, 1.24, 0.155);
+    this.mesh.add(pressCard);
+    const pressStripe = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.03, 0.035), badgeAccent);
+    pressStripe.position.set(-0.14, 1.28, 0.16);
+    this.mesh.add(pressStripe);
+
+    // Reporter satchel on left hip
+    const bag = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.12), beltMat);
+    bag.position.set(-0.28, 0.82, 0);
+    this.mesh.add(bag);
+
+    // Head & swept bob hair
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.27, 0.25), skinMat);
+    head.position.y = 1.6;
+    head.castShadow = true;
+    this.mesh.add(head);
+
+    const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.12, 0.28), hairMat);
+    hairTop.position.set(0, 1.73, -0.01);
+    this.mesh.add(hairTop);
+
+    const hairBack = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 0.12), hairMat);
+    hairBack.position.set(0, 1.6, -0.11);
+    this.mesh.add(hairBack);
+
+    const bobGeo = new THREE.BoxGeometry(0.06, 0.22, 0.18);
+    const lb = new THREE.Mesh(bobGeo, hairMat);
+    lb.position.set(-0.14, 1.6, -0.02);
+    this.mesh.add(lb);
+    const rb = new THREE.Mesh(bobGeo, hairMat);
+    rb.position.set(0.14, 1.6, -0.02);
+    this.mesh.add(rb);
+
+    // Arms (right hand holds reporter notepad)
+    const armGeo = new THREE.BoxGeometry(0.14, 0.56, 0.14);
+    this.leftArm = new THREE.Group();
+    this.leftArm.position.set(-0.31, 1.38, 0);
+    const la = new THREE.Mesh(armGeo, coatMat);
+    la.position.y = -0.26;
+    la.castShadow = true;
+    this.leftArm.add(la);
+    this.mesh.add(this.leftArm);
+
+    this.rightArm = new THREE.Group();
+    this.rightArm.position.set(0.31, 1.38, 0);
+    const ra = new THREE.Mesh(armGeo, coatMat);
+    ra.position.y = -0.26;
+    ra.castShadow = true;
+    this.rightArm.add(ra);
+    const notepad = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, 0.16), padMat);
+    notepad.position.set(0, -0.52, 0.1);
+    this.rightArm.add(notepad);
+    this.mesh.add(this.rightArm);
+
+    // Legs & low boots
+    const legGeo = new THREE.BoxGeometry(0.17, 0.66, 0.19);
+    this.leftLeg = new THREE.Group();
+    this.leftLeg.position.set(-0.12, 0.66, 0);
+    const ll = new THREE.Mesh(legGeo, slacksMat);
+    ll.position.y = -0.33;
+    this.leftLeg.add(ll);
+    const lShoe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.11, 0.23), beltMat);
+    lShoe.position.set(0, -0.63, 0.03);
+    this.leftLeg.add(lShoe);
+    this.mesh.add(this.leftLeg);
+
+    this.rightLeg = new THREE.Group();
+    this.rightLeg.position.set(0.12, 0.66, 0);
+    const rl = new THREE.Mesh(legGeo, slacksMat);
+    rl.position.y = -0.33;
+    this.rightLeg.add(rl);
+    const rShoe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.11, 0.23), beltMat);
+    rShoe.position.set(0, -0.63, 0.03);
     this.rightLeg.add(rShoe);
     this.mesh.add(this.rightLeg);
   }
