@@ -1750,10 +1750,10 @@ export class HUD {
     ctx.font = '8px monospace';
     ctx.fillText('BACKUP ROUTE: VBN RELAY STATION (EAST RIDGE)', 44, h - 24);
 
-    // Angled crimson KILLED stamp
+    // Angled crimson KILLED stamp (kept clear of body text)
     ctx.save();
-    ctx.translate(w - 118, h - 76);
-    ctx.rotate(-0.22);
+    ctx.translate(w - 110, h - 54);
+    ctx.rotate(-0.16);
     ctx.strokeStyle = '#b91c1c';
     ctx.lineWidth = 2.5;
     ctx.strokeRect(-72, -16, 144, 32);
