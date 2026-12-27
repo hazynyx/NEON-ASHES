@@ -1713,7 +1713,9 @@ export class HUD {
 
     ctx.fillStyle = '#94a3b8';
     ctx.font = '9px monospace';
-    ctx.fillText('TARGET LINE       STATUS          BILLING TAG', 32, 62);
+    ctx.fillText('TARGET LINE', 32, 62);
+    ctx.fillText('STATUS', 186, 62);
+    ctx.fillText('BILLING TAG', 310, 62);
     ctx.strokeStyle = '#334155';
     ctx.beginPath();
     ctx.moveTo(32, 68);
