@@ -1146,7 +1146,10 @@ export class DebugMenu {
       M29: {
         id: 'M29',
         name: 'THE LEDGER (Act V // 5-Way Choice)',
-        createData: (g) => createMission29Data(g.world.cityHallPos, g.world.cityHallPodiumPos),
+        createData: (g) => {
+          g.stageFinalePlazaTeam(true);
+          return createMission29Data(g.world.cityHallPos, g.world.cityHallPodiumPos);
+        },
         stages: [
           { id: 'm29_drive_archive', label: '1. Bring Archive to City Hall', warpPos: new THREE.Vector3(0, 0, -72), heading: 0 },
           { id: 'm29_open_ledger_choice', label: '2. Unlock Black Ledger', warpPos: new THREE.Vector3(0, 0, -89), heading: 0 },
