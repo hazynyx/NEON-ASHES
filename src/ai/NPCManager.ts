@@ -55,6 +55,10 @@ export class NPC {
       this.buildNoraMesh();
       return;
     }
+    if (this.data.id === 'vincent_drake') {
+      this.buildDrakeMesh();
+      return;
+    }
 
     const skinMat = new THREE.MeshStandardMaterial({ color: 0xd2a078 });
     const clothesColors = [0x334155, 0x475569, 0x64748b, 0x1e293b, 0x581c87];
@@ -270,6 +274,64 @@ export class NPC {
 
     const rightLeg = new THREE.Mesh(legGeo, slacksMat);
     rightLeg.position.set(0.12, 0.38, 0);
+    this.mesh.add(rightLeg);
+  }
+
+  private buildDrakeMesh(): void {
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xcfa382 });
+    const suitMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.38, metalness: 0.2 });
+    const shirtMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 });
+    const crimsonMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.4 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.7 }); // Silver temples
+
+    // Tailored double-breasted jacket
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.72, 0.28), suitMat);
+    torso.position.y = 1.1;
+    torso.castShadow = true;
+    this.mesh.add(torso);
+
+    // Crisp white shirt collar + crimson silk tie
+    const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.32, 0.04), shirtMat);
+    shirt.position.set(0, 1.24, 0.14);
+    this.mesh.add(shirt);
+
+    const tie = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 0.05), crimsonMat);
+    tie.position.set(0, 1.18, 0.15);
+    this.mesh.add(tie);
+
+    // Crimson pocket square
+    const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 0.04), crimsonMat);
+    pocket.position.set(-0.15, 1.24, 0.15);
+    this.mesh.add(pocket);
+
+    // Head & swept silver-dark hair
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.28, 0.26), skinMat);
+    head.position.y = 1.62;
+    head.castShadow = true;
+    this.mesh.add(head);
+
+    const hair = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.12, 0.28), hairMat);
+    hair.position.set(0, 1.76, -0.01);
+    this.mesh.add(hair);
+
+    // Arms (composed, relaxed stance)
+    const armGeo = new THREE.BoxGeometry(0.14, 0.58, 0.15);
+    const leftArm = new THREE.Mesh(armGeo, suitMat);
+    leftArm.position.set(-0.33, 1.09, 0.02);
+    this.mesh.add(leftArm);
+
+    const rightArm = new THREE.Mesh(armGeo, suitMat);
+    rightArm.position.set(0.33, 1.09, 0.02);
+    this.mesh.add(rightArm);
+
+    // Slacks & polished shoes
+    const legGeo = new THREE.BoxGeometry(0.19, 0.72, 0.2);
+    const leftLeg = new THREE.Mesh(legGeo, suitMat);
+    leftLeg.position.set(-0.13, 0.38, 0);
+    this.mesh.add(leftLeg);
+
+    const rightLeg = new THREE.Mesh(legGeo, suitMat);
+    rightLeg.position.set(0.13, 0.38, 0);
     this.mesh.add(rightLeg);
   }
 
@@ -642,6 +704,26 @@ export class NPCManager {
       ]
     });
     this.npcs.push(noraKess);
+
+    // 9. Story NPC: Vincent Drake at Drake's Waterfront Compound (M23 Broken Alliances)
+    const vincentDrake = new NPC(this.scene, {
+      id: 'vincent_drake',
+      name: 'Vincent Drake',
+      isStoryNPC: true,
+      position: new THREE.Vector3(-70, 0, -176),
+      heading: 0,
+      dialogue: [
+        {
+          speaker: 'VINCENT DRAKE',
+          text: "Everyone has a price, Mr. Voss. Most people just call theirs a principle."
+        },
+        {
+          speaker: 'VINCENT DRAKE',
+          text: "Cross wants to burn this harbor down to keep it quiet. I prefer quieter arrangements."
+        }
+      ]
+    });
+    this.npcs.push(vincentDrake);
 
     // 3. Ambient Pedestrians around Eastline sidewalks
     const pedestrianSpawns = [
