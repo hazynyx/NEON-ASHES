@@ -7,17 +7,17 @@ export function createMission16Data(
 ): MissionData {
   return {
     id: 'M16',
-    title: 'BLACKOUT',
-    category: 'ACT IV // M16',
+    title: 'SECURITY BREACH',
+    category: 'ACT III // M16',
     rewards: {
-      cash: 6500,
-      description: '+$6,500 • VCPD Tactical Grid Disabled • Harlan Comms Intercept'
+      cash: 4500,
+      description: '+$4,500 • VSS Footage Secured • Proof Lena Is Alive'
     },
     objectives: [
       {
         id: 'm16_drive_substation',
         type: ObjectiveType.DRIVE_TO,
-        description: "Drive to Silver Coast Relay Substation",
+        description: "Infiltrate the VSS-linked Silver Coast Relay Substation",
         targetPosition: substationPos.clone(),
         targetDistance: 20.0,
         isCompleted: false
@@ -25,7 +25,7 @@ export function createMission16Data(
       {
         id: 'm16_clear_vcpd_detail',
         type: ObjectiveType.ELIMINATE,
-        description: "Neutralize Harlan's tactical relay detail",
+        description: "Bypass or neutralize the VSS security patrol",
         targetPosition: substationPos.clone(),
         targetDistance: 32.0,
         isCompleted: false
@@ -33,7 +33,7 @@ export function createMission16Data(
       {
         id: 'm16_sabotage_comms',
         type: ObjectiveType.INVESTIGATE,
-        description: "Sabotage the main VCPD relay breaker [E]",
+        description: "Tap into the VSS security relay console [E]",
         targetPosition: commsConsolePos.clone(),
         targetDistance: 5.5,
         isCompleted: false
@@ -41,7 +41,7 @@ export function createMission16Data(
       {
         id: 'm16_inspect_comms_log',
         type: ObjectiveType.INVESTIGATE,
-        description: "Download Harlan's encrypted dispatch log [E]",
+        description: "Inspect security feed confirming Lena Voss is alive [E]",
         targetPosition: commsConsolePos.clone(),
         targetDistance: 5.5,
         isCompleted: false
@@ -49,7 +49,7 @@ export function createMission16Data(
       {
         id: 'm16_escape_substation',
         type: ObjectiveType.ESCAPE,
-        description: "Escape Silver Coast Relay perimeter (>80m)",
+        description: "Slip out of the VSS relay perimeter (>80m)",
         targetPosition: substationPos.clone(),
         targetDistance: 80.0,
         isCompleted: false
