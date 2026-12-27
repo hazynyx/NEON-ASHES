@@ -51,6 +51,10 @@ export class NPC {
       this.buildWardMesh();
       return;
     }
+    if (this.data.id === 'nora_kess') {
+      this.buildNoraMesh();
+      return;
+    }
 
     const skinMat = new THREE.MeshStandardMaterial({ color: 0xd2a078 });
     const clothesColors = [0x334155, 0x475569, 0x64748b, 0x1e293b, 0x581c87];
@@ -211,6 +215,62 @@ export class NPC {
     rightBoot.position.set(0, -0.68, 0.04);
     this.rightLeg.add(rightBoot);
     this.mesh.add(this.rightLeg);
+  }
+
+  private buildNoraMesh(): void {
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xd9b391 });
+    const blazerMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.45, metalness: 0.25 });
+    const shirtMat = new THREE.MeshStandardMaterial({ color: 0x14b8a6, roughness: 0.5 });
+    const slacksMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.8 });
+
+    // Torso (charcoal corporate blazer + teal inner layer)
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.68, 0.25), blazerMat);
+    torso.position.y = 1.1;
+    torso.castShadow = true;
+    this.mesh.add(torso);
+
+    const badge = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.28, 0.04), shirtMat);
+    badge.position.set(0, 1.18, 0.13);
+    this.mesh.add(badge);
+
+    // Head & Hair
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 0.24), skinMat);
+    head.position.y = 1.6;
+    head.castShadow = true;
+    this.mesh.add(head);
+
+    const hair = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.22, 0.27), hairMat);
+    hair.position.set(0, 1.69, -0.02);
+    this.mesh.add(hair);
+
+    // Arms & Legs
+    const armGeo = new THREE.BoxGeometry(0.13, 0.56, 0.14);
+    const leftArm = new THREE.Mesh(armGeo, blazerMat);
+    leftArm.position.set(-0.3, 1.1, 0);
+    this.mesh.add(leftArm);
+
+    const rightArm = new THREE.Mesh(armGeo, blazerMat);
+    rightArm.position.set(0.3, 1.1, 0.06);
+    rightArm.rotation.x = -0.35;
+    this.mesh.add(rightArm);
+
+    // Handheld diagnostic tablet in right hand
+    const tablet = new THREE.Mesh(
+      new THREE.BoxGeometry(0.22, 0.04, 0.3),
+      new THREE.MeshBasicMaterial({ color: 0x2dd4bf })
+    );
+    tablet.position.set(0.3, 0.96, 0.28);
+    this.mesh.add(tablet);
+
+    const legGeo = new THREE.BoxGeometry(0.18, 0.72, 0.19);
+    const leftLeg = new THREE.Mesh(legGeo, slacksMat);
+    leftLeg.position.set(-0.12, 0.38, 0);
+    this.mesh.add(leftLeg);
+
+    const rightLeg = new THREE.Mesh(legGeo, slacksMat);
+    rightLeg.position.set(0.12, 0.38, 0);
+    this.mesh.add(rightLeg);
   }
 
   private buildWardMesh(): void {
@@ -562,6 +622,26 @@ export class NPCManager {
       ]
     });
     this.npcs.push(chiefHarlan);
+
+    // 8. Story NPC: Nora Kess at Kess Signal Loft (Side Arc N01)
+    const noraKess = new NPC(this.scene, {
+      id: 'nora_kess',
+      name: 'Nora Kess',
+      isStoryNPC: true,
+      position: new THREE.Vector3(-125, 0, 14),
+      heading: Math.PI / 2,
+      dialogue: [
+        {
+          speaker: 'NORA KESS',
+          text: "You're late, Voss. Keep your voice down — half of VSS's relays still route through this block."
+        },
+        {
+          speaker: 'NORA KESS',
+          text: "I joined Vespera Strategic Security to build clean systems. Someone high up turned them into a leash."
+        }
+      ]
+    });
+    this.npcs.push(noraKess);
 
     // 3. Ambient Pedestrians around Eastline sidewalks
     const pedestrianSpawns = [
