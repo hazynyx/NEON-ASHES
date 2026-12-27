@@ -22,6 +22,9 @@ import { createMission17Data } from '../missions/data/M17_Precinct09.ts';
 import { createMission18Data } from '../missions/data/M18_LastStand.ts';
 import { createMission19Data } from '../missions/data/M19_CrossingTheLine.ts';
 import { createMission20Data } from '../missions/data/M20_LastLight.ts';
+import { createSideMissionJ02Data } from '../missions/data/J02_TheDebt.ts';
+import { createSideMissionMA01Data } from '../missions/data/MA01_ProtectTheSource.ts';
+import { createSideMissionW01Data } from '../missions/data/W01_DeadDrop.ts';
 
 interface MissionDef {
   id: string;
@@ -994,6 +997,45 @@ export class DebugMenu {
           { id: 'm20_final_choice', label: '3. Final Choice: [1] Tribunal | [2] Leak | [3] Walk Away', warpPos: new THREE.Vector3(0, 0, -88), heading: 0 },
           { id: 'm20_inspect_finale_epilogue', label: '4. Read Vespera Chronicle Epilogue', warpPos: new THREE.Vector3(0, 0, -88), heading: 0 },
           { id: 'm20_final_walk', label: '5. Step Into the Dawn', warpPos: new THREE.Vector3(0, 0, -80), heading: Math.PI }
+        ]
+      },
+      J02: {
+        id: 'J02',
+        name: 'THE DEBT (Side // Jonah 02)',
+        createData: (g) => {
+          g.j02CollectorsSpawned = false;
+          return createSideMissionJ02Data(new THREE.Vector3(-56, 0, 67), new THREE.Vector3(50, 0, 62));
+        },
+        stages: [
+          { id: 'j02_talk_jonah', label: '1. Talk to Jonah', warpPos: new THREE.Vector3(-56, 0, 70), heading: Math.PI },
+          { id: 'j02_meet_collector', label: '2. Drive Behind Southside Diner', warpPos: new THREE.Vector3(50, 0, 50), heading: Math.PI },
+          { id: 'j02_clear_collectors', label: '3. Clear Hired Muscle', warpPos: new THREE.Vector3(50, 0, 58), heading: Math.PI, setup: (g) => { g.j02CollectorsSpawned = false; } },
+          { id: 'j02_return_jonah', label: '4. Report Back to Jonah', warpPos: new THREE.Vector3(-56, 0, 70), heading: Math.PI }
+        ]
+      },
+      MA01: {
+        id: 'MA01',
+        name: 'PROTECT THE SOURCE (Side // Mara 01)',
+        createData: (g) => {
+          g.ma01SweepersSpawned = false;
+          return createSideMissionMA01Data(g.world.southsideDinerPos, g.world.railYardPos);
+        },
+        stages: [
+          { id: 'ma01_talk_mara', label: '1. Meet Mara at Diner', warpPos: new THREE.Vector3(50, 0, 38), heading: 0 },
+          { id: 'ma01_reach_railyard', label: '2. Rush to Rail Yard', warpPos: new THREE.Vector3(75, 0, 70), heading: Math.PI },
+          { id: 'ma01_clear_sweepers', label: '3. Clear Syndicate Sweepers', warpPos: new THREE.Vector3(75, 0, 78), heading: Math.PI, setup: (g) => { g.ma01SweepersSpawned = false; } },
+          { id: 'ma01_return_mara', label: '4. Confirm With Mara', warpPos: new THREE.Vector3(50, 0, 38), heading: 0 }
+        ]
+      },
+      W01: {
+        id: 'W01',
+        name: 'DEAD DROP (Side // Ward 01)',
+        createData: (g) => createSideMissionW01Data(g.world.detectiveWardPos, g.world.pier19Pos),
+        stages: [
+          { id: 'w01_talk_ward', label: '1. Meet Det. Ward', warpPos: new THREE.Vector3(78, 0, 84), heading: Math.PI },
+          { id: 'w01_drive_pier', label: '2. Drive to Pier 19', warpPos: new THREE.Vector3(65, 0, -162), heading: 0 },
+          { id: 'w01_collect_drop', label: '3. Recover IA Briefcase', warpPos: new THREE.Vector3(65, 0, -177), heading: 0 },
+          { id: 'w01_escape_harbor', label: '4. Escape Old Harbor (>80m)', warpPos: new THREE.Vector3(65, 0, -140), heading: Math.PI }
         ]
       }
     };
