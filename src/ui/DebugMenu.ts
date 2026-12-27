@@ -1100,11 +1100,15 @@ export class DebugMenu {
       M26: {
         id: 'M26',
         name: 'THE ARCHIVE (Act V // Heist Prep)',
-        createData: (g) => createMission26Data(g.world.noraLoftPos, g.world.noraPos),
+        createData: (g) => {
+          g.stageM26Team(true);
+          return createMission26Data(g.world.noraLoftPos, g.world.noraPos);
+        },
         stages: [
           { id: 'm26_drive_loft', label: '1. Rendezvous at Signal Loft', warpPos: new THREE.Vector3(-114, 0, 15), heading: Math.PI / 2 },
           { id: 'm26_talk_team', label: '2. Brief the Team', warpPos: new THREE.Vector3(-121, 0, 14), heading: Math.PI / 2 },
-          { id: 'm26_choose_prep', label: '3. [1]Hack [2]Ward [3]Assault', warpPos: new THREE.Vector3(-121, 0, 14), heading: Math.PI / 2 }
+          { id: 'm26_inspect_blueprint', label: '3. Inspect Heist Blueprint', warpPos: new THREE.Vector3(-121, 0, 14), heading: Math.PI / 2 },
+          { id: 'm26_choose_prep', label: '4. [1]Hack [2]Ward [3]Assault', warpPos: new THREE.Vector3(-121, 0, 14), heading: Math.PI / 2 }
         ]
       },
       M27: {
