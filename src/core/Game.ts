@@ -31,6 +31,7 @@ import { createMission12Data } from '../missions/data/M12_Showdown.ts';
 import { createSideMissionJ01Data } from '../missions/data/J01_RunningOnEmpty.ts';
 import { createMission13Data } from '../missions/data/M13_TheMeeting.ts';
 import { createMission14Data } from '../missions/data/M14_RedwaterVault.ts';
+import { createMission15Data } from '../missions/data/M15_NorthHeights.ts';
 import { PoliceManager } from '../police/PoliceAI.ts';
 import { DestinationMarker } from '../world/DestinationMarker.ts';
 import { NarrationManager } from '../audio/NarrationManager.ts';
@@ -109,6 +110,10 @@ export class Game {
   // Mission M14: REDWATER VAULT (Act IV) Flags
   public m14GuardsSpawned: boolean = false;
   public redwaterRegistrySecured: boolean = false;
+
+  // Mission M15: NORTH HEIGHTS (Act IV) Flags
+  public m15GuardsSpawned: boolean = false;
+  public harlanExposed: boolean = false;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -536,10 +541,33 @@ export class Game {
               {
                 speaker: 'KALEB (INTERNAL)',
                 text: "Chief Harlan. The Aurelia Directorate. D. Cross. This goes all the way to the top.",
+                delayAfter: 600
+              },
+              {
+                speaker: 'MARA VALE (RADIO)',
+                text: "Trace hit North Heights Capital Tower on the NW ridge. Move fast before Cross wipes the servers!",
+                delayAfter: 600
+              }
+            ]);
+            setTimeout(() => {
+              this.m15GuardsSpawned = false;
+              this.missionMgr.startMission(
+                createMission15Data(
+                  this.world.northHeightsPos,
+                  this.world.crossTerminalPos
+                )
+              );
+            }, 800);
+          } else if (mission.id === 'M15') {
+            this.harlanExposed = true;
+            this.narrationMgr.queueNarrations([
+              {
+                speaker: 'KALEB (INTERNAL)',
+                text: "Burn order #449 signed by Chief Harlan himself. Nowhere left for the Directorate to hide.",
                 delayAfter: 700
               }
             ]);
-            this.hud.showNotification('ACT IV // M14 COMPLETE — SHADOW REGISTRY SECURED');
+            this.hud.showNotification('ACT IV // M15 COMPLETE — CHIEF HARLAN EXPOSED');
           }
         });
       });
@@ -711,6 +739,11 @@ export class Game {
         return createMission14Data(
           this.world.redwaterPos,
           this.world.redwaterTerminalPos
+        );
+      case 'M15':
+        return createMission15Data(
+          this.world.northHeightsPos,
+          this.world.crossTerminalPos
         );
       default:
         return null;
@@ -1271,6 +1304,24 @@ export class Game {
         } else if (currentObj.id === 'm14_inspect_redwater_ledger') {
           if (this.player.position.distanceTo(this.world.redwaterTerminalPos) < 5.5) {
             return { text: "Inspect Redwater Shadow Registry", key: 'E' };
+          }
+        }
+      }
+
+      // Mission M15 (Act IV: NORTH HEIGHTS) interaction prompts
+      if (this.missionMgr.currentMission?.id === 'M15') {
+        if (currentObj.id === 'm15_enter_lobby') {
+          const entryPos = new THREE.Vector3(this.world.northHeightsPos.x, 0, this.world.northHeightsPos.z + 12);
+          if (this.player.position.distanceTo(entryPos) < 6.0) {
+            return { text: "Breach North Heights Lobby", key: 'E' };
+          }
+        } else if (currentObj.id === 'm15_confront_cross_terminal') {
+          if (this.player.position.distanceTo(this.world.crossTerminalPos) < 5.5) {
+            return { text: "Access D. Cross's Executive Terminal", key: 'E' };
+          }
+        } else if (currentObj.id === 'm15_inspect_directorate_file') {
+          if (this.player.position.distanceTo(this.world.crossTerminalPos) < 5.5) {
+            return { text: "Inspect Directorate Burn Order", key: 'E' };
           }
         }
       }
@@ -2824,6 +2875,84 @@ export class Game {
         }
       }
     }
+
+    // ==========================================
+    // Mission M15: NORTH HEIGHTS (Act IV — Directorate HQ)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'M15') {
+      const entryPos = new THREE.Vector3(this.world.northHeightsPos.x, 0, this.world.northHeightsPos.z + 12);
+
+      if (currentObj.id === 'm15_enter_lobby') {
+        if (this.player.position.distanceTo(entryPos) < 6.0 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.audio.playDoorSlam();
+          this.spawnM15DirectorateGuards();
+          this.dialogueMgr.startDialogue([
+            {
+              speaker: 'DAMIEN CROSS (INTERCOM)',
+              text: "Security — Voss just breached the lobby. Lock down North Heights and bury him!"
+            }
+          ], () => {
+            this.missionMgr.advanceObjective();
+          });
+        }
+      }
+
+      if (currentObj.id === 'm15_clear_directorate') {
+        if (!this.m15GuardsSpawned) {
+          this.spawnM15DirectorateGuards();
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.missionMgr.advanceObjective();
+        }
+      }
+
+      if (currentObj.id === 'm15_confront_cross_terminal') {
+        if (this.player.position.distanceTo(this.world.crossTerminalPos) < 5.5 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.audio.playRadioClick();
+          this.dialogueMgr.startDialogue([
+            {
+              speaker: 'KALEB',
+              text: "Cross ran, but his terminal is still live. Pulling the burn order now."
+            }
+          ], () => {
+            this.missionMgr.advanceObjective();
+          });
+        }
+      }
+
+      if (currentObj.id === 'm15_inspect_directorate_file') {
+        if (this.player.position.distanceTo(this.world.crossTerminalPos) < 5.5 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.audio.playUIClick();
+          this.input.exitPointerLock();
+          this.hud.showEvidence('directorate_kill_order', () => {
+            this.input.requestPointerLock();
+            this.harlanExposed = true;
+            this.policeMgr.setWantedLevel(Math.max(this.policeMgr.wantedLevel, 3));
+            this.missionMgr.advanceObjective(); // Proceeds to m15_escape_north_heights
+          });
+        }
+      }
+
+      if (currentObj.id === 'm15_escape_north_heights') {
+        if (this.player.position.distanceTo(this.world.northHeightsPos) > 85.0) {
+          this.missionMgr.advanceObjective(); // Completes M15!
+        }
+      }
+    }
+  }
+
+  private spawnM15DirectorateGuards(): void {
+    this.m15GuardsSpawned = true;
+    this.enemyMgr.clear();
+    const base = this.world.northHeightsPos;
+    this.enemyMgr.spawnEnemies([
+      new THREE.Vector3(base.x - 6, 0, base.z + 2),
+      new THREE.Vector3(base.x + 6, 0, base.z + 2),
+      new THREE.Vector3(base.x, 0, base.z - 2)
+    ]);
   }
 
   private spawnM14VaultGuards(): void {
