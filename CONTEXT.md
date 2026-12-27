@@ -11,9 +11,9 @@
 ---
 
 ## 2. CURRENT DEVELOPMENT STATUS
-- **Overall Completion:** 90% (Phase 0 Foundation, Phase 1 Prototype, Act I Missions M01-M04, Act II Missions M05-M08, Police Pursuit AI & Siren System, Act III Missions M09 and M10 Complete; full 10-mission campaign chaining verified).
-- **Current Milestone:** Phase 4 / Act III: The Internal Affairs Alliance & Climax Setup (M01-M10 fully playable, verified, and chained).
-- **Current Focus:** Mission M11 preparation, performance optimization, and final polish.
+- **Overall Completion:** 93% (Phase 0 Foundation, Phase 1 Prototype, Act I Missions M01-M04, Act II Missions M05-M08, Police Pursuit AI & Siren System, Act III Missions M09, M10, and M11 Complete; full 11-mission campaign chaining verified).
+- **Current Milestone:** Phase 4 / Act III: The Internal Affairs Alliance & Broadcast Climax (M01-M11 fully playable, verified, and chained).
+- **Current Focus:** Mission M12 ("ENDGAME / SHOWDOWN") preparation and final polish.
 - **Last Completed:**
   - **Police Pursuit AI & Dual-Tone Siren System (`src/police/PoliceAI.ts`, `src/audio/AudioManager.ts`):**
     - High-performance `PoliceCruiser` pursuit AI with roof aerodynamic red/blue emergency lightbars (alternating 8Hz flash), predictive lead steering, ramming acceleration, and building collision avoidance.
@@ -36,7 +36,7 @@
     - `scripts/test_e2e_campaign.js`: 114/114 assertions passed (100% pass rate) across full sequential chaining M01->M10 and all 7 milestone deep-progression suites.
 - **Currently Broken:** None. All 10 missions, police pursuits, evasion mechanics, evidence modals, and choice branches pass all automated browser tests.
 - **Next Tasks:**
-  1. Implement Act III Climax Mission M11 ("BROADCAST") & M12 ("ENDGAME / SHOWDOWN").
+  1. Implement Act III Climax Finale Mission M12 ("ENDGAME / SHOWDOWN").
   2. Implement helicopter spotlight / air support for 4+ star pursuits.
 
 ---
@@ -146,7 +146,14 @@
   - Choose strategy: [1] Hand over evidence (Police IA Support) | [2] Rogue Vigilante (Direct Strike) [COMPLETE]
   - Debrief with Mara Vale to initiate final assault [COMPLETE]
   - Complete mission & receive $2,500 + IA Dossier + Final Assault Unlocked [COMPLETE]
-- **M11–M30:** [NOT STARTED]
+- **M11 — Broadcast:** [COMPLETE]
+  - Drive to VBN Broadcast Relay Station on East Ridge `(128, 0, -25)` [COMPLETE]
+  - Breach VBN Broadcast Relay lobby entrance [COMPLETE]
+  - Patch Mara's encrypted drive into the VBN uplink console (M10-choice-aware dialogue) [COMPLETE]
+  - Inspect live transmission packet on Broadcast Signal Monitor (`vbn_broadcast_signal` modal) [COMPLETE]
+  - Hold the relay station & neutralize Drake's hit squad (2 guards / 1-star IA branch vs 3 guards / 2-star Vigilante branch) [COMPLETE]
+  - Escape VBN blackout perimeter (>85m) & receive $3,500 + Citywide Broadcast Live [COMPLETE]
+- **M12–M30:** [NOT STARTED]
 
 ---
 
@@ -452,9 +459,11 @@
 ---
 
 ## 8. ACTIVE HANDOFF NOTES
-- **Full Campaign Progression (M01 through M10) Complete & Verified:**
-  - Sequential chaining automatically starts the next mission upon completion (M01 -> M02 -> M03 -> M04 -> M05 -> M06 -> M07 -> M08 -> M09 -> M10).
-  - All 10 missions registered in Debug Menu (`F2`) with instant stage warps, setups, and fast travel.
+- **Full Campaign Progression (M01 through M11) Complete & Verified:**
+  - Sequential chaining automatically starts the next mission upon completion (M01 -> M02 -> M03 -> M04 -> M05 -> M06 -> M07 -> M08 -> M09 -> M10 -> M11).
+  - All 11 missions registered in Debug Menu (`F2`) with instant stage warps, setups, and fast travel.
   - Police Pursuit AI dispatches cruisers and sirens dynamically across free roam and mission events.
+  - `scripts/test_m11_broadcast.js` passed all assertions (POI, debug menu, full 6-stage flow, evidence modal, +$3,500 reward, and M10 A/B branch scaling) with 0 page errors.
+  - `npm run build` passes clean (`dist/assets/index-92JpTYbl.js`, 934.61 kB / 240.46 kB gzip).
 - **Next Task:**
-  - Implement Act III Climax Mission M11 ("BROADCAST") & M12 ("ENDGAME / SHOWDOWN").
+  - Implement Act III Finale Mission M12 ("ENDGAME / SHOWDOWN").
