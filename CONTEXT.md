@@ -186,6 +186,9 @@
   - Neutralize 2 chop-shop guards & secure coupe [COMPLETE]
   - Deliver coupe back to Adrian's Auto Repair & receive `+$1,500` + Jonah loyalty boost [COMPLETE]
 - **Side Mission J02 — The Debt (Jonah Arc):** [COMPLETE] — Clear 2 loan collectors behind Southside Diner, report to Jonah, `+$2,200`.
+- **Side Mission J03 — Bad Customers (Jonah Arc):** [COMPLETE] — Defend Adrian's Auto Repair from 3 extortionists, inspect bespoke `j03_extortion_invoice` modal, debrief Jonah, `+$2,600`.
+- **Side Mission J04 — Family (Jonah Arc Finale):** [COMPLETE] — Coastal Pier Overlook choice (`[1]` Stay & Rebuild vs `[2]` Leave Vespera), `jonahArcComplete = true`, `+$3,200`.
+- **Side Mission N01 — Ghost Hardware (Nora Kess Arc):** [COMPLETE] — New **Kess Signal Loft** landmark `(-125, 0, 15)`, custom standing **Nora Kess** NPC (`nora_kess` w/ diagnostic tablet), recover transceiver from VSS dead-drop, clear 2 VSS sweepers, inspect bespoke `n01_vss_manifest` topology modal, `noraTrustsKaleb = true`, `+$3,000`.
 - **Side Mission MA01 — Protect the Source (Mara Arc):** [COMPLETE] — Clear 3 Syndicate sweepers at Eastline Rail Yard, confirm with Mara, `+$2,500`.
 - **Side Mission W01 — Dead Drop (Ward Arc):** [COMPLETE] — Recover IA briefcase at Pier 19, evade 2★ Old Harbor patrol (>80m), `+$2,800`.
 
@@ -504,6 +507,8 @@
   - `scripts/test_m14_redwater.js` passed all assertions (Vault POI, 3 guards, shadow registry modal, 2-star alarm, escape, +$5,000 reward) with 0 page errors.
   - `scripts/test_m15_north_heights.js` passed all assertions (Tower POI, 3 Directorate operatives, burn order modal, 3-star crackdown, escape, +$6,000 reward) with 0 page errors.
   - `scripts/test_m16_m20_finale.js` passed all assertions (4 new POIs, M16–M20 progression, M17 4★ helicopter dispatch, M20 finale epilogue, `campaignComplete=true`) with 0 page errors.
+  - `scripts/test_side_arcs.js` passed all assertions (J02, MA01, W01) with 0 page errors.
+  - `scripts/test_jonah_nora_arcs.js` passed all assertions (Kess Signal Loft POI, Nora Kess NPC, J03 extortion invoice modal, J04 Stay/Leave choice, N01 VSS node manifest modal) with 0 page errors.
   - `npm run build` passes clean (`dist/assets/index-Cm7N4GPt.js`).
 - **Next Task:**
   - Implement helicopter spotlight / air support for 4+ star pursuits.
