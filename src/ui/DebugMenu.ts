@@ -22,6 +22,16 @@ import { createMission17Data } from '../missions/data/M17_Precinct09.ts';
 import { createMission18Data } from '../missions/data/M18_LastStand.ts';
 import { createMission19Data } from '../missions/data/M19_CrossingTheLine.ts';
 import { createMission20Data } from '../missions/data/M20_LastLight.ts';
+import { createMission21Data } from '../missions/data/M21_FamilyBusiness.ts';
+import { createMission22Data } from '../missions/data/M22_TheCleanup.ts';
+import { createMission23Data } from '../missions/data/M23_BrokenAlliances.ts';
+import { createMission24Data } from '../missions/data/M24_TheFall.ts';
+import { createMission25Data } from '../missions/data/M25_Ashes.ts';
+import { createMission26Data } from '../missions/data/M26_TheArchive.ts';
+import { createMission27Data } from '../missions/data/M27_CityOfSecrets.ts';
+import { createMission28Data } from '../missions/data/M28_CrossingTheLine.ts';
+import { createMission29Data } from '../missions/data/M29_TheLedger.ts';
+import { createMission30Data } from '../missions/data/M30_LastLight.ts';
 import { createSideMissionJ02Data } from '../missions/data/J02_TheDebt.ts';
 import { createSideMissionMA01Data } from '../missions/data/MA01_ProtectTheSource.ts';
 import { createSideMissionW01Data } from '../missions/data/W01_DeadDrop.ts';
@@ -933,73 +943,188 @@ export class DebugMenu {
       },
       M16: {
         id: 'M16',
-        name: 'BLACKOUT (Act IV // Silver Coast Relay)',
+        name: 'SECURITY BREACH (Act III // Lena Alive Footage)',
         createData: (g) => {
           g.m16GuardsSpawned = false;
           return createMission16Data(g.world.substationPos, g.world.commsConsolePos);
         },
         stages: [
-          { id: 'm16_drive_substation', label: '1. Drive to Silver Coast Substation', warpPos: new THREE.Vector3(105, 0, 55), heading: -Math.PI / 2 },
-          { id: 'm16_clear_vcpd_detail', label: '2. Clear Tactical Detail', warpPos: new THREE.Vector3(120, 0, 55), heading: -Math.PI / 2, setup: (g) => { g.m16GuardsSpawned = false; } },
-          { id: 'm16_sabotage_comms', label: '3. Sabotage Relay Breaker', warpPos: new THREE.Vector3(127, 0, 55), heading: -Math.PI / 2 },
-          { id: 'm16_inspect_comms_log', label: '4. Download Dispatch Log', warpPos: new THREE.Vector3(127, 0, 55), heading: -Math.PI / 2 },
-          { id: 'm16_escape_substation', label: '5. Escape Substation (>80m)', warpPos: new THREE.Vector3(105, 0, 55), heading: Math.PI / 2 }
+          { id: 'm16_drive_substation', label: '1. Infiltrate VSS Relay Substation', warpPos: new THREE.Vector3(105, 0, 55), heading: -Math.PI / 2 },
+          { id: 'm16_clear_vcpd_detail', label: '2. Bypass/Clear VSS Patrol', warpPos: new THREE.Vector3(120, 0, 55), heading: -Math.PI / 2, setup: (g) => { g.m16GuardsSpawned = false; } },
+          { id: 'm16_sabotage_comms', label: '3. Tap Relay Console', warpPos: new THREE.Vector3(127, 0, 55), heading: -Math.PI / 2 },
+          { id: 'm16_inspect_comms_log', label: '4. Inspect Feed (Lena Alive)', warpPos: new THREE.Vector3(127, 0, 55), heading: -Math.PI / 2 },
+          { id: 'm16_escape_substation', label: '5. Slip Out (>80m)', warpPos: new THREE.Vector3(105, 0, 55), heading: Math.PI / 2 }
         ]
       },
       M17: {
         id: 'M17',
-        name: 'PRECINCT 09 (Act IV // Evidence Annex)',
-        createData: (g) => {
-          g.m17GuardsSpawned = false;
-          return createMission17Data(g.world.precinctPos, g.world.evidenceVaultPos);
-        },
+        name: 'THE MESSAGE (Act III // Coerced SMS Trace)',
+        createData: (g) => createMission17Data(g.world.noraPos, g.world.substationPos),
         stages: [
-          { id: 'm17_drive_precinct', label: '1. Drive to Precinct 09 Annex', warpPos: new THREE.Vector3(-55, 0, -68), heading: 0 },
-          { id: 'm17_breach_annex', label: '2. Breach Annex Gate', warpPos: new THREE.Vector3(-55, 0, -80), heading: 0 },
-          { id: 'm17_clear_corrupt_officers', label: '3. Clear Corrupt Officers', warpPos: new THREE.Vector3(-55, 0, -85), heading: 0, setup: (g) => { g.m17GuardsSpawned = false; } },
-          { id: 'm17_recover_wiretaps', label: '4. Recover Wiretap Tapes', warpPos: new THREE.Vector3(-55, 0, -90), heading: 0 },
-          { id: 'm17_escape_precinct', label: '5. Escape 4★ Lockdown (>85m)', warpPos: new THREE.Vector3(-55, 0, -70), heading: Math.PI }
+          { id: 'm17_talk_nora', label: '1. Bring SMS to Nora Kess', warpPos: new THREE.Vector3(-121, 0, 14), heading: Math.PI / 2 },
+          { id: 'm17_drive_relay', label: '2. Trace Signal at Silver Coast', warpPos: new THREE.Vector3(115, 0, 55), heading: -Math.PI / 2 },
+          { id: 'm17_inspect_trace', label: '3. Pull Carrier Metadata', warpPos: new THREE.Vector3(127, 0, 55), heading: -Math.PI / 2 },
+          { id: 'm17_return_nora', label: '4. Confirm With Nora Kess', warpPos: new THREE.Vector3(-121, 0, 14), heading: Math.PI / 2 }
         ]
       },
       M18: {
         id: 'M18',
-        name: 'LAST STAND (Act V // Defend Garage)',
+        name: "FATHER'S FILE (Act III // Precinct 09 Annex)",
         createData: (g) => {
           g.m18GuardsSpawned = false;
-          return createMission18Data(g.world.adrianGaragePos, new THREE.Vector3(-56, 0, 67));
+          return createMission18Data(g.world.precinctPos, g.world.evidenceVaultPos);
         },
         stages: [
-          { id: 'm18_drive_garage', label: '1. Rush to Adrian\'s Auto Repair', warpPos: new THREE.Vector3(-60, 0, 82), heading: Math.PI },
-          { id: 'm18_defend_garage', label: '2. Eliminate Hit Squad', warpPos: new THREE.Vector3(-60, 0, 72), heading: Math.PI, setup: (g) => { g.m18GuardsSpawned = false; } },
-          { id: 'm18_check_jonah', label: '3. Check on Jonah Reyes', warpPos: new THREE.Vector3(-56, 0, 70), heading: Math.PI },
-          { id: 'm18_brief_lena', label: '4. Decode Transponder Ping', warpPos: new THREE.Vector3(-56, 0, 70), heading: Math.PI }
+          { id: 'm18_drive_precinct', label: '1. Drive to Precinct 09 Annex', warpPos: new THREE.Vector3(-55, 0, -68), heading: 0 },
+          { id: 'm18_breach_annex', label: '2. Breach Rear Annex Gate', warpPos: new THREE.Vector3(-55, 0, -80), heading: 0 },
+          { id: 'm18_clear_corrupt_officers', label: '3. Clear Corrupt Guards', warpPos: new THREE.Vector3(-55, 0, -85), heading: 0, setup: (g) => { g.m18GuardsSpawned = false; } },
+          { id: 'm18_recover_adrian_file', label: "4. Recover Adrian's Sealed File", warpPos: new THREE.Vector3(-55, 0, -90), heading: 0 },
+          { id: 'm18_escape_precinct', label: '5. Escape 4★ Lockdown (>85m)', warpPos: new THREE.Vector3(-55, 0, -70), heading: Math.PI }
         ]
       },
       M19: {
         id: 'M19',
-        name: 'CROSSING THE LINE (Act V // Silver Coast Hangar)',
+        name: 'BURN NOTICE (Act III Finale // Garage Dragnet)',
         createData: (g) => {
           g.m19GuardsSpawned = false;
-          return createMission19Data(g.world.hangarPos, g.world.crossDeskPos);
+          return createMission19Data(g.world.adrianGaragePos, new THREE.Vector3(-56, 0, 67));
         },
         stages: [
-          { id: 'm19_drive_hangar', label: '1. Drive to Silver Coast Hangar', warpPos: new THREE.Vector3(96, 0, 140), heading: -Math.PI / 2 },
-          { id: 'm19_breach_hangar', label: '2. Breach Hangar Entrance', warpPos: new THREE.Vector3(102, 0, 140), heading: -Math.PI / 2 },
-          { id: 'm19_clear_elite_guard', label: '3. Neutralize Elite Guard', warpPos: new THREE.Vector3(108, 0, 140), heading: -Math.PI / 2, setup: (g) => { g.m19GuardsSpawned = false; } },
-          { id: 'm19_confront_cross', label: '4. Confront Damien Cross', warpPos: new THREE.Vector3(114, 0, 140), heading: -Math.PI / 2 },
-          { id: 'm19_inspect_cross_key', label: '5. Claim Master Archive Keycard', warpPos: new THREE.Vector3(114, 0, 140), heading: -Math.PI / 2 }
+          { id: 'm19_drive_garage', label: "1. Rush to Adrian's Garage", warpPos: new THREE.Vector3(-60, 0, 82), heading: Math.PI },
+          { id: 'm19_defend_garage', label: "2. Fight Cross's Strike Team", warpPos: new THREE.Vector3(-60, 0, 72), heading: Math.PI, setup: (g) => { g.m19GuardsSpawned = false; } },
+          { id: 'm19_check_jonah', label: '3. Warn Jonah Reyes', warpPos: new THREE.Vector3(-56, 0, 70), heading: Math.PI },
+          { id: 'm19_inspect_burn_transponder', label: '4. Inspect Burn Alert', warpPos: new THREE.Vector3(-56, 0, 70), heading: Math.PI },
+          { id: 'm19_escape_city_sweep', label: '5. Break Dragnet (>90m)', warpPos: new THREE.Vector3(-60, 0, 86), heading: Math.PI }
         ]
       },
       M20: {
         id: 'M20',
-        name: 'LAST LIGHT (Act V FINALE // City Hall)',
-        createData: (g) => createMission20Data(g.world.cityHallPos, g.world.cityHallPodiumPos),
+        name: 'THE MEETING (Act IV // Reunite With Lena — No Combat)',
+        createData: (g) => createMission20Data(g.world.overlookPos, g.world.lenaMeetingPos),
         stages: [
-          { id: 'm20_drive_city_hall', label: '1. Drive to City Hall Plaza', warpPos: new THREE.Vector3(0, 0, -68), heading: 0 },
-          { id: 'm20_confront_harlan', label: '2. Confront Chief Harlan', warpPos: new THREE.Vector3(0, 0, -88), heading: 0 },
-          { id: 'm20_final_choice', label: '3. Final Choice: [1] Tribunal | [2] Leak | [3] Walk Away', warpPos: new THREE.Vector3(0, 0, -88), heading: 0 },
-          { id: 'm20_inspect_finale_epilogue', label: '4. Read Vespera Chronicle Epilogue', warpPos: new THREE.Vector3(0, 0, -88), heading: 0 },
-          { id: 'm20_final_walk', label: '5. Step Into the Dawn', warpPos: new THREE.Vector3(0, 0, -80), heading: Math.PI }
+          { id: 'm20_drive_overlook', label: '1. Drive to Pier Overlook', warpPos: new THREE.Vector3(105, 0, -135), heading: 0 },
+          { id: 'm20_talk_lena', label: '2. Reunite With Lena Voss', warpPos: new THREE.Vector3(115, 0, -153), heading: 0 },
+          { id: 'm20_discuss_ledger', label: '3. Discuss Adrian & Ledger', warpPos: new THREE.Vector3(115, 0, -153), heading: 0 },
+          { id: 'm20_leave_overlook', label: '4. Return to Pier Entrance', warpPos: new THREE.Vector3(106, 0, -142), heading: Math.PI }
+        ]
+      },
+      M21: {
+        id: 'M21',
+        name: 'FAMILY BUSINESS (Act IV)',
+        createData: (g) => createMission21Data(g.world.overlookPos, g.world.lenaMeetingPos),
+        stages: [
+          { id: 'm21_talk_lena', label: '1. Talk With Lena', warpPos: new THREE.Vector3(115, 0, -153), heading: 0 },
+          { id: 'm21_inspect_letter', label: "2. Read Adrian's Letter", warpPos: new THREE.Vector3(115, 0, -153), heading: 0 },
+          { id: 'm21_drive_garage', label: "3. Head to Adrian's Garage", warpPos: new THREE.Vector3(-60, 0, 72), heading: Math.PI }
+        ]
+      },
+      M22: {
+        id: 'M22',
+        name: 'THE CLEANUP (Act IV // Protect Dynamic Ally)',
+        createData: (g) => {
+          g.m22GuardsSpawned = false;
+          const pos = g.m22ProtectedAlly === 'Nora' ? g.world.noraPos : g.m22ProtectedAlly === 'Ward' ? g.world.detectiveWardPos : g.m22ProtectedAlly === 'Jonah' ? new THREE.Vector3(-56, 0, 67) : g.world.southsideDinerPos;
+          return createMission22Data(pos, g.m22ProtectedAlly);
+        },
+        stages: [
+          { id: 'm22_reach_ally', label: '1. Reach Targeted Ally', warpPos: new THREE.Vector3(50, 0, 42), heading: 0 },
+          { id: 'm22_eliminate_cleaners', label: '2. Eliminate Cleanup Crew', warpPos: new THREE.Vector3(50, 0, 38), heading: 0, setup: (g) => { g.m22GuardsSpawned = false; } },
+          { id: 'm22_check_ally', label: '3. Confirm Ally Safe', warpPos: new THREE.Vector3(50, 0, 36), heading: 0 }
+        ]
+      },
+      M23: {
+        id: 'M23',
+        name: 'BROKEN ALLIANCES (Act IV // Drake Deal)',
+        createData: (g) => createMission23Data(g.world.drakeCompoundPos, g.world.drakeHelipadPos),
+        stages: [
+          { id: 'm23_drive_compound', label: '1. Meet Drake at Compound', warpPos: new THREE.Vector3(-70, 0, -152), heading: 0 },
+          { id: 'm23_hear_offer', label: "2. Hear Drake's Offer", warpPos: new THREE.Vector3(-70, 0, -172), heading: 0 },
+          { id: 'm23_drake_choice', label: '3. [1]Help [2]Refuse [3]Betray', warpPos: new THREE.Vector3(-70, 0, -172), heading: 0 },
+          { id: 'm23_leave_compound', label: '4. Leave Compound (>75m)', warpPos: new THREE.Vector3(-70, 0, -135), heading: Math.PI }
+        ]
+      },
+      M24: {
+        id: 'M24',
+        name: 'THE FALL (Act IV // Betrayal)',
+        createData: (g) => {
+          g.m24GuardsSpawned = false;
+          return createMission24Data(g.world.redwaterPos, g.world.redwaterTerminalPos);
+        },
+        stages: [
+          { id: 'm24_drive_redwater', label: '1. Launch Redwater Operation', warpPos: new THREE.Vector3(0, 0, 125), heading: Math.PI },
+          { id: 'm24_trigger_ambush', label: '2. Access Vault Relay', warpPos: new THREE.Vector3(0, 0, 145), heading: Math.PI },
+          { id: 'm24_survive_betrayal', label: '3. Survive Ambush', warpPos: new THREE.Vector3(0, 0, 142), heading: 0, setup: (g) => { g.m24GuardsSpawned = false; } },
+          { id: 'm24_escape_fall', label: '4. Escape After Lena Vanishes', warpPos: new THREE.Vector3(0, 0, 118), heading: 0 }
+        ]
+      },
+      M25: {
+        id: 'M25',
+        name: 'ASHES (Act IV Finale // Do Not Become Me)',
+        createData: (g) => createMission25Data(g.world.adrianGaragePos, new THREE.Vector3(-56, 0, 67)),
+        stages: [
+          { id: 'm25_return_garage', label: "1. Return to Adrian's Garage", warpPos: new THREE.Vector3(-60, 0, 74), heading: Math.PI },
+          { id: 'm25_search_workbench', label: '2. Search Workbench', warpPos: new THREE.Vector3(-56, 0, 69), heading: Math.PI },
+          { id: 'm25_listen_recording', label: "3. Play Adrian's Recording", warpPos: new THREE.Vector3(-56, 0, 69), heading: Math.PI }
+        ]
+      },
+      M26: {
+        id: 'M26',
+        name: 'THE ARCHIVE (Act V // Heist Prep)',
+        createData: (g) => createMission26Data(g.world.noraLoftPos, g.world.noraPos),
+        stages: [
+          { id: 'm26_drive_loft', label: '1. Rendezvous at Signal Loft', warpPos: new THREE.Vector3(-114, 0, 15), heading: Math.PI / 2 },
+          { id: 'm26_talk_team', label: '2. Brief the Team', warpPos: new THREE.Vector3(-121, 0, 14), heading: Math.PI / 2 },
+          { id: 'm26_choose_prep', label: '3. [1]Hack [2]Ward [3]Assault', warpPos: new THREE.Vector3(-121, 0, 14), heading: Math.PI / 2 }
+        ]
+      },
+      M27: {
+        id: 'M27',
+        name: 'CITY OF SECRETS (Act V // Final Evidence)',
+        createData: (g) => {
+          g.m27GuardsSpawned = false;
+          return createMission27Data(g.world.northHeightsPos, g.world.crossTerminalPos);
+        },
+        stages: [
+          { id: 'm27_drive_tower', label: '1. Infiltrate North Heights', warpPos: new THREE.Vector3(-100, 0, -132), heading: 0 },
+          { id: 'm27_clear_security', label: '2. Clear Archive Security', warpPos: new THREE.Vector3(-100, 0, -142), heading: 0, setup: (g) => { g.m27GuardsSpawned = false; } },
+          { id: 'm27_pull_final_evidence', label: '3. Extract Final Evidence', warpPos: new THREE.Vector3(-100, 0, -150), heading: 0 },
+          { id: 'm27_escape_tower', label: '4. Escape Tower (>80m)', warpPos: new THREE.Vector3(-100, 0, -118), heading: Math.PI }
+        ]
+      },
+      M28: {
+        id: 'M28',
+        name: 'CROSSING THE LINE (Act V // Damien Cross)',
+        createData: (g) => {
+          g.m28GuardsSpawned = false;
+          return createMission28Data(g.world.hangarPos, g.world.crossDeskPos);
+        },
+        stages: [
+          { id: 'm28_drive_hangar', label: '1. Drive to Silver Coast Hangar', warpPos: new THREE.Vector3(96, 0, 140), heading: -Math.PI / 2 },
+          { id: 'm28_breach_hangar', label: '2. Breach Hangar Entrance', warpPos: new THREE.Vector3(102, 0, 140), heading: -Math.PI / 2 },
+          { id: 'm28_clear_elite_guard', label: '3. Neutralize Elite Guard', warpPos: new THREE.Vector3(108, 0, 140), heading: -Math.PI / 2, setup: (g) => { g.m28GuardsSpawned = false; } },
+          { id: 'm28_confront_cross', label: '4. Confront Damien Cross', warpPos: new THREE.Vector3(114, 0, 140), heading: -Math.PI / 2 },
+          { id: 'm28_cross_choice', label: '5. [1]Kill [2]Expose [3]Leverage', warpPos: new THREE.Vector3(114, 0, 140), heading: -Math.PI / 2 },
+          { id: 'm28_take_keycard', label: '6. Claim Master Keycard', warpPos: new THREE.Vector3(114, 0, 140), heading: -Math.PI / 2 }
+        ]
+      },
+      M29: {
+        id: 'M29',
+        name: 'THE LEDGER (Act V // 5-Way Choice)',
+        createData: (g) => createMission29Data(g.world.cityHallPos, g.world.cityHallPodiumPos),
+        stages: [
+          { id: 'm29_drive_archive', label: '1. Bring Archive to City Hall', warpPos: new THREE.Vector3(0, 0, -72), heading: 0 },
+          { id: 'm29_open_ledger_choice', label: '2. Unlock Black Ledger', warpPos: new THREE.Vector3(0, 0, -89), heading: 0 },
+          { id: 'm29_decide_ledger', label: '3. [1]All [2]Sel [3]IA [4]Sell [5]Burn', warpPos: new THREE.Vector3(0, 0, -89), heading: 0 }
+        ]
+      },
+      M30: {
+        id: 'M30',
+        name: 'LAST LIGHT (Act V GRAND FINALE // M01–M30)',
+        createData: (g) => createMission30Data(g.world.cityHallPos, g.world.cityHallPodiumPos),
+        stages: [
+          { id: 'm30_confront_harlan', label: '1. Face Chief Harlan', warpPos: new THREE.Vector3(0, 0, -89), heading: 0 },
+          { id: 'm30_inspect_epilogue', label: '2. Read Chronicle Epilogue', warpPos: new THREE.Vector3(0, 0, -89), heading: 0 },
+          { id: 'm30_final_walk', label: '3. Walk Into the Dawn', warpPos: new THREE.Vector3(0, 0, -80), heading: Math.PI }
         ]
       },
       J02: {
