@@ -214,7 +214,7 @@ async function run() {
 
   // M29: THE LEDGER
   await page.evaluate(() => { window.game.hud.dismissMissionResult(); window.game.debugMenu.warpToMission('M29', 0); });
-  await tp(page, 0, -89, 0); await pressKey(page, 'KeyE'); await advanceDialogue(page);
+  await tp(page, 0, -89, 0); await pressKey(page, 'KeyE'); await closeModal(page); await advanceDialogue(page);
   await pressKey(page, 'Digit2'); await advanceDialogue(page); // Selected disclosure reaction scene
   assert(await page.evaluate(() => window.game.m29LedgerChoice === 'selected' && window.game.ledgerIntegrity === 'filtered' && window.game.missionMgr.completedMissions.has('M29')), 'M29 completed (Ledger=selected/filtered)');
 
