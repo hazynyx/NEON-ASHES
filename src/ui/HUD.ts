@@ -576,7 +576,107 @@ export class HUD {
       type = typeOrCb;
     }
 
-    if (type === 'j03_extortion_invoice') {
+    if (type === 'm17_traced_message') {
+      this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: SPOOFED MESSAGE TRACE ("STOP LOOKING")';
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Message:</strong> "Stop looking for me." &bull; <strong>Verified By:</strong> Nora Kess (Kess Signal Loft)<br>
+        <em>Carrier metadata confirms Lena's SMS was bounced through a coerced relay at Silver Coast with an active VSS transponder ping behind it. She didn't send it willingly.</em>
+      `;
+      this.renderCompactDossierModal(
+        'SIGNAL TRACE // COERCED TRANSMISSION',
+        [
+          'TEXT    : "STOP LOOKING FOR ME."',
+          'BOUNCE  : SILVER COAST RELAY NODE',
+          'FLAG    : VSS DURESS PING DETECTED',
+          'VERDICT : LENA FORCED TO TRANSMIT'
+        ],
+        'COERCED SMS',
+        '#2dd4bf'
+      );
+      this.continueMissionBtn.innerText = 'CONFIRM TRACE WITH NORA KESS';
+    } else if (type === 'm25_adrian_recording') {
+      this.evidenceTitleEl.innerText = "AUDIO RECOVERED: ADRIAN VOSS'S HIDDEN RECORDING";
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Location:</strong> Adrian's Auto Repair Workbench &bull; <strong>Tape ID:</strong> AV-LAST-00<br>
+        <em>Scratchy magnetic cassette taped beneath the oil tray. Adrian warns Kaleb against chasing revenge through the same dark network that consumed him: "Do not become me."</em>
+      `;
+      this.renderAdrianRecordingModal();
+      this.continueMissionBtn.innerText = 'STOP TAPE & BEGIN ACT V';
+    } else if (
+      type === 'm30_epilogue_release_all' ||
+      type === 'm30_epilogue_selected' ||
+      type === 'm30_epilogue_authorities' ||
+      type === 'm30_epilogue_sell' ||
+      type === 'm30_epilogue_destroy'
+    ) {
+      const endings: Record<string, { title: string; stamp: string; accent: string; caption: string; lines: string[] }> = {
+        m30_epilogue_release_all: {
+          title: 'NEON ASHES COMPLETE (M30): RELEASE EVERYTHING',
+          stamp: 'ALL SECRETS OUT',
+          accent: '#34d399',
+          caption: `<strong>Ending:</strong> Full Archive Released &bull; <strong>Status:</strong> Directorate Collapsed<br><em>Kaleb and Mara dumped the entire unredacted Black Ledger across Aurelia. Vespera City trembled — painful truth, zero shadows left.</em>`,
+          lines: [
+            'M29 DECISION   : RELEASE EVERYTHING',
+            'DIRECTORATE    : EXPOSED & COLLAPSED',
+            'VESPERA CITY   : REBUILDING IN LIGHT',
+            'CAMPAIGN       : M01–M30 COMPLETE'
+          ]
+        },
+        m30_epilogue_selected: {
+          title: 'NEON ASHES COMPLETE (M30): CONTROLLED DISCLOSURE',
+          stamp: 'SCALPEL JUSTICE',
+          accent: '#38bdf8',
+          caption: `<strong>Ending:</strong> Selected Evidence Released &bull; <strong>Status:</strong> Innocent Shielded<br><em>Only the guilty fell. Kaleb and Nora filtered innocent collateral out of the archive before handing the rest to the press.</em>`,
+          lines: [
+            'M29 DECISION   : SELECTED EVIDENCE',
+            'INNOCENTS      : PROTECTED FROM FALLOUT',
+            'HARLAN & CROSS : ANSWERED FOR CRIMES',
+            'CAMPAIGN       : M01–M30 COMPLETE'
+          ]
+        },
+        m30_epilogue_authorities: {
+          title: 'NEON ASHES COMPLETE (M30): BY THE BOOK',
+          stamp: 'FEDERAL CUSTODY',
+          accent: '#60a5fa',
+          caption: `<strong>Ending:</strong> Delivered to Authorities &bull; <strong>Status:</strong> Tribunals Underway<br><em>Detective Ward sealed the chain of custody. Federal indictments cleared Adrian Voss's name inside a real courtroom.</em>`,
+          lines: [
+            'M29 DECISION   : GIVEN TO AUTHORITIES',
+            'ADRIAN VOSS    : OFFICIALLY EXONERATED',
+            'WARD & IA      : CLEANED VCPD COMMAND',
+            'CAMPAIGN       : M01–M30 COMPLETE'
+          ]
+        },
+        m30_epilogue_sell: {
+          title: 'NEON ASHES COMPLETE (M30): BLOOD MONEY',
+          stamp: 'SILENT EMPIRE',
+          accent: '#f59e0b',
+          caption: `<strong>Ending:</strong> Archive Sold &bull; <strong>Status:</strong> The Cycle Continues<br><em>Kaleb cashed out and bought Lena's safety — leaving Vespera's darkest engine running under a new owner.</em>`,
+          lines: [
+            'M29 DECISION   : SOLD THE ARCHIVE',
+            'KALEB & LENA   : SET FOR LIFE',
+            'THE LEDGER     : CHANGED HANDS',
+            'CAMPAIGN       : M01–M30 COMPLETE'
+          ]
+        },
+        m30_epilogue_destroy: {
+          title: 'NEON ASHES COMPLETE (M30): ASHES TO ASHES',
+          stamp: 'ARCHIVE ERASED',
+          accent: '#ef4444',
+          caption: `<strong>Ending:</strong> Archive Destroyed &bull; <strong>Status:</strong> Free of Ghosts<br><em>Heeding Adrian's warning, Kaleb burned the Black Ledger so nobody could ever wield it again. Vespera wakes up with a blank page.</em>`,
+          lines: [
+            'M29 DECISION   : DESTROYED ARCHIVE',
+            'BLACK LEDGER   : WIPED PERMANENTLY',
+            'ADRIAN WARNING : HEEDED AT LAST',
+            'CAMPAIGN       : M01–M30 COMPLETE'
+          ]
+        }
+      };
+      const e = endings[type];
+      this.evidenceTitleEl.innerText = e.title;
+      this.evidenceCaptionEl.innerHTML = e.caption;
+      this.renderVesperaChronicleFinale('VESPERA CHRONICLE // M30 FINAL EDITION', e.stamp, e.accent, e.lines);
+      this.continueMissionBtn.innerText = 'STEP INTO THE DAWN';
+    } else if (type === 'j03_extortion_invoice') {
       this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: FORGED GARAGE EXTORTION INVOICE';
       this.evidenceCaptionEl.innerHTML = `
         <strong>Issued By:</strong> Harborline Towing &amp; Security LLC &bull; <strong>Target:</strong> Adrian's Auto Repair<br>
@@ -1092,6 +1192,52 @@ export class HUD {
     ctx.fillText('ISO 3200  f/2.8  1/125s', w - 165, 40);
     ctx.fillStyle = '#f59e0b';
     ctx.fillText('GPS: 45.2°N, 100.8°W // 01:18 AM', w - 215, h - 14);
+  }
+
+  private renderAdrianRecordingModal(): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    ctx.fillStyle = '#0c0a09';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#d97706';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(10, 10, w - 20, h - 20);
+
+    // Cassette body
+    ctx.fillStyle = '#1c1917';
+    ctx.fillRect(58, 38, w - 116, 120);
+    ctx.strokeStyle = '#78716c';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(58, 38, w - 116, 120);
+
+    // Tape label
+    ctx.fillStyle = '#e7dec8';
+    ctx.fillRect(78, 52, w - 156, 36);
+    ctx.fillStyle = '#1c1917';
+    ctx.font = 'bold 10px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('AV-LAST-00  //  FOR KALEB ONLY', w / 2, 74);
+
+    // Twin cassette reels
+    [138, 262].forEach(rx => {
+      ctx.fillStyle = '#09090b';
+      ctx.beginPath(); ctx.arc(rx, 118, 20, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(rx, 118, 12, 0, Math.PI * 2); ctx.stroke();
+    });
+
+    // Final quote
+    ctx.fillStyle = '#f59e0b';
+    ctx.font = 'italic bold 13px Georgia, serif';
+    ctx.fillText('"Do not become me."', w / 2, 198);
+    ctx.fillStyle = '#a8a29e';
+    ctx.font = '9px monospace';
+    ctx.fillText('— ADRIAN VOSS  •  ACT IV FINALE (M25 ASHES)', w / 2, 222);
+    ctx.textAlign = 'left';
   }
 
   private renderJ03ExtortionInvoice(): void {
