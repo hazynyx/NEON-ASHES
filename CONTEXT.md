@@ -170,7 +170,12 @@
   - Unlock vault blast gate & neutralize 3 shadow-syndicate vault guards [COMPLETE]
   - Decrypt Master Registry Terminal & inspect `redwater_shadow_registry` modal (Chief Harlan, Aurelia Directorate, D. Cross) [COMPLETE]
   - Escape Redwater lockdown (>80m, 2-star pursuit) & receive `+$5,000` [COMPLETE]
-- **M15–M30:** [NOT STARTED]
+- **M15 — North Heights (Act IV):** [COMPLETE]
+  - Drive to North Heights Capital Tower `(-100, 0, -150)` [COMPLETE]
+  - Breach executive lobby & neutralize 3 Directorate operatives [COMPLETE]
+  - Access D. Cross's executive terminal & inspect `directorate_kill_order` burn order modal [COMPLETE]
+  - Escape North Heights crackdown (>85m, 3-star pursuit) & receive `+$6,000` [COMPLETE]
+- **M16–M30:** [NOT STARTED]
 - **Side Mission J01 — Running on Empty (Jonah Arc):** [COMPLETE]
   - Talk to Jonah Reyes outside Adrian's Auto Repair [COMPLETE]
   - Track stolen Metro Sport Coupe to South-West Industrial Chop-Bay `(-125, 0, 85)` [COMPLETE]
@@ -490,6 +495,7 @@
   - `scripts/test_j01_side.js` passed all assertions (Chop-Bay POI, Jonah dialogue, 2 chop-shop guards, Metro Coupe spawn, recovery, delivery, +$1,500 reward) with 0 page errors.
   - `scripts/test_m13_meeting.js` passed all assertions (Overlook POI, Lena Voss NPC, 5-stage reunion, Adrian final letter modal, +$3,000 reward) with 0 page errors.
   - `scripts/test_m14_redwater.js` passed all assertions (Vault POI, 3 guards, shadow registry modal, 2-star alarm, escape, +$5,000 reward) with 0 page errors.
+  - `scripts/test_m15_north_heights.js` passed all assertions (Tower POI, 3 Directorate operatives, burn order modal, 3-star crackdown, escape, +$6,000 reward) with 0 page errors.
   - `npm run build` passes clean (`dist/assets/index-Cm7N4GPt.js`).
 - **Next Task:**
   - Implement helicopter spotlight / air support for 4+ star pursuits.
