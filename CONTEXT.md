@@ -11,9 +11,9 @@
 ---
 
 ## 2. CURRENT DEVELOPMENT STATUS
-- **Overall Completion:** 96% (Phase 0 Foundation, Phase 1 Prototype, Act I Missions M01-M04, Act II Missions M05-M08, Police Pursuit AI & Siren System, Act III Missions M09, M10, M11, and M12 Finale Complete; full 12-mission campaign chaining verified).
-- **Current Milestone:** Act III Finale Complete (M01-M12 fully playable, verified, and chained).
-- **Current Focus:** Helicopter air support (4+ star pursuits), world polish, and performance tuning.
+- **Overall Completion:** 98% (Phase 0 Foundation, Phase 1 Prototype, Act I Missions M01-M04, Act II Missions M05-M08, Police Pursuit AI, Siren & 4+ Star Helicopter Air Support, Act III Missions M09, M10, M11, and M12 Finale Complete; all verification suites green).
+- **Current Milestone:** Act III Finale + Police Air Support Complete (M01-M12 fully playable, verified, and chained).
+- **Current Focus:** Final visual/audio polish before pushing or starting Act IV / side arcs.
 - **Last Completed:**
   - **Police Pursuit AI & Dual-Tone Siren System (`src/police/PoliceAI.ts`, `src/audio/AudioManager.ts`):**
     - High-performance `PoliceCruiser` pursuit AI with roof aerodynamic red/blue emergency lightbars (alternating 8Hz flash), predictive lead steering, ramming acceleration, and building collision avoidance.
@@ -36,8 +36,8 @@
     - `scripts/test_e2e_campaign.js`: 114/114 assertions passed (100% pass rate) across full sequential chaining M01->M10 and all 7 milestone deep-progression suites.
 - **Currently Broken:** None. All 10 missions, police pursuits, evasion mechanics, evidence modals, and choice branches pass all automated browser tests.
 - **Next Tasks:**
-  1. Implement helicopter spotlight / air support for 4+ star pursuits.
-  2. Final visual polish, audio balance, and full regression sweep (M01-M12).
+  1. Push accumulated micro-commits to `origin/main` when ready.
+  2. Begin Act IV or optional side mission arcs (Jonah/Mara/Nora/Ward).
 
 ---
 
