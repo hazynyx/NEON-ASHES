@@ -12,6 +12,7 @@ import { createMission08Data } from '../missions/data/M08_PaperTrail.ts';
 import { createMission09Data } from '../missions/data/M09_NightShift.ts';
 import { createMission10Data } from '../missions/data/M10_Ward.ts';
 import { createMission11Data } from '../missions/data/M11_Broadcast.ts';
+import { createMission12Data } from '../missions/data/M12_Showdown.ts';
 
 interface MissionDef {
   id: string;
@@ -668,6 +669,58 @@ export class DebugMenu {
             heading: Math.PI / 2
           }
         ]
+      },
+      M12: {
+        id: 'M12',
+        name: 'ENDGAME // SHOWDOWN (Act III Finale — Waterfront Compound)',
+        createData: (g) => {
+          g.m12SquadSpawned = false;
+          return createMission12Data(
+            g.world.drakeCompoundPos,
+            g.world.drakeHelipadPos
+          );
+        },
+        stages: [
+          {
+            id: 'drive_to_showdown',
+            label: '1. Drive to Drake\'s Waterfront Compound',
+            warpPos: new THREE.Vector3(-70, 0, -135),
+            heading: 0
+          },
+          {
+            id: 'breach_compound_gate',
+            label: '2. Breach Drake\'s Compound Gate',
+            warpPos: new THREE.Vector3(-70, 0, -155),
+            heading: 0
+          },
+          {
+            id: 'neutralize_compound_guards',
+            label: '3. Neutralize Syndicate Security Detail',
+            warpPos: new THREE.Vector3(-70, 0, -162),
+            heading: 0,
+            setup: (g) => {
+              g.m12SquadSpawned = false;
+            }
+          },
+          {
+            id: 'confront_albright_drake',
+            label: '4. Confront Albright & Drake at Helipad',
+            warpPos: new THREE.Vector3(-70, 0, -172),
+            heading: 0
+          },
+          {
+            id: 'final_verdict',
+            label: '5. Final Verdict: [1] Arrest | [2] Expose | [3] Shadow',
+            warpPos: new THREE.Vector3(-70, 0, -172),
+            heading: 0
+          },
+          {
+            id: 'inspect_epilogue_dossier',
+            label: '6. Inspect Case Closed Epilogue Dossier',
+            warpPos: new THREE.Vector3(-70, 0, -172),
+            heading: 0
+          }
+        ]
       }
     };
   }
@@ -791,6 +844,12 @@ export class DebugMenu {
         category: 'East Ridge',
         pos: new THREE.Vector3(112, 0, -25),
         heading: -Math.PI / 2
+      },
+      {
+        name: "Drake's Waterfront Compound (M12 Finale)",
+        category: 'Old Harbor',
+        pos: new THREE.Vector3(-70, 0, -152),
+        heading: 0
       }
     ];
   }
