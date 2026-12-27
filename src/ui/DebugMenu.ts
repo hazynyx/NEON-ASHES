@@ -25,6 +25,9 @@ import { createMission20Data } from '../missions/data/M20_LastLight.ts';
 import { createSideMissionJ02Data } from '../missions/data/J02_TheDebt.ts';
 import { createSideMissionMA01Data } from '../missions/data/MA01_ProtectTheSource.ts';
 import { createSideMissionW01Data } from '../missions/data/W01_DeadDrop.ts';
+import { createSideMissionJ03Data } from '../missions/data/J03_BadCustomers.ts';
+import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
+import { createSideMissionN01Data } from '../missions/data/N01_GhostHardware.ts';
 
 interface MissionDef {
   id: string;
@@ -1037,6 +1040,47 @@ export class DebugMenu {
           { id: 'w01_collect_drop', label: '3. Recover IA Briefcase', warpPos: new THREE.Vector3(65, 0, -177), heading: 0 },
           { id: 'w01_escape_harbor', label: '4. Escape Old Harbor (>80m)', warpPos: new THREE.Vector3(65, 0, -140), heading: Math.PI }
         ]
+      },
+      J03: {
+        id: 'J03',
+        name: 'BAD CUSTOMERS (Side // Jonah 03)',
+        createData: (g) => {
+          g.j03ExtortionistsSpawned = false;
+          return createSideMissionJ03Data(g.world.adrianGaragePos, new THREE.Vector3(-56, 0, 67));
+        },
+        stages: [
+          { id: 'j03_talk_jonah', label: '1. Check on Jonah Reyes', warpPos: new THREE.Vector3(-56, 0, 70), heading: Math.PI },
+          { id: 'j03_clear_extortionists', label: '2. Drive Off Extortionists', warpPos: new THREE.Vector3(-56, 0, 72), heading: Math.PI, setup: (g) => { g.j03ExtortionistsSpawned = false; } },
+          { id: 'j03_inspect_invoice', label: '3. Inspect Extortion Invoice', warpPos: new THREE.Vector3(-56, 0, 70), heading: Math.PI },
+          { id: 'j03_debrief_jonah', label: '4. Debrief Jonah Reyes', warpPos: new THREE.Vector3(-56, 0, 70), heading: Math.PI }
+        ]
+      },
+      J04: {
+        id: 'J04',
+        name: 'FAMILY (Side // Jonah 04 Finale)',
+        createData: (g) => createSideMissionJ04Data(g.world.overlookPos, new THREE.Vector3(-56, 0, 67)),
+        stages: [
+          { id: 'j04_talk_jonah', label: '1. Meet Jonah Outside Garage', warpPos: new THREE.Vector3(-56, 0, 70), heading: Math.PI },
+          { id: 'j04_drive_overlook', label: '2. Drive to Coastal Pier Overlook', warpPos: new THREE.Vector3(105, 0, -135), heading: 0 },
+          { id: 'j04_decide_jonah', label: '3. Choose: [1] Stay | [2] Leave Vespera', warpPos: new THREE.Vector3(115, 0, -153), heading: 0 },
+          { id: 'j04_return_garage', label: '4. Close Jonah\'s Chapter', warpPos: new THREE.Vector3(106, 0, -142), heading: Math.PI }
+        ]
+      },
+      N01: {
+        id: 'N01',
+        name: 'GHOST HARDWARE (Side // Nora Kess 01)',
+        createData: (g) => {
+          g.n01SweepersSpawned = false;
+          return createSideMissionN01Data(g.world.noraLoftPos, g.world.noraPos, g.world.vssDropPos);
+        },
+        stages: [
+          { id: 'n01_talk_nora', label: '1. Meet Nora at Kess Signal Loft', warpPos: new THREE.Vector3(-119, 0, 15), heading: Math.PI / 2 },
+          { id: 'n01_drive_vss_drop', label: '2. Drive to VSS Dead-Drop', warpPos: new THREE.Vector3(-120, 0, -48), heading: 0 },
+          { id: 'n01_recover_transceiver', label: '3. Pull Encrypted Transceiver', warpPos: new THREE.Vector3(-120, 0, -60), heading: 0 },
+          { id: 'n01_clear_sweepers', label: '4. Clear VSS Sweepers', warpPos: new THREE.Vector3(-120, 0, -60), heading: Math.PI, setup: (g) => { g.n01SweepersSpawned = false; } },
+          { id: 'n01_inspect_manifest', label: '5. Inspect VSS Node Manifest', warpPos: new THREE.Vector3(-121, 0, 14), heading: Math.PI / 2 },
+          { id: 'n01_return_nora', label: '6. Return Transceiver to Nora', warpPos: new THREE.Vector3(-121, 0, 14), heading: Math.PI / 2 }
+        ]
       }
     };
   }
@@ -1194,7 +1238,8 @@ export class DebugMenu {
       { name: 'Silver Coast Substation (M16)', category: 'Silver Coast', pos: new THREE.Vector3(118, 0, 55), heading: -Math.PI / 2 },
       { name: 'VCPD Precinct 09 Annex (M17)', category: 'Central', pos: new THREE.Vector3(-55, 0, -76), heading: 0 },
       { name: 'Silver Coast Docks Hangar (M19)', category: 'Silver Coast', pos: new THREE.Vector3(98, 0, 140), heading: -Math.PI / 2 },
-      { name: 'Vespera City Hall Plaza (M20 Finale)', category: 'Central', pos: new THREE.Vector3(0, 0, -78), heading: 0 }
+      { name: 'Vespera City Hall Plaza (M20 Finale)', category: 'Central', pos: new THREE.Vector3(0, 0, -78), heading: 0 },
+      { name: 'Kess Signal Loft (Nora N01)', category: 'Industrial', pos: new THREE.Vector3(-114, 0, 15), heading: Math.PI / 2 }
     ];
   }
 
