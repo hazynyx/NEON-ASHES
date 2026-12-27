@@ -795,6 +795,26 @@ export class HUD {
       `;
       this.renderMA03BurnerList();
       this.continueMissionBtn.innerText = 'RETURN LOG TO MARA VALE';
+    } else if (type === 'ma04_morning_edition_anonymous' || type === 'ma04_morning_edition_named') {
+      const isNamed = type === 'ma04_morning_edition_named';
+      this.evidenceTitleEl.innerText = isNamed
+        ? 'PUBLISHED: MORNING EDITION (FULL ATTRIBUTION)'
+        : 'PUBLISHED: MORNING EDITION (PROTECTED SOURCES)';
+      this.evidenceCaptionEl.innerHTML = isNamed
+        ? `<strong>Byline:</strong> Mara Vale &bull; <strong>Status:</strong> Front Page Live<br><em>With full attribution beside Mara's own name, the DA opened a formal grand jury within hours. Editor E. Thorne resigned before noon.</em>`
+        : `<strong>Byline:</strong> Mara Vale &bull; <strong>Status:</strong> Front Page Live<br><em>Every innocent resident remained shielded while Apex billing code APEX-PR-077 went public across Aurelia. Editor E. Thorne resigned before noon.</em>`;
+      this.renderVesperaChronicleFinale(
+        'VESPERA CHRONICLE // MARA ARC FINALE',
+        isNamed ? 'ON THE RECORD' : 'SOURCES SHIELDED',
+        isNamed ? '#f59e0b' : '#34d399',
+        [
+          'STORY          : SOUTHSIDE HOUSING SEIZURE',
+          isNamed ? 'WITNESSES      : NAMED UNDER OATH' : 'WITNESSES      : ANONYMOUS & SAFE',
+          'EDITOR THORNE  : RESIGNED BEFORE NOON',
+          'MARA VALE ARC  : MA01–MA04 COMPLETE'
+        ]
+      );
+      this.continueMissionBtn.innerText = 'DEBRIEF MARA VALE';
     } else if (
       type === 'm16_comms_intercept' ||
       type === 'm17_harlan_wiretap' ||
