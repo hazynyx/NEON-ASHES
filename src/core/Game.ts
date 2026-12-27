@@ -1604,8 +1604,12 @@ export class Game {
         } else if (currentObj.id === 'm26_choose_prep' && this.player.position.distanceTo(this.world.noraPos) < 8.0) {
           return { text: "[1] Nora Hack | [2] Ward | [3] Assault", key: '1-3' };
         }
-      } else if (mId === 'M27' && currentObj.id === 'm27_pull_final_evidence') {
-        if (this.player.position.distanceTo(this.world.crossTerminalPos) < 6.0) {
+      } else if (mId === 'M27') {
+        const towerEntry = new THREE.Vector3(this.world.northHeightsPos.x, 0, this.world.northHeightsPos.z + 12);
+        if (currentObj.id === 'm27_execute_entry' && this.player.position.distanceTo(towerEntry) < 6.5) {
+          const label = this.m26PrepApproach === 'hack' ? "Run Nora's Silent Bypass" : this.m26PrepApproach === 'ward' ? "Use Ward's IA Clearance" : "Breach Lobby Doors";
+          return { text: label, key: 'E' };
+        } else if (currentObj.id === 'm27_pull_final_evidence' && this.player.position.distanceTo(this.world.crossTerminalPos) < 6.0) {
           return { text: "Extract Final Evidence Package", key: 'E' };
         }
       } else if (mId === 'M28') {
@@ -3650,22 +3654,49 @@ export class Game {
     // Mission M27: CITY OF SECRETS (Act V — Final Evidence)
     // ==========================================
     if (this.missionMgr.currentMission?.id === 'M27') {
-      if (currentObj.id === 'm27_clear_security') {
+      const towerEntry = new THREE.Vector3(this.world.northHeightsPos.x, 0, this.world.northHeightsPos.z + 12);
+      if (currentObj.id === 'm27_execute_entry' && this.player.position.distanceTo(towerEntry) < 6.5 && this.input.isKeyPressed('KeyE')) {
+        this.input.consumeKey('KeyE');
+        this.spawnM27Security();
+        if (this.m26PrepApproach === 'hack') {
+          this.audio.playRadioClick();
+          this.dialogueMgr.startDialogue([
+            { speaker: 'NORA KESS (RADIO)', text: "Lobby locks cycled. Cameras looped for ninety seconds — only one night guard inside." },
+            { speaker: 'KALEB', text: "Ghost in, ghost out. Moving." }
+          ], () => this.missionMgr.advanceObjective());
+        } else if (this.m26PrepApproach === 'ward') {
+          this.audio.playUIClick();
+          this.dialogueMgr.startDialogue([
+            { speaker: 'DET. MARCUS WARD (RADIO)', text: "VCPD units diverted south on my order. You've got two Directorate contractors left inside." },
+            { speaker: 'KALEB', text: "Appreciate the breathing room, Ward." }
+          ], () => this.missionMgr.advanceObjective());
+        } else {
+          this.audio.playDoorSlam();
+          this.dialogueMgr.startDialogue([
+            { speaker: 'DIRECTORATE INTERCOM', text: "Perimeter breach at South Lobby! All floor teams converge — hold the archive core!" },
+            { speaker: 'KALEB', text: "Guess subtlety's off the table." }
+          ], () => this.missionMgr.advanceObjective());
+        }
+      } else if (currentObj.id === 'm27_clear_security') {
         if (!this.m27GuardsSpawned) {
-          this.m27GuardsSpawned = true;
-          this.enemyMgr.clear();
-          const b = this.world.northHeightsPos;
-          const pts = [new THREE.Vector3(b.x - 6, 0, b.z + 2), new THREE.Vector3(b.x + 6, 0, b.z + 2)];
-          if (this.m26PrepApproach === 'assault') pts.push(new THREE.Vector3(b.x, 0, b.z - 2));
-          this.enemyMgr.spawnEnemies(pts);
+          this.spawnM27Security();
         }
         if (this.enemyMgr.areAllDead()) this.missionMgr.advanceObjective();
       } else if (currentObj.id === 'm27_pull_final_evidence' && this.player.position.distanceTo(this.world.crossTerminalPos) < 6.0 && this.input.isKeyPressed('KeyE')) {
         this.input.consumeKey('KeyE');
+        this.audio.playRadioClick();
         this.input.exitPointerLock();
         this.hud.showEvidence('m27_archive_core', () => {
           this.input.requestPointerLock();
-          this.missionMgr.advanceObjective();
+          if (this.m26PrepApproach === 'ward') {
+            this.policeMgr.setWantedLevel(Math.max(this.policeMgr.wantedLevel, 1));
+          } else if (this.m26PrepApproach !== 'hack') {
+            this.policeMgr.setWantedLevel(Math.max(this.policeMgr.wantedLevel, 3));
+          }
+          this.dialogueMgr.startDialogue([
+            { speaker: 'NORA KESS (RADIO)', text: "Core index hit 94%. Final decryption key is hardware-locked — only Damien Cross holds it." },
+            { speaker: 'KALEB', text: "Silver Coast Docks Hangar. Time to end Cross's run." }
+          ], () => this.missionMgr.advanceObjective());
         });
       } else if (currentObj.id === 'm27_escape_tower' && this.player.position.distanceTo(this.world.northHeightsPos) > 80.0) {
         this.missionMgr.advanceObjective();
@@ -4180,6 +4211,27 @@ export class Game {
       new THREE.Vector3(b.x + 5, 0, b.z + 2),
       new THREE.Vector3(b.x, 0, b.z - 2)
     ]);
+  }
+
+  private spawnM27Security(): void {
+    this.m27GuardsSpawned = true;
+    this.enemyMgr.clear();
+    const b = this.world.northHeightsPos;
+    if (this.m26PrepApproach === 'hack') {
+      this.enemyMgr.spawnEnemies([new THREE.Vector3(b.x, 0, b.z - 1)]);
+    } else if (this.m26PrepApproach === 'ward') {
+      this.enemyMgr.spawnEnemies([
+        new THREE.Vector3(b.x - 6, 0, b.z + 2),
+        new THREE.Vector3(b.x + 6, 0, b.z + 2)
+      ]);
+    } else {
+      this.enemyMgr.spawnEnemies([
+        new THREE.Vector3(b.x - 7, 0, b.z + 3),
+        new THREE.Vector3(b.x + 7, 0, b.z + 3),
+        new THREE.Vector3(b.x - 4, 0, b.z - 3),
+        new THREE.Vector3(b.x + 4, 0, b.z - 3)
+      ]);
+    }
   }
 
   private spawnM28HangarGuards(): void {
