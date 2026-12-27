@@ -576,7 +576,15 @@ export class HUD {
       type = typeOrCb;
     }
 
-    if (type === 'adrian_last_letter') {
+    if (type === 'redwater_shadow_registry') {
+      this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: REDWATER SHADOW REGISTRY';
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Archive:</strong> Redwater Vault 02 &bull; <strong>Clearance:</strong> Tier-0 Executive<br>
+        <em>Encrypted registry confirming Councilman Albright and Vincent Drake were merely local operators. The true architects behind Vespera's land seizure are a regional syndicate called the Aurelia Directorate — including Police Chief Harlan.</em>
+      `;
+      this.renderRedwaterRegistryModal();
+      this.continueMissionBtn.innerText = 'DOWNLOAD REGISTRY & ESCAPE';
+    } else if (type === 'adrian_last_letter') {
       this.evidenceTitleEl.innerText = "EVIDENCE COLLECTED: ADRIAN VOSS'S FINAL LETTER TO LENA";
       this.evidenceCaptionEl.innerHTML = `
         <strong>Author:</strong> Adrian Voss &bull; <strong>Kept By:</strong> Lena Voss (Coastal Pier Overlook)<br>
@@ -940,6 +948,50 @@ export class HUD {
     ctx.fillText('ISO 3200  f/2.8  1/125s', w - 165, 40);
     ctx.fillStyle = '#f59e0b';
     ctx.fillText('GPS: 45.2°N, 100.8°W // 01:18 AM', w - 215, h - 14);
+  }
+
+  private renderRedwaterRegistryModal(): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    ctx.fillStyle = '#0a0709';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(10, 10, w - 20, h - 20);
+
+    ctx.fillStyle = '#450a0a';
+    ctx.fillRect(12, 12, w - 24, 30);
+    ctx.fillStyle = '#fca5a5';
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText('REDWATER VAULT 02 // TIER-0 SHADOW REGISTRY', 22, 31);
+
+    const entries = [
+      { code: 'DIR-01', name: 'CHIEF M. HARLAN (VCPD COMMAND)', role: 'PROTECTION' },
+      { code: 'DIR-02', name: 'AURELIA PORT AUTHORITY BOARD', role: 'SMUGGLING' },
+      { code: 'DIR-03', name: 'NORTH HEIGHTS CAPITAL TRUST', role: 'LAUNDERING' },
+      { code: 'DIR-04', name: 'D. CROSS (DIRECTORATE LIAISON)', role: 'ENFORCER' }
+    ];
+
+    entries.forEach((e, i) => {
+      const y = 78 + i * 32;
+      ctx.fillStyle = 'rgba(30, 15, 20, 0.85)';
+      ctx.fillRect(22, y - 18, w - 44, 26);
+      ctx.fillStyle = '#ef4444';
+      ctx.font = 'bold 9px monospace';
+      ctx.fillText(e.code, 30, y);
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillText(e.name, 84, y);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillText(e.role, 312, y);
+    });
+
+    ctx.fillStyle = '#fca5a5';
+    ctx.font = 'bold 9px monospace';
+    ctx.fillText('STATUS: LOCKDOWN ALARM ARMED — EVACUATE IMMEDIATELY', 24, h - 26);
   }
 
   private renderAdrianLastLetter(): void {
