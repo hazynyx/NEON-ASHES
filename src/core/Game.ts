@@ -1210,7 +1210,7 @@ export class Game {
       // Mission M13 (Act IV: THE MEETING) interaction prompts
       if (this.missionMgr.currentMission?.id === 'M13') {
         if (currentObj.id === 'm13_approach_lena') {
-          if (this.player.position.distanceTo(this.world.lenaMeetingPos) < 5.0) {
+          if (this.player.position.distanceTo(this.world.lenaMeetingPos) < 5.8) {
             return { text: "Meet Lena Voss", key: 'F' };
           }
         } else if (currentObj.id === 'm13_lena_confession') {
@@ -2640,7 +2640,7 @@ export class Game {
       const lenaPos = this.world.lenaMeetingPos;
 
       if (currentObj.id === 'm13_approach_lena') {
-        if (this.player.position.distanceTo(lenaPos) < 5.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        if (this.player.position.distanceTo(lenaPos) < 5.8 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
           this.input.consumeKey('KeyF');
           this.input.consumeKey('KeyE');
           this.audio.playUIClick();
