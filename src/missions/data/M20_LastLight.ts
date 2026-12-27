@@ -2,56 +2,49 @@ import * as THREE from 'three';
 import { MissionData, ObjectiveType } from '../Mission.ts';
 
 export function createMission20Data(
-  cityHallPos: THREE.Vector3,
-  podiumPos: THREE.Vector3
+  overlookPos: THREE.Vector3,
+  lenaPos: THREE.Vector3
 ): MissionData {
   return {
     id: 'M20',
-    title: 'LAST LIGHT',
-    category: 'ACT V // M20 FINALE',
+    title: 'THE MEETING',
+    category: 'ACT IV // M20',
     rewards: {
-      cash: 15000,
-      description: "+$15,000 • NEON ASHES Campaign Complete • Vespera's Fate Decided"
+      cash: 3500,
+      description: "+$3,500 • Lena Reunited • Act IV Collision Begins"
     },
     objectives: [
       {
-        id: 'm20_drive_city_hall',
+        id: 'm20_drive_overlook',
         type: ObjectiveType.DRIVE_TO,
-        description: "Drive to Vespera City Hall Memorial Plaza",
-        targetPosition: cityHallPos.clone(),
-        targetDistance: 22.0,
+        description: "Meet Lena Voss at the Coastal Pier Overlook (No Combat)",
+        targetPosition: overlookPos.clone(),
+        targetDistance: 20.0,
         isCompleted: false
       },
       {
-        id: 'm20_confront_harlan',
+        id: 'm20_talk_lena',
+        type: ObjectiveType.TALK_TO,
+        description: "Reunite with Lena Voss on the boardwalk [F]",
+        targetEntityId: 'lena_voss',
+        targetPosition: lenaPos.clone(),
+        targetDistance: 6.0,
+        isCompleted: false
+      },
+      {
+        id: 'm20_discuss_ledger',
         type: ObjectiveType.INVESTIGATE,
-        description: "Confront Chief Harlan on the City Hall steps [E]",
-        targetPosition: podiumPos.clone(),
+        description: "Discuss why she ran, Adrian, and the Black Ledger [E]",
+        targetPosition: lenaPos.clone(),
         targetDistance: 6.5,
         isCompleted: false
       },
       {
-        id: 'm20_final_choice',
-        type: ObjectiveType.INVESTIGATE,
-        description: "Decide Vespera's fate: [1] Tribunal | [2] Full Leak | [3] Walk Away",
-        targetPosition: podiumPos.clone(),
-        targetDistance: 7.0,
-        isCompleted: false
-      },
-      {
-        id: 'm20_inspect_finale_epilogue',
-        type: ObjectiveType.INVESTIGATE,
-        description: "Read the final Vespera Chronicle epilogue [E]",
-        targetPosition: podiumPos.clone(),
-        targetDistance: 7.0,
-        isCompleted: false
-      },
-      {
-        id: 'm20_final_walk',
+        id: 'm20_leave_overlook',
         type: ObjectiveType.GO_TO,
-        description: "Step into the dawn down Central Avenue",
-        targetPosition: new THREE.Vector3(cityHallPos.x, 0, cityHallPos.z + 24),
-        targetDistance: 8.0,
+        description: "Walk back to the pier entrance with Lena's trust",
+        targetPosition: new THREE.Vector3(overlookPos.x - 15, 0, overlookPos.z + 20),
+        targetDistance: 10.0,
         isCompleted: false
       }
     ]
