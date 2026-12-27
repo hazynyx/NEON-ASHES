@@ -523,6 +523,46 @@ export class NPCManager {
     });
     this.npcs.push(lenaVoss);
 
+    // 6. Story NPC: Damien Cross at Silver Coast Docks Hangar (Act V — M19)
+    const damienCross = new NPC(this.scene, {
+      id: 'damien_cross',
+      name: 'Damien Cross',
+      isStoryNPC: true,
+      position: new THREE.Vector3(118, 0, 140),
+      heading: Math.PI / 2,
+      dialogue: [
+        {
+          speaker: 'DAMIEN CROSS',
+          text: "Impressive, Voss. Most people don't make it past my Redwater cleanup crews."
+        },
+        {
+          speaker: 'KALEB',
+          text: "You signed off on my father's murder. Hand over the master keycard."
+        }
+      ]
+    });
+    this.npcs.push(damienCross);
+
+    // 7. Story NPC: Chief M. Harlan at Vespera City Hall Plaza (Act V Finale — M20)
+    const chiefHarlan = new NPC(this.scene, {
+      id: 'chief_harlan',
+      name: 'Chief M. Harlan',
+      isStoryNPC: true,
+      position: new THREE.Vector3(0, 0, -92),
+      heading: Math.PI,
+      dialogue: [
+        {
+          speaker: 'CHIEF HARLAN',
+          text: "Every camera in Aurelia is pointed at these steps, Voss. Choose your next move carefully."
+        },
+        {
+          speaker: 'KALEB',
+          text: "I didn't come here to cut a deal. I came here to finish what Adrian started."
+        }
+      ]
+    });
+    this.npcs.push(chiefHarlan);
+
     // 3. Ambient Pedestrians around Eastline sidewalks
     const pedestrianSpawns = [
       { pos: new THREE.Vector3(38, 0, -15), heading: 0 },
