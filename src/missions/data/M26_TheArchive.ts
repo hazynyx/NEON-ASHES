@@ -32,6 +32,14 @@ export function createMission26Data(
         isCompleted: false
       },
       {
+        id: 'm26_inspect_blueprint',
+        type: ObjectiveType.INVESTIGATE,
+        description: "Review the North Heights Capital Tower heist blueprint [E]",
+        targetPosition: noraPos.clone(),
+        targetDistance: 7.5,
+        isCompleted: false
+      },
+      {
         id: 'm26_choose_prep',
         type: ObjectiveType.INVESTIGATE,
         description: "Pick approach: [1] Nora Hack | [2] Ward Support | [3] Direct Assault",
