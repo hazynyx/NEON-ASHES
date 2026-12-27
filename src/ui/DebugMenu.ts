@@ -36,6 +36,7 @@ import { createSideMissionJ02Data } from '../missions/data/J02_TheDebt.ts';
 import { createSideMissionMA01Data } from '../missions/data/MA01_ProtectTheSource.ts';
 import { createSideMissionMA02Data } from '../missions/data/MA02_OffTheRecord.ts';
 import { createSideMissionMA03Data } from '../missions/data/MA03_DeadAir.ts';
+import { createSideMissionMA04Data } from '../missions/data/MA04_MorningEdition.ts';
 import { createSideMissionW01Data } from '../missions/data/W01_DeadDrop.ts';
 import { createSideMissionJ03Data } from '../missions/data/J03_BadCustomers.ts';
 import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
@@ -1240,6 +1241,21 @@ export class DebugMenu {
           { id: 'ma03_inspect_calllist', label: '4. Inspect Burner Threat Log', warpPos: new THREE.Vector3(130, 0, 55), heading: 0 },
           { id: 'ma03_return_mara', label: '5. Return Log to Mara', warpPos: new THREE.Vector3(50, 0, 38), heading: 0 },
           { id: 'ma03_ethics_choice', label: '6. [1]Shield [2]Full Name', warpPos: new THREE.Vector3(50, 0, 38), heading: 0 }
+        ]
+      },
+      MA04: {
+        id: 'MA04',
+        name: 'MORNING EDITION (Side // Mara 04 FINALE)',
+        createData: (g) => {
+          g.ma04SecuritySpawned = false;
+          return createSideMissionMA04Data(g.world.southsideDinerPos, g.world.cityHallPos, g.world.cityHallPodiumPos);
+        },
+        stages: [
+          { id: 'ma04_talk_mara', label: '1. Meet Mara at Diner', warpPos: new THREE.Vector3(50, 0, 38), heading: 0 },
+          { id: 'ma04_goto_plaza', label: '2. Escort to City Hall Plaza', warpPos: new THREE.Vector3(0, 0, -76), heading: 0 },
+          { id: 'ma04_clear_security', label: '3. Clear Thorne Security', warpPos: new THREE.Vector3(0, 0, -78), heading: 0, setup: (g) => { g.ma04SecuritySpawned = false; } },
+          { id: 'ma04_publish_edition', label: '4. Publish Morning Edition', warpPos: new THREE.Vector3(0, 0, -89), heading: 0 },
+          { id: 'ma04_return_mara', label: '5. Debrief Mara Vale', warpPos: new THREE.Vector3(50, 0, 38), heading: 0 }
         ]
       },
       W01: {
