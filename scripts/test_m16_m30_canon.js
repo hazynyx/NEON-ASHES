@@ -152,10 +152,15 @@ async function run() {
   await pressKey(page, 'KeyE'); await advanceDialogue(page);
   assert(await page.evaluate(() => window.game.missionMgr.completedMissions.has('M22')), 'M22 THE CLEANUP completed');
 
+  // Verify Vincent Drake NPC spawned
+  assert(await page.evaluate(() => window.game.npcMgr.npcs.some(n => n.data.id === 'vincent_drake')), 'Vincent Drake 3D NPC is spawned');
+
   // M23: BROKEN ALLIANCES
   await page.evaluate(() => { window.game.hud.dismissMissionResult(); window.game.debugMenu.warpToMission('M23', 0); });
-  await tp(page, -70, -172, 0); await pressKey(page, 'KeyE'); await advanceDialogue(page);
-  await pressKey(page, 'Digit3'); // Pretend & Betray
+  await tp(page, -70, -172, 0);
+  await page.screenshot({ path: path.join(screenshotDir, 'm23_vincent_drake.png') });
+  await pressKey(page, 'KeyE'); await advanceDialogue(page);
+  await pressKey(page, 'Digit3'); await advanceDialogue(page); // Pretend & Betray reaction scene
   await tp(page, -70, -80, Math.PI);
   assert(await page.evaluate(() => window.game.m23DrakeDeal === 'betray' && window.game.missionMgr.completedMissions.has('M23')), 'M23 completed with Drake deal=betray');
 
@@ -178,14 +183,15 @@ async function run() {
   // M26: THE ARCHIVE
   await page.evaluate(() => { window.game.hud.dismissMissionResult(); window.game.debugMenu.warpToMission('M26', 0); });
   await tp(page, -121, 14, Math.PI / 2); await pressKey(page, 'KeyF'); await advanceDialogue(page);
-  await pressKey(page, 'Digit1'); // Nora Hack
+  await pressKey(page, 'Digit1'); await advanceDialogue(page); // Nora Hack reaction scene
   assert(await page.evaluate(() => window.game.m26PrepApproach === 'hack' && window.game.missionMgr.completedMissions.has('M26')), 'M26 completed with prep=hack');
 
   // M27: CITY OF SECRETS
   await page.evaluate(() => { window.game.hud.dismissMissionResult(); window.game.debugMenu.warpToMission('M27', 0); });
   await tp(page, -100, -142, 0); await killAllEnemies(page);
   await tp(page, -100, -150, 0); await pressKey(page, 'KeyE');
-  assert(await page.evaluate(() => window.game.hud.isEvidenceOpen), 'M27 final evidence modal opened');
+  assert(await page.evaluate(() => window.game.hud.isEvidenceOpen), 'M27 bespoke archive core modal opened');
+  await page.screenshot({ path: path.join(screenshotDir, 'm27_archive_core.png') });
   await closeModal(page);
   await tp(page, -100, -40, Math.PI);
   assert(await page.evaluate(() => window.game.missionMgr.completedMissions.has('M27')), 'M27 completed');
@@ -195,7 +201,7 @@ async function run() {
   await tp(page, 102, 140, -Math.PI / 2); await pressKey(page, 'KeyE');
   await killAllEnemies(page);
   await tp(page, 114, 140, -Math.PI / 2); await pressKey(page, 'KeyE'); await advanceDialogue(page);
-  await pressKey(page, 'Digit2'); // Expose Cross
+  await pressKey(page, 'Digit2'); await advanceDialogue(page); // Expose Cross reaction scene
   await pressKey(page, 'KeyE');
   assert(await page.evaluate(() => window.game.hud.isEvidenceOpen), 'M28 master keycard modal opened');
   await closeModal(page);
@@ -204,7 +210,7 @@ async function run() {
   // M29: THE LEDGER
   await page.evaluate(() => { window.game.hud.dismissMissionResult(); window.game.debugMenu.warpToMission('M29', 0); });
   await tp(page, 0, -89, 0); await pressKey(page, 'KeyE'); await advanceDialogue(page);
-  await pressKey(page, 'Digit2'); // Selected disclosure
+  await pressKey(page, 'Digit2'); await advanceDialogue(page); // Selected disclosure reaction scene
   assert(await page.evaluate(() => window.game.m29LedgerChoice === 'selected' && window.game.ledgerIntegrity === 'filtered' && window.game.missionMgr.completedMissions.has('M29')), 'M29 completed (Ledger=selected/filtered)');
 
   // M30: LAST LIGHT (TRUE 30-MISSION FINALE)
