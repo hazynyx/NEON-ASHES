@@ -63,6 +63,10 @@ export class NPC {
       this.buildCrossMesh();
       return;
     }
+    if (this.data.id === 'chief_harlan') {
+      this.buildHarlanMesh();
+      return;
+    }
 
     const skinMat = new THREE.MeshStandardMaterial({ color: 0xd2a078 });
     const clothesColors = [0x334155, 0x475569, 0x64748b, 0x1e293b, 0x581c87];
@@ -415,6 +419,150 @@ export class NPC {
     this.mesh.add(rightLeg);
   }
 
+  private buildHarlanMesh(): void {
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xc9a082, roughness: 0.75 });
+    const navyMat = new THREE.MeshStandardMaterial({ color: 0x0b1628, roughness: 0.52, metalness: 0.15 }); // VCPD dress navy
+    const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x020617, roughness: 0.3, metalness: 0.45 }); // Glossy visor & oxfords
+    const shirtMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.5 });
+    const tieMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.9, roughness: 0.2 }); // Command brass
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.7 }); // Silver-grey sides
+    const ribbonRed = new THREE.MeshBasicMaterial({ color: 0xdc2626 });
+    const ribbonBlue = new THREE.MeshBasicMaterial({ color: 0x2563eb });
+
+    // Dress tunic torso
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.76, 0.3), navyMat);
+    torso.position.y = 1.12;
+    torso.castShadow = true;
+    this.mesh.add(torso);
+
+    // Lower tunic skirt / waist belt
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.08, 0.32), darkTrimMat);
+    belt.position.y = 0.76;
+    this.mesh.add(belt);
+    const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.07, 0.04), goldMat);
+    buckle.position.set(0, 0.76, 0.17);
+    this.mesh.add(buckle);
+
+    // White shirt collar & dark dress tie
+    const shirtV = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 0.05), shirtMat);
+    shirtV.position.set(0, 1.38, 0.16);
+    this.mesh.add(shirtV);
+    const tie = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.26, 0.04), tieMat);
+    tie.position.set(0, 1.29, 0.18);
+    this.mesh.add(tie);
+
+    // Gold shoulder epaulettes (Chief 4-star command bars)
+    const epauletteGeo = new THREE.BoxGeometry(0.18, 0.05, 0.14);
+    const leftEp = new THREE.Mesh(epauletteGeo, goldMat);
+    leftEp.position.set(-0.24, 1.5, 0);
+    this.mesh.add(leftEp);
+    const rightEp = new THREE.Mesh(epauletteGeo, goldMat);
+    rightEp.position.set(0.24, 1.5, 0);
+    this.mesh.add(rightEp);
+
+    // Gold Chief Shield Badge (left chest) & service ribbons (right chest)
+    const badge = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.11, 0.03), goldMat);
+    badge.position.set(-0.17, 1.3, 0.16);
+    this.mesh.add(badge);
+    const r1 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.035, 0.025), ribbonBlue);
+    r1.position.set(0.16, 1.33, 0.16);
+    this.mesh.add(r1);
+    const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.035, 0.025), ribbonRed);
+    r2.position.set(0.16, 1.29, 0.16);
+    this.mesh.add(r2);
+
+    // Double-breasted brass buttons
+    const btnGeo = new THREE.BoxGeometry(0.035, 0.035, 0.03);
+    for (const bx of [-0.09, 0.09]) {
+      for (const by of [1.12, 0.96]) {
+        const btn = new THREE.Mesh(btnGeo, goldMat);
+        btn.position.set(bx, by, 0.16);
+        this.mesh.add(btn);
+      }
+    }
+
+    // Head & silver temples
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.28, 0.26), skinMat);
+    head.position.y = 1.65;
+    head.castShadow = true;
+    this.mesh.add(head);
+
+    const sideHairGeo = new THREE.BoxGeometry(0.05, 0.12, 0.22);
+    const leftHair = new THREE.Mesh(sideHairGeo, hairMat);
+    leftHair.position.set(-0.14, 1.68, -0.02);
+    this.mesh.add(leftHair);
+    const rightHair = new THREE.Mesh(sideHairGeo, hairMat);
+    rightHair.position.set(0.14, 1.68, -0.02);
+    this.mesh.add(rightHair);
+
+    // Peaked police-chief cap (crown + gold braid band + crest + glossy visor)
+    const capCrown = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.32), navyMat);
+    capCrown.position.set(0, 1.84, 0.01);
+    this.mesh.add(capCrown);
+    const capBand = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.05, 0.31), goldMat);
+    capBand.position.set(0, 1.77, 0);
+    this.mesh.add(capBand);
+    const capCrest = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.08, 0.03), goldMat);
+    capCrest.position.set(0, 1.84, 0.175);
+    this.mesh.add(capCrest);
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.025, 0.16), darkTrimMat);
+    visor.position.set(0, 1.755, 0.2);
+    this.mesh.add(visor);
+
+    // Arms with gold cuff stripes
+    const armGeo = new THREE.BoxGeometry(0.17, 0.6, 0.17);
+    this.leftArm = new THREE.Group();
+    this.leftArm.position.set(-0.37, 1.4, 0);
+    const la = new THREE.Mesh(armGeo, navyMat);
+    la.position.y = -0.28;
+    la.castShadow = true;
+    this.leftArm.add(la);
+    const lc = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 0.18), goldMat);
+    lc.position.y = -0.5;
+    this.leftArm.add(lc);
+    this.mesh.add(this.leftArm);
+
+    this.rightArm = new THREE.Group();
+    this.rightArm.position.set(0.37, 1.4, 0);
+    const ra = new THREE.Mesh(armGeo, navyMat);
+    ra.position.y = -0.28;
+    ra.castShadow = true;
+    this.rightArm.add(ra);
+    const rc = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 0.18), goldMat);
+    rc.position.y = -0.5;
+    this.rightArm.add(rc);
+    this.mesh.add(this.rightArm);
+
+    // Trousers with subtle gold command stripe & polished shoes
+    const legGeo = new THREE.BoxGeometry(0.2, 0.68, 0.22);
+    this.leftLeg = new THREE.Group();
+    this.leftLeg.position.set(-0.14, 0.68, 0);
+    const ll = new THREE.Mesh(legGeo, navyMat);
+    ll.position.y = -0.34;
+    this.leftLeg.add(ll);
+    const ls = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.66, 0.04), goldMat);
+    ls.position.set(-0.105, -0.34, 0);
+    this.leftLeg.add(ls);
+    const lShoe = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.11, 0.26), darkTrimMat);
+    lShoe.position.set(0, -0.66, 0.04);
+    this.leftLeg.add(lShoe);
+    this.mesh.add(this.leftLeg);
+
+    this.rightLeg = new THREE.Group();
+    this.rightLeg.position.set(0.14, 0.68, 0);
+    const rl = new THREE.Mesh(legGeo, navyMat);
+    rl.position.y = -0.34;
+    this.rightLeg.add(rl);
+    const rs = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.66, 0.04), goldMat);
+    rs.position.set(0.105, -0.34, 0);
+    this.rightLeg.add(rs);
+    const rShoe = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.11, 0.26), darkTrimMat);
+    rShoe.position.set(0, -0.66, 0.04);
+    this.rightLeg.add(rShoe);
+    this.mesh.add(this.rightLeg);
+  }
+
   private buildWardMesh(): void {
     const skinMat = new THREE.MeshStandardMaterial({ color: 0xd2a078, roughness: 0.8 });
     const coatMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7, metalness: 0.1 }); // Noir dark navy overcoat
@@ -745,7 +893,7 @@ export class NPCManager {
     });
     this.npcs.push(damienCross);
 
-    // 7. Story NPC: Chief M. Harlan at Vespera City Hall Plaza (Act V Finale — M20)
+    // 7. Story NPC: Chief M. Harlan at Vespera City Hall Plaza (Act V Grand Finale — M30)
     const chiefHarlan = new NPC(this.scene, {
       id: 'chief_harlan',
       name: 'Chief M. Harlan',
