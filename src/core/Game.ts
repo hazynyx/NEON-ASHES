@@ -1230,11 +1230,14 @@ export class Game {
       }
     }
 
-    // NPC conversation (yield to M30's bespoke [E] Harlan confrontation prompt)
+    // NPC conversation (yield to M28/M30 bespoke [E] confrontation prompts)
+    const activeMid = this.missionMgr.currentMission?.id;
+    const nearbyId = this.npcMgr.nearbyNPC?.data.id;
     if (
       this.npcMgr.nearbyNPC &&
       this.npcMgr.nearbyNPC.data.isStoryNPC &&
-      !(this.missionMgr.currentMission?.id === 'M30' && this.npcMgr.nearbyNPC.data.id === 'chief_harlan')
+      !(activeMid === 'M30' && nearbyId === 'chief_harlan') &&
+      !(activeMid === 'M28' && nearbyId === 'damien_cross')
     ) {
       return { text: `Talk to ${this.npcMgr.nearbyNPC.data.name}`, key: 'F' };
     }
