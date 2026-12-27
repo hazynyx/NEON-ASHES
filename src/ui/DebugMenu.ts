@@ -1093,7 +1093,8 @@ export class DebugMenu {
         stages: [
           { id: 'm25_return_garage', label: "1. Return to Adrian's Garage", warpPos: new THREE.Vector3(-60, 0, 74), heading: Math.PI },
           { id: 'm25_search_workbench', label: '2. Search Workbench', warpPos: new THREE.Vector3(-56, 0, 69), heading: Math.PI },
-          { id: 'm25_listen_recording', label: "3. Play Adrian's Recording", warpPos: new THREE.Vector3(-56, 0, 69), heading: Math.PI }
+          { id: 'm25_listen_recording', label: "3. Play Adrian's Recording", warpPos: new THREE.Vector3(-56, 0, 69), heading: Math.PI },
+          { id: 'm25_leave_garage', label: '4. Step Onto Southside Avenue', warpPos: new THREE.Vector3(-60, 0, 78), heading: Math.PI }
         ]
       },
       M26: {
