@@ -40,6 +40,9 @@ import { createMission20Data } from '../missions/data/M20_LastLight.ts';
 import { createSideMissionJ02Data } from '../missions/data/J02_TheDebt.ts';
 import { createSideMissionMA01Data } from '../missions/data/MA01_ProtectTheSource.ts';
 import { createSideMissionW01Data } from '../missions/data/W01_DeadDrop.ts';
+import { createSideMissionJ03Data } from '../missions/data/J03_BadCustomers.ts';
+import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
+import { createSideMissionN01Data } from '../missions/data/N01_GhostHardware.ts';
 import { PoliceManager } from '../police/PoliceAI.ts';
 import { DestinationMarker } from '../world/DestinationMarker.ts';
 import { NarrationManager } from '../audio/NarrationManager.ts';
@@ -134,6 +137,13 @@ export class Game {
   // Side Mission Arc Flags (J02, MA01, W01)
   public j02CollectorsSpawned: boolean = false;
   public ma01SweepersSpawned: boolean = false;
+
+  // Jonah Arc Finale & Nora Kess Arc Flags (J03, J04, N01)
+  public j03ExtortionistsSpawned: boolean = false;
+  public jonahLeaves: boolean = false;
+  public jonahArcComplete: boolean = false;
+  public n01SweepersSpawned: boolean = false;
+  public noraTrustsKaleb: boolean = false;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -865,6 +875,22 @@ export class Game {
           this.world.detectiveWardPos,
           this.world.pier19Pos
         );
+      case 'J03':
+        return createSideMissionJ03Data(
+          this.world.adrianGaragePos,
+          new THREE.Vector3(-56, 0, 67)
+        );
+      case 'J04':
+        return createSideMissionJ04Data(
+          this.world.overlookPos,
+          new THREE.Vector3(-56, 0, 67)
+        );
+      case 'N01':
+        return createSideMissionN01Data(
+          this.world.noraLoftPos,
+          this.world.noraPos,
+          this.world.vssDropPos
+        );
       default:
         return null;
     }
@@ -1499,6 +1525,28 @@ export class Game {
           return { text: "Talk to Detective Ward", key: 'F' };
         } else if (currentObj.id === 'w01_collect_drop' && this.player.position.distanceTo(this.world.pier19Pos) < 6.5) {
           return { text: "Recover IA Dead-Drop Briefcase", key: 'E' };
+        }
+      } else if (mId === 'J03') {
+        const jonahPos = new THREE.Vector3(-56, 0, 67);
+        if ((currentObj.id === 'j03_talk_jonah' || currentObj.id === 'j03_debrief_jonah') && this.player.position.distanceTo(jonahPos) < 6.0) {
+          return { text: "Talk to Jonah Reyes", key: 'F' };
+        } else if (currentObj.id === 'j03_inspect_invoice' && this.player.position.distanceTo(jonahPos) < 6.5) {
+          return { text: "Inspect Extortion Invoice", key: 'E' };
+        }
+      } else if (mId === 'J04') {
+        const jonahPos = new THREE.Vector3(-56, 0, 67);
+        if (currentObj.id === 'j04_talk_jonah' && this.player.position.distanceTo(jonahPos) < 6.0) {
+          return { text: "Talk to Jonah Reyes", key: 'F' };
+        } else if (currentObj.id === 'j04_decide_jonah' && this.player.position.distanceTo(this.world.overlookPos) < 12.0) {
+          return { text: "[1] Stay & Rebuild | [2] Leave Vespera", key: '1-2' };
+        }
+      } else if (mId === 'N01') {
+        if ((currentObj.id === 'n01_talk_nora' || currentObj.id === 'n01_return_nora') && this.player.position.distanceTo(this.world.noraPos) < 6.5) {
+          return { text: "Talk to Nora Kess", key: 'F' };
+        } else if (currentObj.id === 'n01_recover_transceiver' && this.player.position.distanceTo(this.world.vssDropPos) < 6.0) {
+          return { text: "Recover Encrypted Transceiver", key: 'E' };
+        } else if (currentObj.id === 'n01_inspect_manifest' && this.player.position.distanceTo(this.world.noraPos) < 6.5) {
+          return { text: "Inspect VSS Node Manifest", key: 'E' };
         }
       }
     }
@@ -3471,6 +3519,152 @@ export class Game {
         this.missionMgr.advanceObjective();
       }
     }
+
+    // ==========================================
+    // Side Mission J03: BAD CUSTOMERS (Jonah Arc)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'J03') {
+      const jonahPos = new THREE.Vector3(-56, 0, 67);
+      if (currentObj.id === 'j03_talk_jonah' && this.player.position.distanceTo(jonahPos) < 6.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.j03ExtortionistsSpawned = false;
+        this.dialogueMgr.startDialogue([
+          { speaker: 'JONAH REYES', text: "Three guys in tow-truck jackets just pulled up with crowbars saying I missed a 'bay retainer'." },
+          { speaker: 'KALEB', text: "Nobody's shaking down Adrian's shop. Get behind the bench." }
+        ], () => {
+          this.spawnJ03Extortionists();
+          this.missionMgr.advanceObjective();
+        });
+      } else if (currentObj.id === 'j03_clear_extortionists') {
+        if (!this.j03ExtortionistsSpawned) {
+          this.spawnJ03Extortionists();
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'j03_inspect_invoice' && this.player.position.distanceTo(jonahPos) < 6.5 && this.input.isKeyPressed('KeyE')) {
+        this.input.consumeKey('KeyE');
+        this.audio.playUIClick();
+        this.input.exitPointerLock();
+        this.hud.showEvidence('j03_extortion_invoice', () => {
+          this.input.requestPointerLock();
+          this.missionMgr.advanceObjective();
+        });
+      } else if (currentObj.id === 'j03_debrief_jonah' && this.player.position.distanceTo(jonahPos) < 6.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.dialogueMgr.startDialogue([
+          { speaker: 'JONAH REYES', text: "Harborline Towing... same shell outfit Adrian warned me about two years ago." },
+          { speaker: 'JONAH REYES', text: "Maybe it's time I stop pretending this garage is still safe. Meet me at the pier overlook when you have a minute." }
+        ], () => this.missionMgr.advanceObjective());
+      }
+    }
+
+    // ==========================================
+    // Side Mission J04: FAMILY (Jonah Arc Finale)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'J04') {
+      const jonahPos = new THREE.Vector3(-56, 0, 67);
+      if (currentObj.id === 'j04_talk_jonah' && this.player.position.distanceTo(jonahPos) < 6.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.dialogueMgr.startDialogue([
+          { speaker: 'JONAH REYES', text: "Got a bag packed in the trunk. Meet me up at the Coastal Pier Overlook — I need to talk this through." },
+          { speaker: 'KALEB', text: "Right behind you." }
+        ], () => this.missionMgr.advanceObjective());
+      } else if (currentObj.id === 'j04_decide_jonah' && this.player.position.distanceTo(this.world.overlookPos) < 12.0) {
+        if (this.input.isKeyPressed('Digit1') || this.input.isKeyPressed('Numpad1')) {
+          this.input.consumeKey('Digit1');
+          this.input.consumeKey('Numpad1');
+          this.audio.playUIClick();
+          this.jonahLeaves = false;
+          this.jonahTrustsKaleb = true;
+          this.jonahArcComplete = true;
+          this.dialogueMgr.startDialogue([
+            { speaker: 'KALEB', text: "Vespera's finally turning around, Jonah. Stay — Adrian's shop deserves a second chapter." },
+            { speaker: 'JONAH REYES', text: "Alright, brother. Somebody's got to keep your brakes honest." }
+          ], () => this.missionMgr.advanceObjective());
+        } else if (this.input.isKeyPressed('Digit2') || this.input.isKeyPressed('Numpad2')) {
+          this.input.consumeKey('Digit2');
+          this.input.consumeKey('Numpad2');
+          this.audio.playUIClick();
+          this.jonahLeaves = true;
+          this.jonahTrustsKaleb = true;
+          this.jonahArcComplete = true;
+          this.dialogueMgr.startDialogue([
+            { speaker: 'KALEB', text: "You already paid enough for my family's ghosts. Take the coastal highway and don't look back." },
+            { speaker: 'JONAH REYES', text: "Save me a coffee out west, Kaleb. Don't burn yourself out here." }
+          ], () => this.missionMgr.advanceObjective());
+        }
+      }
+    }
+
+    // ==========================================
+    // Side Mission N01: GHOST HARDWARE (Nora Kess Arc)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'N01') {
+      if (currentObj.id === 'n01_talk_nora' && this.player.position.distanceTo(this.world.noraPos) < 6.5 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.n01SweepersSpawned = false;
+        this.dialogueMgr.startDialogue([
+          { speaker: 'NORA KESS', text: "A hardware courier ditched my diagnostic transceiver outside the West Industrial VSS compound." },
+          { speaker: 'NORA KESS', text: "Recover it intact. Do not broadcast on open channels." },
+          { speaker: 'KALEB', text: "You always talk like a wiretap's listening?" },
+          { speaker: 'NORA KESS', text: "One always is." }
+        ], () => this.missionMgr.advanceObjective());
+      } else if (currentObj.id === 'n01_recover_transceiver' && this.player.position.distanceTo(this.world.vssDropPos) < 6.0 && this.input.isKeyPressed('KeyE')) {
+        this.input.consumeKey('KeyE');
+        this.audio.playRadioClick();
+        this.spawnN01Sweepers();
+        this.hud.showNotification('TRANSCEIVER ACQUIRED — VSS SWEEPERS INBOUND');
+        this.missionMgr.advanceObjective();
+      } else if (currentObj.id === 'n01_clear_sweepers') {
+        if (!this.n01SweepersSpawned) {
+          this.spawnN01Sweepers();
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'n01_inspect_manifest' && this.player.position.distanceTo(this.world.noraPos) < 6.5 && this.input.isKeyPressed('KeyE')) {
+        this.input.consumeKey('KeyE');
+        this.audio.playUIClick();
+        this.input.exitPointerLock();
+        this.hud.showEvidence('n01_vss_manifest', () => {
+          this.input.requestPointerLock();
+          this.missionMgr.advanceObjective();
+        });
+      } else if (currentObj.id === 'n01_return_nora' && this.player.position.distanceTo(this.world.noraPos) < 8.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.noraTrustsKaleb = true;
+        this.dialogueMgr.startDialogue([
+          { speaker: 'NORA KESS', text: "Clean recovery. These node maps confirm North Heights rerouted every harbor feed without board approval." },
+          { speaker: 'NORA KESS', text: "You're either very capable or very reckless, Voss. Either way — I'll decrypt what you bring me." }
+        ], () => this.missionMgr.advanceObjective());
+      }
+    }
+  }
+
+  private spawnJ03Extortionists(): void {
+    this.j03ExtortionistsSpawned = true;
+    this.enemyMgr.clear();
+    this.enemyMgr.spawnEnemies([
+      new THREE.Vector3(-67, 0, 68),
+      new THREE.Vector3(-59, 0, 74),
+      new THREE.Vector3(-51, 0, 69)
+    ]);
+  }
+
+  private spawnN01Sweepers(): void {
+    this.n01SweepersSpawned = true;
+    this.enemyMgr.clear();
+    const d = this.world.vssDropPos;
+    this.enemyMgr.spawnEnemies([
+      new THREE.Vector3(d.x - 5, 0, d.z + 5),
+      new THREE.Vector3(d.x + 5, 0, d.z + 5)
+    ]);
   }
 
   private spawnM15DirectorateGuards(): void {
