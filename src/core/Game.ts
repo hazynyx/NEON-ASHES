@@ -3578,18 +3578,32 @@ export class Game {
       if (currentObj.id === 'm26_talk_team' && this.player.position.distanceTo(this.world.noraPos) < 7.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
         this.input.consumeKey('KeyF'); this.input.consumeKey('KeyE');
         this.dialogueMgr.startDialogue([
-          { speaker: 'NORA KESS', text: "Lena, Mara, and I mapped the North Heights archive core. How are we going in?" }
+          { speaker: 'NORA KESS', text: "The core index sits inside North Heights Capital Tower. One server room, zero second chances." },
+          { speaker: 'MARA VALE', text: "Once those files hit daylight, Chief Harlan loses his shield overnight." },
+          { speaker: 'LENA VOSS', text: "Choose how we break in, Kaleb. Don't forget what Dad's tape said." }
         ], () => this.missionMgr.advanceObjective());
       } else if (currentObj.id === 'm26_choose_prep' && this.player.position.distanceTo(this.world.noraPos) < 8.0) {
         if (this.input.isKeyPressed('Digit1') || this.input.isKeyPressed('Numpad1')) {
           this.input.consumeKey('Digit1'); this.input.consumeKey('Numpad1');
-          this.m26PrepApproach = 'hack'; this.missionMgr.advanceObjective();
+          this.m26PrepApproach = 'hack';
+          this.dialogueMgr.startDialogue([
+            { speaker: 'NORA KESS', text: "Clean choice. I'll cycle their lobby locks and keep the alarm silent for ninety seconds." },
+            { speaker: 'KALEB', text: "Just give me the green light." }
+          ], () => this.missionMgr.advanceObjective());
         } else if (this.input.isKeyPressed('Digit2') || this.input.isKeyPressed('Numpad2')) {
           this.input.consumeKey('Digit2'); this.input.consumeKey('Numpad2');
-          this.m26PrepApproach = 'ward'; this.missionMgr.advanceObjective();
+          this.m26PrepApproach = 'ward';
+          this.dialogueMgr.startDialogue([
+            { speaker: 'DET. MARCUS WARD (RADIO)', text: "Internal Affairs warrants are queued. I'll pull VCPD backup off the north avenues while you move." },
+            { speaker: 'KALEB', text: "See you on the other side, Ward." }
+          ], () => this.missionMgr.advanceObjective());
         } else if (this.input.isKeyPressed('Digit3') || this.input.isKeyPressed('Numpad3')) {
           this.input.consumeKey('Digit3'); this.input.consumeKey('Numpad3');
-          this.m26PrepApproach = 'assault'; this.missionMgr.advanceObjective();
+          this.m26PrepApproach = 'assault';
+          this.dialogueMgr.startDialogue([
+            { speaker: 'KALEB', text: "No tricks left. We hit the front doors hard before Cross moves the drives." },
+            { speaker: 'NORA KESS', text: "Inefficient. Predictable. Bring extra shells." }
+          ], () => this.missionMgr.advanceObjective());
         }
       }
     }
@@ -3611,7 +3625,7 @@ export class Game {
       } else if (currentObj.id === 'm27_pull_final_evidence' && this.player.position.distanceTo(this.world.crossTerminalPos) < 6.0 && this.input.isKeyPressed('KeyE')) {
         this.input.consumeKey('KeyE');
         this.input.exitPointerLock();
-        this.hud.showEvidence('directorate_kill_order', () => {
+        this.hud.showEvidence('m27_archive_core', () => {
           this.input.requestPointerLock();
           this.missionMgr.advanceObjective();
         });
@@ -3637,18 +3651,31 @@ export class Game {
         this.input.consumeKey('KeyE');
         this.dialogueMgr.startDialogue([
           { speaker: 'DAMIEN CROSS', text: "You think tearing down the system fixes Vespera? We built stability out of wreckage." },
-          { speaker: 'KALEB', text: "You built a cage and called it order. My call now." }
+          { speaker: 'KALEB', text: "You built a cage and called it order. Adrian didn't buy it, and neither do I." },
+          { speaker: 'DAMIEN CROSS', text: "Then prove you're different, Voss. Pull the trigger, leak the name, or use me. Either way, the key is on the desk." }
         ], () => this.missionMgr.advanceObjective());
       } else if (currentObj.id === 'm28_cross_choice' && this.player.position.distanceTo(this.world.crossDeskPos) < 7.0) {
         if (this.input.isKeyPressed('Digit1') || this.input.isKeyPressed('Numpad1')) {
           this.input.consumeKey('Digit1'); this.input.consumeKey('Numpad1');
-          this.m28CrossFate = 'kill'; this.crossAlive = false; this.missionMgr.advanceObjective();
+          this.m28CrossFate = 'kill'; this.crossAlive = false;
+          this.dialogueMgr.startDialogue([
+            { speaker: 'KALEB', text: "You don't walk away from burn orders." },
+            { speaker: 'KALEB (INTERNAL)', text: "Silence fills the hangar. One more ghost I'll have to live with." }
+          ], () => this.missionMgr.advanceObjective());
         } else if (this.input.isKeyPressed('Digit2') || this.input.isKeyPressed('Numpad2')) {
           this.input.consumeKey('Digit2'); this.input.consumeKey('Numpad2');
-          this.m28CrossFate = 'expose'; this.crossAlive = true; this.missionMgr.advanceObjective();
+          this.m28CrossFate = 'expose'; this.crossAlive = true;
+          this.dialogueMgr.startDialogue([
+            { speaker: 'KALEB', text: "No martyrdom. Every contract, every wire, every signature goes public under your real name." },
+            { speaker: 'DAMIEN CROSS', text: "Cold, Voss. You learned something after all." }
+          ], () => this.missionMgr.advanceObjective());
         } else if (this.input.isKeyPressed('Digit3') || this.input.isKeyPressed('Numpad3')) {
           this.input.consumeKey('Digit3'); this.input.consumeKey('Numpad3');
-          this.m28CrossFate = 'leverage'; this.crossAlive = true; this.missionMgr.advanceObjective();
+          this.m28CrossFate = 'leverage'; this.crossAlive = true;
+          this.dialogueMgr.startDialogue([
+            { speaker: 'KALEB', text: "You testify against Harlan and the Directorate board — or every dead-man file drops tonight." },
+            { speaker: 'DAMIEN CROSS', text: "Fine. You've got your leash. Don't expect gratitude." }
+          ], () => this.missionMgr.advanceObjective());
         }
       } else if (currentObj.id === 'm28_take_keycard' && this.player.position.distanceTo(this.world.crossDeskPos) < 7.0 && this.input.isKeyPressed('KeyE')) {
         this.input.consumeKey('KeyE');
@@ -3668,24 +3695,45 @@ export class Game {
       if (currentObj.id === 'm29_open_ledger_choice' && this.player.position.distanceTo(pod) < 7.0 && this.input.isKeyPressed('KeyE')) {
         this.input.consumeKey('KeyE');
         this.dialogueMgr.startDialogue([
-          { speaker: 'MARA VALE', text: "The complete Black Ledger is unlocked. Five ways this ends — decide now." }
+          { speaker: 'MARA VALE', text: "Every page of the Black Ledger is unlocked. The whole city wakes up to whatever you press next." },
+          { speaker: 'LENA VOSS', text: "Whatever you choose, Kaleb — choose it as yourself, not as revenge." }
         ], () => this.missionMgr.advanceObjective());
       } else if (currentObj.id === 'm29_decide_ledger' && this.player.position.distanceTo(pod) < 8.0) {
         if (this.input.isKeyPressed('Digit1') || this.input.isKeyPressed('Numpad1')) {
           this.input.consumeKey('Digit1'); this.input.consumeKey('Numpad1');
-          this.m29LedgerChoice = 'release_all'; this.ledgerIntegrity = 'intact'; this.missionMgr.advanceObjective();
+          this.m29LedgerChoice = 'release_all'; this.ledgerIntegrity = 'intact';
+          this.dialogueMgr.startDialogue([
+            { speaker: 'KALEB', text: "Send everything. No edits, no quiet bargains. Let Vespera see the whole truth." },
+            { speaker: 'MARA VALE', text: "Pushing live to every outlet in Aurelia now." }
+          ], () => this.missionMgr.advanceObjective());
         } else if (this.input.isKeyPressed('Digit2') || this.input.isKeyPressed('Numpad2')) {
           this.input.consumeKey('Digit2'); this.input.consumeKey('Numpad2');
-          this.m29LedgerChoice = 'selected'; this.ledgerIntegrity = 'filtered'; this.missionMgr.advanceObjective();
+          this.m29LedgerChoice = 'selected'; this.ledgerIntegrity = 'filtered';
+          this.dialogueMgr.startDialogue([
+            { speaker: 'KALEB', text: "Pull the innocent bystanders out. The guilty get every page that belongs to them." },
+            { speaker: 'NORA KESS', text: "Filtered cleanly. Collateral shielded." }
+          ], () => this.missionMgr.advanceObjective());
         } else if (this.input.isKeyPressed('Digit3') || this.input.isKeyPressed('Numpad3')) {
           this.input.consumeKey('Digit3'); this.input.consumeKey('Numpad3');
-          this.m29LedgerChoice = 'authorities'; this.ledgerIntegrity = 'intact'; this.missionMgr.advanceObjective();
+          this.m29LedgerChoice = 'authorities'; this.ledgerIntegrity = 'intact';
+          this.dialogueMgr.startDialogue([
+            { speaker: 'KALEB', text: "Ward — seal the chain of custody. Put them in front of a courtroom." },
+            { speaker: 'DET. MARCUS WARD (RADIO)', text: "Federal indictments are signed. Adrian's name goes into the record clean." }
+          ], () => this.missionMgr.advanceObjective());
         } else if (this.input.isKeyPressed('Digit4') || this.input.isKeyPressed('Numpad4')) {
           this.input.consumeKey('Digit4'); this.input.consumeKey('Numpad4');
-          this.m29LedgerChoice = 'sell'; this.ledgerIntegrity = 'sold'; this.missionMgr.advanceObjective();
+          this.m29LedgerChoice = 'sell'; this.ledgerIntegrity = 'sold';
+          this.dialogueMgr.startDialogue([
+            { speaker: 'KALEB', text: "Wire the buyout and lock Lena's new identity. Nobody touches her again." },
+            { speaker: 'LENA VOSS', text: "Kaleb... I don't know if I recognize the price we just paid." }
+          ], () => this.missionMgr.advanceObjective());
         } else if (this.input.isKeyPressed('Digit5') || this.input.isKeyPressed('Numpad5')) {
           this.input.consumeKey('Digit5'); this.input.consumeKey('Numpad5');
-          this.m29LedgerChoice = 'destroy'; this.ledgerIntegrity = 'destroyed'; this.missionMgr.advanceObjective();
+          this.m29LedgerChoice = 'destroy'; this.ledgerIntegrity = 'destroyed';
+          this.dialogueMgr.startDialogue([
+            { speaker: 'KALEB', text: "As long as this ledger exists, someone will kill to hold it. Wipe it." },
+            { speaker: 'LENA VOSS', text: "Dad asked us not to become him. Maybe this is how we finally stop." }
+          ], () => this.missionMgr.advanceObjective());
         }
       }
     }
