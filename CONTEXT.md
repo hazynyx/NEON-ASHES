@@ -11,9 +11,9 @@
 ---
 
 ## 2. CURRENT DEVELOPMENT STATUS
-- **Overall Completion:** 100% (Full 20-mission campaign M01-M20 + Side Mission J01 + Police Pursuit AI, Siren & 4+ Star Helicopter Air Support Complete and Verified).
-- **Current Milestone:** NEON ASHES Campaign Complete (M01-M20 playable, chained, and verified).
-- **Current Focus:** Optional additional side arcs (Mara/Nora/Ward) or final polish.
+- **Overall Completion:** 100% (Full canonical 30-mission campaign M01-M30 + Jonah Arc J01-J04 + Mara MA01 + Nora N01 + Ward W01 + Police Pursuit AI, Siren & 4+ Star Helicopter Air Support Complete and Verified).
+- **Current Milestone:** NEON ASHES Canonical 30-Mission Campaign Complete (M01-M30 playable, chained, and verified).
+- **Current Focus:** Remaining side arcs (Mara MA02-MA04, Nora N02-N04, Ward W02-W04) and polish.
 - **Last Completed:**
   - **Police Pursuit AI & Dual-Tone Siren System (`src/police/PoliceAI.ts`, `src/audio/AudioManager.ts`):**
     - High-performance `PoliceCruiser` pursuit AI with roof aerodynamic red/blue emergency lightbars (alternating 8Hz flash), predictive lead steering, ramming acceleration, and building collision avoidance.
@@ -175,11 +175,21 @@
   - Breach executive lobby & neutralize 3 Directorate operatives [COMPLETE]
   - Access D. Cross's executive terminal & inspect `directorate_kill_order` burn order modal [COMPLETE]
   - Escape North Heights crackdown (>85m, 3-star pursuit) & receive `+$6,000` [COMPLETE]
-- **M16 — Blackout (Act IV):** [COMPLETE] — Silver Coast Relay Substation `(130, 0, 55)`, 3 relay guards, `m16_comms_intercept` modal, escape (>80m, 2★), `+$6,500`.
-- **M17 — Precinct 09 (Act IV):** [COMPLETE] — VCPD Evidence Annex `(-55, 0, -90)`, 3 corrupt officers, `m17_harlan_wiretap` modal, 4★ **Helicopter Air Support** escape (>85m), `+$7,000`.
-- **M18 — Last Stand (Act V):** [COMPLETE] — Defend Adrian's Auto Repair from 4 assassins, Jonah debrief, `m18_cross_coordinates` modal, `+$7,500`.
-- **M19 — Crossing the Line (Act V):** [COMPLETE] — Silver Coast Docks Hangar `(115, 0, 140)`, 4 elite guards, Damien Cross confrontation, `m19_final_keycard` modal, `+$9,000`.
-- **M20 — Last Light (Act V Finale):** [COMPLETE] — Vespera City Hall Memorial Plaza `(0, 0, -95)`, confront Chief Harlan, 3 endings (`[1]` Tribunal / `[2]` Full Leak / `[3]` Walk Away), Vespera Chronicle epilogue modal, `+$15,000`, `campaignComplete=true`.
+- **M16 — Security Breach (Act III):** [COMPLETE] — Silver Coast Relay Substation, VSS patrol, `m16_comms_intercept` spectrogram confirming Lena alive.
+- **M17 — The Message (Act III):** [COMPLETE] — Trace `"Stop looking for me."` with Nora Kess (Kess Signal Loft + Relay), `m17_traced_message` modal.
+- **M18 — Father's File (Act III):** [COMPLETE] — VCPD Precinct 09 Annex, Adrian's sealed police file & wiretaps, 4★ **Helicopter Air Support** escape.
+- **M19 — Burn Notice (Act III Finale):** [COMPLETE] — Adrian's Auto Repair strike team defense, multi-district escape, `highSecurityAlert = true`.
+- **M20 — The Meeting (Act IV Opening):** [COMPLETE] — Coastal Pier Overlook reunion with Lena Voss (**no combat, no chase**, premature campaign end removed).
+- **M21 — Family Business (Act IV):** [COMPLETE] — Adrian's final investigation & hidden letter (`adrian_last_letter`).
+- **M22 — The Cleanup (Act IV):** [COMPLETE] — Protect dynamic ally (`Mara` / `Ward` / `Nora` / `Jonah` based on earlier choices).
+- **M23 — Broken Alliances (Act IV):** [COMPLETE] — Drake 3-way deal (`[1]` Help / `[2]` Refuse / `[3]` Pretend & Betray) at Waterfront Compound.
+- **M24 — The Fall (Act IV):** [COMPLETE] — Redwater ambush, dynamic traitor (`m24Traitor`), Lena disappears again.
+- **M25 — Ashes (Act IV Finale):** [COMPLETE] — Return to Adrian's garage, hidden cassette modal (`m25_adrian_recording`: `"Do not become me."`).
+- **M26 — The Archive (Act V Opening):** [COMPLETE] — Team prep at Kess Signal Loft (`[1]` Nora Hack / `[2]` Ward Support / `[3]` Direct Assault).
+- **M27 — City of Secrets (Act V):** [COMPLETE] — Extract final evidence at North Heights Capital Tower.
+- **M28 — Crossing the Line (Act V):** [COMPLETE] — Confront Damien Cross at Silver Coast Hangar (`[1]` Kill / `[2]` Expose / `[3]` Leverage), `crossAlive`, master keycard.
+- **M29 — The Ledger (Act V):** [COMPLETE] — **5-way archive decision** (`[1]` Release All / `[2]` Selected / `[3]` Authorities / `[4]` Sell / `[5]` Destroy), `ledgerIntegrity`.
+- **M30 — Last Light (Act V Grand Finale):** [COMPLETE] — Vespera City Hall Plaza confrontation with Chief Harlan, 5 tailored *Vespera Chronicle* epilogues, `campaignComplete = true`, `+$20,000`.
 - **Side Mission J01 — Running on Empty (Jonah Arc):** [COMPLETE]
   - Talk to Jonah Reyes outside Adrian's Auto Repair [COMPLETE]
   - Track stolen Metro Sport Coupe to South-West Industrial Chop-Bay `(-125, 0, 85)` [COMPLETE]
@@ -509,6 +519,7 @@
   - `scripts/test_m16_m20_finale.js` passed all assertions (4 new POIs, M16–M20 progression, M17 4★ helicopter dispatch, M20 finale epilogue, `campaignComplete=true`) with 0 page errors.
   - `scripts/test_side_arcs.js` passed all assertions (J02, MA01, W01) with 0 page errors.
   - `scripts/test_jonah_nora_arcs.js` passed all assertions (Kess Signal Loft POI, Nora Kess NPC, J03 extortion invoice modal, J04 Stay/Leave choice, N01 VSS node manifest modal) with 0 page errors.
+  - `scripts/test_m16_m30_canon.js` passed all assertions across canonical M16–M30 (M20 does NOT end campaign, M25 Adrian cassette modal, M28 Cross 3-way verdict, M29 Ledger 5-way decision, M30 Chronicle epilogue & `campaignComplete=true`) with 0 page errors.
   - `npm run build` passes clean (`dist/assets/index-Cm7N4GPt.js`).
 - **Next Task:**
   - Implement helicopter spotlight / air support for 4+ star pursuits.
