@@ -26,6 +26,7 @@ import { createMission07Data } from '../missions/data/M07_OldFriends.ts';
 import { createMission08Data } from '../missions/data/M08_PaperTrail.ts';
 import { createMission09Data } from '../missions/data/M09_NightShift.ts';
 import { createMission10Data } from '../missions/data/M10_Ward.ts';
+import { createMission11Data } from '../missions/data/M11_Broadcast.ts';
 import { PoliceManager } from '../police/PoliceAI.ts';
 import { DestinationMarker } from '../world/DestinationMarker.ts';
 import { NarrationManager } from '../audio/NarrationManager.ts';
@@ -85,6 +86,10 @@ export class Game {
   public wardAlliance: boolean = false;
   public vigilantePath: boolean = false;
   public m10Choice: 'A' | 'B' | null = null;
+
+  // Mission M11: BROADCAST World-State Flags
+  public broadcastLive: boolean = false;
+  public m11SquadSpawned: boolean = false;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -414,19 +419,46 @@ export class Game {
               );
             }, 800);
           } else if (mission.id === 'M10') {
+            const m10Brief = this.wardAlliance
+              ? "Ward is clearing a corridor with IA units, but Drake locked down VBN downtown. Hit the East Ridge relay tower and go live!"
+              : "You're off the grid with VCPD on your tail, Kaleb. Drake blacked out VBN downtown — hijack the East Ridge relay tower before they bury the files!";
             this.narrationMgr.queueNarrations([
               {
                 speaker: 'KALEB (INTERNAL)',
-                text: "Adrian died keeping Lena safe. The truth is out. Tonight, Vespera City belongs to the people.",
+                text: "Adrian died keeping Lena safe. Now the whole city needs to hear it.",
+                delayAfter: 600
+              },
+              {
+                speaker: 'MARA VALE (RADIO)',
+                text: m10Brief,
+                delayAfter: 600
+              }
+            ]);
+            setTimeout(() => {
+              this.m11SquadSpawned = false;
+              this.missionMgr.startMission(
+                createMission11Data(
+                  this.world.vbnStationPos,
+                  this.world.vbnUplinkPos,
+                  this.world.vbnMonitorPos
+                )
+              );
+            }, 800);
+          } else if (mission.id === 'M11') {
+            this.broadcastLive = true;
+            this.narrationMgr.queueNarrations([
+              {
+                speaker: 'KALEB (INTERNAL)',
+                text: "Every screen in Vespera just lit up. Albright and Drake can't buy their way out of this.",
                 delayAfter: 700
               },
               {
                 speaker: 'MARA VALE (RADIO)',
-                text: "The special report is airing on every network. Warrants have been issued for Albright and Drake! Act III Climax Complete!",
+                text: "The broadcast is trending across Aurelia! Warrants are live — get ready for the final showdown!",
                 delayAfter: 600
               }
             ]);
-            this.hud.showNotification('CAMPAIGN ACT III COMPLETE — VESPERA LIBERATED');
+            this.hud.showNotification('M11 COMPLETE — CITYWIDE BROADCAST LIVE');
           }
         });
       });
@@ -571,6 +603,12 @@ export class Game {
         return createMission10Data(
           this.world.railYardPos,
           this.world.detectiveWardPos
+        );
+      case 'M11':
+        return createMission11Data(
+          this.world.vbnStationPos,
+          this.world.vbnUplinkPos,
+          this.world.vbnMonitorPos
         );
       default:
         return null;
@@ -1044,6 +1082,24 @@ export class Game {
       } else if (currentObj.id === 'debrief_mara' && this.missionMgr.currentMission?.id === 'M10') {
         if (this.player.position.distanceTo(this.world.southsideDinerPos) < 6.0) {
           return { text: "Debrief with Mara Vale", key: 'F' };
+        }
+      }
+
+      // Mission M11 specific interaction prompts
+      if (this.missionMgr.currentMission?.id === 'M11') {
+        if (currentObj.id === 'breach_relay_station') {
+          const entryPos = new THREE.Vector3(this.world.vbnStationPos.x - 10, 0, this.world.vbnStationPos.z);
+          if (this.player.position.distanceTo(entryPos) < 5.5) {
+            return { text: "Breach VBN Relay Entrance", key: 'E' };
+          }
+        } else if (currentObj.id === 'patch_uplink_console') {
+          if (this.player.position.distanceTo(this.world.vbnUplinkPos) < 4.5) {
+            return { text: "Patch Mara's Drive into Uplink", key: 'E' };
+          }
+        } else if (currentObj.id === 'inspect_broadcast_signal') {
+          if (this.player.position.distanceTo(this.world.vbnMonitorPos) < 4.5) {
+            return { text: "Verify Broadcast Signal Monitor", key: 'E' };
+          }
         }
       }
     }
@@ -2117,6 +2173,136 @@ export class Game {
         }
       }
     }
+
+    // ==========================================
+    // Mission M11: BROADCAST (VBN East Ridge Relay Takeover)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'M11') {
+      const entryPos = new THREE.Vector3(this.world.vbnStationPos.x - 10, 0, this.world.vbnStationPos.z);
+
+      // Stage 1: breach_relay_station
+      if (currentObj.id === 'breach_relay_station') {
+        if (this.player.position.distanceTo(entryPos) < 5.5 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.audio.playDoorSlam();
+          this.m11SquadSpawned = false;
+          this.dialogueMgr.startDialogue([
+            {
+              speaker: 'KALEB',
+              text: "Relay door's unlocked. The main uplink console is dead ahead."
+            },
+            {
+              speaker: 'MARA VALE (RADIO)',
+              text: "Watch yourself — Drake has jammed downtown feeds, so this East Ridge node is our last shot!"
+            }
+          ], () => {
+            this.missionMgr.advanceObjective(); // Proceeds to patch_uplink_console
+          });
+        }
+      }
+
+      // Stage 2: patch_uplink_console
+      if (currentObj.id === 'patch_uplink_console') {
+        if (this.player.position.distanceTo(this.world.vbnUplinkPos) < 4.5 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.audio.playUIClick();
+          this.audio.playRadioClick();
+
+          const supportLine = this.wardAlliance
+            ? "Det. Ward here — I've queued the IA warrant overlay onto your carrier frequency. Fewer thugs, stay sharp."
+            : "You're running blind on a pirate carrier, Kaleb! Drake's interceptors just triangulated East Ridge!";
+
+          this.dialogueMgr.startDialogue([
+            {
+              speaker: 'KALEB',
+              text: "Encrypted drive plugged in. Bypassing VBN corporate lockout now..."
+            },
+            {
+              speaker: this.wardAlliance ? 'DET. MARCUS WARD (RADIO)' : 'MARA VALE (RADIO)',
+              text: supportLine
+            }
+          ], () => {
+            this.missionMgr.advanceObjective(); // Proceeds to inspect_broadcast_signal
+          });
+        }
+      }
+
+      // Stage 3: inspect_broadcast_signal
+      if (currentObj.id === 'inspect_broadcast_signal') {
+        if (this.player.position.distanceTo(this.world.vbnMonitorPos) < 4.5 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.audio.playUIClick();
+          this.audio.playRadioClick();
+
+          this.input.exitPointerLock();
+          this.hud.showEvidence('vbn_broadcast_signal', () => {
+            this.input.requestPointerLock();
+            this.broadcastLive = true;
+
+            // Spawn Drake's hit squad outside the relay entrance
+            this.spawnM11HitSquad();
+
+            // Escalate wanted level based on M10 cooperation choice
+            const stars = this.wardAlliance ? 1 : 2;
+            this.policeMgr.setWantedLevel(Math.max(this.policeMgr.wantedLevel, stars));
+
+            this.missionMgr.advanceObjective(); // Proceeds to defend_transmission
+
+            this.dialogueMgr.startDialogue([
+              {
+                speaker: 'SYNDICATE ENFORCER',
+                text: "Cut the transmitter! Drake wants everyone inside that relay station dead!"
+              },
+              {
+                speaker: 'KALEB',
+                text: "Signal's locked on air. Just have to keep them off the console!"
+              }
+            ]);
+          });
+        }
+      }
+
+      // Stage 4: defend_transmission
+      if (currentObj.id === 'defend_transmission') {
+        if (!this.m11SquadSpawned) {
+          this.spawnM11HitSquad();
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.audio.playRadioClick();
+          this.dialogueMgr.startDialogue([
+            {
+              speaker: 'MARA VALE (RADIO)',
+              text: "Upload hit 100%! Every newsroom in Vespera just grabbed the feed — get clear of East Ridge!"
+            }
+          ], () => {
+            this.missionMgr.advanceObjective(); // Proceeds to escape_broadcast_zone
+          });
+        }
+      }
+
+      // Stage 5: escape_broadcast_zone
+      if (currentObj.id === 'escape_broadcast_zone') {
+        const distFromStation = this.player.position.distanceTo(this.world.vbnStationPos);
+        if (distFromStation > 85.0) {
+          this.missionMgr.advanceObjective(); // Completes M11!
+        }
+      }
+    }
+  }
+
+  private spawnM11HitSquad(): void {
+    this.m11SquadSpawned = true;
+    this.enemyMgr.clear();
+    const base = this.world.vbnStationPos;
+    const positions: THREE.Vector3[] = [
+      new THREE.Vector3(base.x - 14, 0, base.z - 4),
+      new THREE.Vector3(base.x - 14, 0, base.z + 4)
+    ];
+    // Rogue vigilante path draws an extra Syndicate mercenary
+    if (!this.wardAlliance) {
+      positions.push(new THREE.Vector3(base.x - 18, 0, base.z));
+    }
+    this.enemyMgr.spawnEnemies(positions);
   }
 
   public render(): void {
