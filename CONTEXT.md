@@ -185,6 +185,9 @@
   - Track stolen Metro Sport Coupe to South-West Industrial Chop-Bay `(-125, 0, 85)` [COMPLETE]
   - Neutralize 2 chop-shop guards & secure coupe [COMPLETE]
   - Deliver coupe back to Adrian's Auto Repair & receive `+$1,500` + Jonah loyalty boost [COMPLETE]
+- **Side Mission J02 — The Debt (Jonah Arc):** [COMPLETE] — Clear 2 loan collectors behind Southside Diner, report to Jonah, `+$2,200`.
+- **Side Mission MA01 — Protect the Source (Mara Arc):** [COMPLETE] — Clear 3 Syndicate sweepers at Eastline Rail Yard, confirm with Mara, `+$2,500`.
+- **Side Mission W01 — Dead Drop (Ward Arc):** [COMPLETE] — Recover IA briefcase at Pier 19, evade 2★ Old Harbor patrol (>80m), `+$2,800`.
 
 ---
 
