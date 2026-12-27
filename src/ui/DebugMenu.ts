@@ -1120,9 +1120,10 @@ export class DebugMenu {
         },
         stages: [
           { id: 'm27_drive_tower', label: '1. Infiltrate North Heights', warpPos: new THREE.Vector3(-100, 0, -132), heading: 0 },
-          { id: 'm27_clear_security', label: '2. Clear Archive Security', warpPos: new THREE.Vector3(-100, 0, -142), heading: 0, setup: (g) => { g.m27GuardsSpawned = false; } },
-          { id: 'm27_pull_final_evidence', label: '3. Extract Final Evidence', warpPos: new THREE.Vector3(-100, 0, -150), heading: 0 },
-          { id: 'm27_escape_tower', label: '4. Escape Tower (>80m)', warpPos: new THREE.Vector3(-100, 0, -118), heading: Math.PI }
+          { id: 'm27_execute_entry', label: '2. Execute Entry Plan', warpPos: new THREE.Vector3(-100, 0, -137), heading: 0, setup: (g) => { g.m27GuardsSpawned = false; } },
+          { id: 'm27_clear_security', label: '3. Clear Archive Security', warpPos: new THREE.Vector3(-100, 0, -142), heading: 0, setup: (g) => { g.m27GuardsSpawned = false; } },
+          { id: 'm27_pull_final_evidence', label: '4. Extract Final Evidence', warpPos: new THREE.Vector3(-100, 0, -150), heading: 0 },
+          { id: 'm27_escape_tower', label: '5. Escape Tower (>80m)', warpPos: new THREE.Vector3(-100, 0, -118), heading: Math.PI }
         ]
       },
       M28: {
