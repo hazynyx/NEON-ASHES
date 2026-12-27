@@ -23,6 +23,14 @@ export function createMission27Data(
         isCompleted: false
       },
       {
+        id: 'm27_execute_entry',
+        type: ObjectiveType.ENTER,
+        description: "Execute entry plan at the North Heights lobby [E]",
+        targetPosition: new THREE.Vector3(northHeightsPos.x, 0, northHeightsPos.z + 12),
+        targetDistance: 6.5,
+        isCompleted: false
+      },
+      {
         id: 'm27_clear_security',
         type: ObjectiveType.ELIMINATE,
         description: "Break through Directorate security guarding the archive core",
