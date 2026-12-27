@@ -59,6 +59,10 @@ export class NPC {
       this.buildDrakeMesh();
       return;
     }
+    if (this.data.id === 'damien_cross') {
+      this.buildCrossMesh();
+      return;
+    }
 
     const skinMat = new THREE.MeshStandardMaterial({ color: 0xd2a078 });
     const clothesColors = [0x334155, 0x475569, 0x64748b, 0x1e293b, 0x581c87];
@@ -332,6 +336,82 @@ export class NPC {
 
     const rightLeg = new THREE.Mesh(legGeo, suitMat);
     rightLeg.position.set(0.13, 0.38, 0);
+    this.mesh.add(rightLeg);
+  }
+
+  private buildCrossMesh(): void {
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xc9a084 });
+    const coatMat = new THREE.MeshStandardMaterial({ color: 0x0b0f17, roughness: 0.48, metalness: 0.25 });
+    const turtleneckMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 });
+    const gloveMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.4 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.7 });
+
+    // Long slate-black trench overcoat
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.78, 0.3), coatMat);
+    torso.position.y = 1.08;
+    torso.castShadow = true;
+    this.mesh.add(torso);
+
+    // Lower coat tails
+    const coatTail = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.34, 0.26), coatMat);
+    coatTail.position.y = 0.56;
+    this.mesh.add(coatTail);
+
+    // High turtleneck collar
+    const collar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.22), turtleneckMat);
+    collar.position.set(0, 1.46, 0.02);
+    this.mesh.add(collar);
+
+    // Subtle crimson lapel pin
+    const pin = new THREE.Mesh(
+      new THREE.BoxGeometry(0.05, 0.05, 0.04),
+      new THREE.MeshBasicMaterial({ color: 0xef4444 })
+    );
+    pin.position.set(0.14, 1.3, 0.16);
+    this.mesh.add(pin);
+
+    // Head, dark hair, red glowing earpiece
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.28, 0.26), skinMat);
+    head.position.y = 1.64;
+    head.castShadow = true;
+    this.mesh.add(head);
+
+    const hair = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.12, 0.28), hairMat);
+    hair.position.set(0, 1.78, -0.01);
+    this.mesh.add(hair);
+
+    const earpiece = new THREE.Mesh(
+      new THREE.BoxGeometry(0.05, 0.08, 0.06),
+      new THREE.MeshBasicMaterial({ color: 0xef4444 })
+    );
+    earpiece.position.set(-0.15, 1.64, 0.02);
+    this.mesh.add(earpiece);
+
+    // Arms & leather gloves
+    const armGeo = new THREE.BoxGeometry(0.15, 0.56, 0.15);
+    const leftArm = new THREE.Mesh(armGeo, coatMat);
+    leftArm.position.set(-0.34, 1.08, 0);
+    this.mesh.add(leftArm);
+
+    const rightArm = new THREE.Mesh(armGeo, coatMat);
+    rightArm.position.set(0.34, 1.08, 0.04);
+    this.mesh.add(rightArm);
+
+    const gloveGeo = new THREE.BoxGeometry(0.14, 0.12, 0.14);
+    const lg = new THREE.Mesh(gloveGeo, gloveMat);
+    lg.position.set(-0.34, 0.78, 0);
+    this.mesh.add(lg);
+    const rg = new THREE.Mesh(gloveGeo, gloveMat);
+    rg.position.set(0.34, 0.78, 0.04);
+    this.mesh.add(rg);
+
+    // Trousers
+    const legGeo = new THREE.BoxGeometry(0.19, 0.72, 0.2);
+    const leftLeg = new THREE.Mesh(legGeo, gloveMat);
+    leftLeg.position.set(-0.13, 0.36, 0);
+    this.mesh.add(leftLeg);
+    const rightLeg = new THREE.Mesh(legGeo, gloveMat);
+    rightLeg.position.set(0.13, 0.36, 0);
     this.mesh.add(rightLeg);
   }
 
