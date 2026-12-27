@@ -688,11 +688,12 @@ export class Game {
               this.missionMgr.startMission(createMission25Data(this.world.adrianGaragePos, new THREE.Vector3(-56, 0, 67)));
             }, 800);
           } else if (mission.id === 'M25') {
-            this.setLenaVisible(true);
+            this.stageM26Team(true);
             setTimeout(() => {
               this.missionMgr.startMission(createMission26Data(this.world.noraLoftPos, this.world.noraPos));
             }, 800);
           } else if (mission.id === 'M26') {
+            this.stageM26Team(false);
             setTimeout(() => {
               this.m27GuardsSpawned = false;
               this.missionMgr.startMission(createMission27Data(this.world.northHeightsPos, this.world.crossTerminalPos));
@@ -1598,6 +1599,8 @@ export class Game {
       } else if (mId === 'M26') {
         if (currentObj.id === 'm26_talk_team' && this.player.position.distanceTo(this.world.noraPos) < 7.0) {
           return { text: "Brief Team", key: 'F' };
+        } else if (currentObj.id === 'm26_inspect_blueprint' && this.player.position.distanceTo(this.world.noraPos) < 7.5) {
+          return { text: "Inspect Heist Blueprint", key: 'E' };
         } else if (currentObj.id === 'm26_choose_prep' && this.player.position.distanceTo(this.world.noraPos) < 8.0) {
           return { text: "[1] Nora Hack | [2] Ward | [3] Assault", key: '1-3' };
         }
@@ -3595,15 +3598,26 @@ export class Game {
     if (this.missionMgr.currentMission?.id === 'M26') {
       if (currentObj.id === 'm26_talk_team' && this.player.position.distanceTo(this.world.noraPos) < 7.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
         this.input.consumeKey('KeyF'); this.input.consumeKey('KeyE');
+        this.stageM26Team(true);
         this.dialogueMgr.startDialogue([
-          { speaker: 'NORA KESS', text: "The core index sits inside North Heights Capital Tower. One server room, zero second chances." },
-          { speaker: 'MARA VALE', text: "Once those files hit daylight, Chief Harlan loses his shield overnight." },
-          { speaker: 'LENA VOSS', text: "Choose how we break in, Kaleb. Don't forget what Dad's tape said." }
+          { speaker: 'NORA KESS', text: `Good — everyone's inside. After ${this.m24Traitor} burned Redwater, we stay off public bands.` },
+          { speaker: 'MARA VALE', text: "The complete archive core sits inside North Heights Capital Tower. Once it hits daylight, Chief Harlan loses his shield overnight." },
+          { speaker: 'LENA VOSS', text: "Pull up the blueprint, Kaleb. Don't forget what Dad's tape told us." }
         ], () => this.missionMgr.advanceObjective());
+      } else if (currentObj.id === 'm26_inspect_blueprint' && this.player.position.distanceTo(this.world.noraPos) < 7.5 && this.input.isKeyPressed('KeyE')) {
+        this.input.consumeKey('KeyE');
+        this.audio.playUIClick();
+        this.input.exitPointerLock();
+        this.hud.showEvidence('m26_heist_blueprint', () => {
+          this.input.requestPointerLock();
+          this.missionMgr.advanceObjective();
+        });
       } else if (currentObj.id === 'm26_choose_prep' && this.player.position.distanceTo(this.world.noraPos) < 8.0) {
         if (this.input.isKeyPressed('Digit1') || this.input.isKeyPressed('Numpad1')) {
           this.input.consumeKey('Digit1'); this.input.consumeKey('Numpad1');
           this.m26PrepApproach = 'hack';
+          this.policeMgr.clearWanted();
+          this.hud.showNotification('PREP LOCKED: NORA HACK (SILENT BYPASS)');
           this.dialogueMgr.startDialogue([
             { speaker: 'NORA KESS', text: "Clean choice. I'll cycle their lobby locks and keep the alarm silent for ninety seconds." },
             { speaker: 'KALEB', text: "Just give me the green light." }
@@ -3611,16 +3625,22 @@ export class Game {
         } else if (this.input.isKeyPressed('Digit2') || this.input.isKeyPressed('Numpad2')) {
           this.input.consumeKey('Digit2'); this.input.consumeKey('Numpad2');
           this.m26PrepApproach = 'ward';
+          this.player.health = 100;
+          this.player.ammoReserve += 12;
+          this.hud.showNotification('PREP LOCKED: WARD SUPPORT (HP FULL • +12 PISTOL AMMO)');
           this.dialogueMgr.startDialogue([
-            { speaker: 'DET. MARCUS WARD (RADIO)', text: "Internal Affairs warrants are queued. I'll pull VCPD backup off the north avenues while you move." },
+            { speaker: 'DET. MARCUS WARD (RADIO)', text: "Internal Affairs warrants are queued. Dropped clean vest plates and ammo in your trunk." },
             { speaker: 'KALEB', text: "See you on the other side, Ward." }
           ], () => this.missionMgr.advanceObjective());
         } else if (this.input.isKeyPressed('Digit3') || this.input.isKeyPressed('Numpad3')) {
           this.input.consumeKey('Digit3'); this.input.consumeKey('Numpad3');
           this.m26PrepApproach = 'assault';
+          this.player.hasShotgun = true;
+          this.player.shotgunReserve += 12;
+          this.hud.showNotification('PREP LOCKED: DIRECT ASSAULT (12G SHOTGUN + 12 SHELLS)');
           this.dialogueMgr.startDialogue([
             { speaker: 'KALEB', text: "No tricks left. We hit the front doors hard before Cross moves the drives." },
-            { speaker: 'NORA KESS', text: "Inefficient. Predictable. Bring extra shells." }
+            { speaker: 'NORA KESS', text: "Inefficient. Predictable. Take the 12G from the rack." }
           ], () => this.missionMgr.advanceObjective());
         }
       }
@@ -4127,6 +4147,20 @@ export class Game {
     const lena = this.npcMgr.npcs.find(n => n.data.id === 'lena_voss');
     if (lena) {
       lena.mesh.visible = visible;
+    }
+  }
+
+  public stageM26Team(insideLoft: boolean): void {
+    const lena = this.npcMgr.npcs.find(n => n.data.id === 'lena_voss');
+    const mara = this.npcMgr.npcs.find(n => n.data.id === 'mara_vale');
+    if (lena) {
+      lena.mesh.visible = true;
+      const p = insideLoft ? new THREE.Vector3(-127, 0, 12.2) : this.world.lenaMeetingPos;
+      lena.mesh.position.set(p.x, p.y, p.z);
+    }
+    if (mara) {
+      const p = insideLoft ? new THREE.Vector3(-123, 0, 12.2) : this.world.southsideDinerPos;
+      mara.mesh.position.set(p.x, p.y, p.z);
     }
   }
 
