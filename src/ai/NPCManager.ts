@@ -898,8 +898,8 @@ export class NPCManager {
       id: 'chief_harlan',
       name: 'Chief M. Harlan',
       isStoryNPC: true,
-      position: new THREE.Vector3(0, 0, -92),
-      heading: Math.PI,
+      position: new THREE.Vector3(1.8, 0, -91.2),
+      heading: 0,
       dialogue: [
         {
           speaker: 'CHIEF HARLAN',
