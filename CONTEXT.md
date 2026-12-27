@@ -13,7 +13,7 @@
 ## 2. CURRENT DEVELOPMENT STATUS
 - **Overall Completion:** 100% (Full canonical 30-mission campaign M01-M30 + Jonah Arc J01-J04 + Mara MA01 + Nora N01 + Ward W01 + Police Pursuit AI, Siren & 4+ Star Helicopter Air Support Complete and Verified).
 - **Current Milestone:** NEON ASHES Canonical 30-Mission Campaign Complete (M01-M30 playable, chained, and verified).
-- **Current Focus:** Remaining side arcs (Mara MA02-MA04, Nora N02-N04, Ward W02-W04) and polish.
+- **Current Focus:** M23–M30 deep pass complete; ready for push confirmation or remaining side arcs (`MA02–MA04`, `N02–N04`, `W02–W04`) and visual polish.
 - **Last Completed:**
   - **Police Pursuit AI & Dual-Tone Siren System (`src/police/PoliceAI.ts`, `src/audio/AudioManager.ts`):**
     - High-performance `PoliceCruiser` pursuit AI with roof aerodynamic red/blue emergency lightbars (alternating 8Hz flash), predictive lead steering, ramming acceleration, and building collision avoidance.
@@ -519,7 +519,17 @@
   - `scripts/test_m16_m20_finale.js` passed all assertions (4 new POIs, M16–M20 progression, M17 4★ helicopter dispatch, M20 finale epilogue, `campaignComplete=true`) with 0 page errors.
   - `scripts/test_side_arcs.js` passed all assertions (J02, MA01, W01) with 0 page errors.
   - `scripts/test_jonah_nora_arcs.js` passed all assertions (Kess Signal Loft POI, Nora Kess NPC, J03 extortion invoice modal, J04 Stay/Leave choice, N01 VSS node manifest modal) with 0 page errors.
-  - `scripts/test_m16_m30_canon.js` passed all assertions across canonical M16–M30 (M20 does NOT end campaign, M25 Adrian cassette modal, M28 Cross 3-way verdict, M29 Ledger 5-way decision, M30 Chronicle epilogue & `campaignComplete=true`) with 0 page errors.
-  - `npm run build` passes clean (`dist/assets/index-Cm7N4GPt.js`).
+  - `scripts/test_m16_m30_canon.js` passed all assertions across canonical M16–M30 (M20 does NOT end campaign, Vincent Drake NPC, M25 Adrian cassette modal, M27 bespoke archive core modal, M28 Cross 3-way verdict, M29 Ledger 5-way decision, M30 Chronicle epilogue & `campaignComplete=true`) with 0 page errors.
+  - **M23–M30 Deep Pass (One-Mission-At-A-Time Verification Suites — All 0 Page Errors):**
+    - Custom 3D story NPC meshes added in `src/ai/NPCManager.ts`: `nora_kess` (blazer/teal badge/cyan tablet), `vincent_drake` (tailored suit/crimson tie/silver temples), `damien_cross` (black trench overcoat/turtleneck/crimson pin/red earpiece/gloves), and `chief_harlan` (VCPD navy dress coat/peaked cap/gold epaulettes/shield badge/ribbons/brass buttons, staged beside City Hall podium facing player).
+    - `M23` (`BROKEN ALLIANCES`): Drake canon dialogue + 3 branch reactions.
+    - `M24` (`THE FALL`): `scripts/test_m24_the_fall.js` — 4 traitor leak-log modal variants, 4-enforcer crossfire, 2★ alert, `setLenaVisible(false)`.
+    - `M25` (`ASHES`): `scripts/test_m25_ashes.js` — night lighting (`22.5`), clears wanted, auto-opens garage shutter, polished Adrian cassette modal.
+    - `M26` (`THE ARCHIVE`): `scripts/test_m26_the_archive.js` — `stageM26Team()` at Kess Signal Loft, `m26_heist_blueprint` floorplan, real prep rewards (`hack` clears heat, `ward` full HP + ammo, `assault` shotgun + shells).
+    - `M27` (`CITY OF SECRETS`): `scripts/test_m27_city_of_secrets.js` — branch-scaled guards/wanted (`hack` 1/0★, `ward` 2/1★, `assault` 4/3★) & `m27_archive_core` modal.
+    - `M28` (`CROSSING THE LINE`): `scripts/test_m28_crossing_the_line.js` — custom Cross mesh, `m28_keycard_kill`/`expose`/`leverage` modals, `setCrossVisible(false)` on kill.
+    - `M29` (`THE LEDGER`): `scripts/test_m29_the_ledger.js` — `stageFinalePlazaTeam(true)` at City Hall Plaza, bespoke `m29_ledger_terminal` 5-option modal, `+$50,000` buyout bonus on `[4] Sell`, `wardAlliance=true` on `[3] Authorities`.
+    - `M30` (`LAST LIGHT`): `scripts/test_m30_last_light.js` — custom Chief Harlan dress-uniform mesh (25 parts) beside podium, `M28`+`M29`-reactive 5-line confrontation dialogue, prompt yields to `[E] Face Chief Harlan`, all 5 *Vespera Chronicle* epilogues, `06:45` morning dawn lighting shift, `+$20,000` reward, `campaignComplete=true`.
+  - `npm run build` passes clean (`dist/assets/index-BUTYEcZ7.js`, `1,116.68 kB` / `282.64 kB` gzip).
 - **Next Task:**
-  - Implement helicopter spotlight / air support for 4+ star pursuits.
+  - Wait for user confirmation to push accumulated micro-commits to `origin/main` (without squashing), then continue remaining side arcs (`MA02–MA04`, `N02–N04`, `W02–W04`) or optional visual polish (e.g., M23 Drake camera offset, M28 generic Cross prompt suppression).
