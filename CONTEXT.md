@@ -161,6 +161,11 @@
   - Choose Final Verdict: `[1]` Federal Arrest (Justice) | `[2]` Public Exposure | `[3]` Shadow Buyout [COMPLETE]
   - Inspect tailored Act III Case Closed Epilogue Dossier modal (`act3_epilogue_*`) & receive `+$10,000` [COMPLETE]
 - **M13–M30:** [NOT STARTED]
+- **Side Mission J01 — Running on Empty (Jonah Arc):** [COMPLETE]
+  - Talk to Jonah Reyes outside Adrian's Auto Repair [COMPLETE]
+  - Track stolen Metro Sport Coupe to South-West Industrial Chop-Bay `(-125, 0, 85)` [COMPLETE]
+  - Neutralize 2 chop-shop guards & secure coupe [COMPLETE]
+  - Deliver coupe back to Adrian's Auto Repair & receive `+$1,500` + Jonah loyalty boost [COMPLETE]
 
 ---
 
@@ -472,6 +477,7 @@
   - Police Pursuit AI dispatches cruisers and sirens dynamically across free roam and mission events.
   - `scripts/test_m11_broadcast.js` passed all assertions (POI, debug menu, full 6-stage flow, evidence modal, +$3,500 reward, and M10 A/B branch scaling) with 0 page errors.
   - `scripts/test_m12_showdown.js` passed all assertions (POI, debug menu, full 6-stage flow, Justice verdict epilogue modal, +$10,000 reward, and M10 A/B branch scaling) with 0 page errors.
-  - `npm run build` passes clean (`dist/assets/index-BR5-n73r.js`, 948.23 kB / 243.86 kB gzip).
+  - `scripts/test_j01_side.js` passed all assertions (Chop-Bay POI, Jonah dialogue, 2 chop-shop guards, Metro Coupe spawn, recovery, delivery, +$1,500 reward) with 0 page errors.
+  - `npm run build` passes clean (`dist/assets/index-CvERJO6a.js`, 951.30 kB / 244.83 kB gzip).
 - **Next Task:**
   - Implement helicopter spotlight / air support for 4+ star pursuits.
