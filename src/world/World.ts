@@ -71,6 +71,10 @@ export class World {
   // Side Mission J01: RUNNING ON EMPTY location
   public chopBayPos: THREE.Vector3 = new THREE.Vector3(-125, 0, 85);
 
+  // Mission M13: THE MEETING locations (Act IV — Coastal Pier Overlook)
+  public overlookPos: THREE.Vector3 = new THREE.Vector3(115, 0, -155);
+  public lenaMeetingPos: THREE.Vector3 = new THREE.Vector3(115, 0, -158);
+
   // Warehouse 19 Shutter & Interior
   public warehouseShutterMesh!: THREE.Mesh;
   public warehouseShutterCollider!: THREE.Box3;
@@ -153,7 +157,10 @@ export class World {
     // 17. Build South-West Industrial Chop-Bay (Side J01)
     this.createChopBay();
 
-    // 18. Add Street Furniture & Props (Streetlights, Dumpsters, Hydrants)
+    // 18. Build Coastal Pier Overlook (Act IV M13)
+    this.createCoastalOverlook();
+
+    // 19. Add Street Furniture & Props (Streetlights, Dumpsters, Hydrants)
     this.createStreetProps();
   }
 
@@ -2306,6 +2313,61 @@ export class World {
       name: 'South-West Chop-Bay',
       position: this.chopBayPos.clone(),
       type: 'garage'
+    });
+  }
+
+  private createCoastalOverlook(): void {
+    const pos = this.overlookPos;
+    const deckMat = new THREE.MeshStandardMaterial({ color: 0x3b2f26, roughness: 0.9, metalness: 0.05 });
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x262d36, roughness: 0.7, metalness: 0.45 });
+
+    // Timber boardwalk deck
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(20, 0.5, 36), deckMat);
+    deck.position.set(pos.x, 0.2, pos.z + 8);
+    deck.receiveShadow = true;
+    this.scene.add(deck);
+
+    // Connector road on minimap from East Avenue (100, -120)
+    this.roads.push({ x1: 100, z1: -120, x2: pos.x, z2: pos.z + 18, width: 10 });
+
+    // Subtle guard rails (north & east sides)
+    const northRail = new THREE.Mesh(new THREE.BoxGeometry(20, 1.1, 0.3), railMat);
+    northRail.position.set(pos.x, 0.95, pos.z - 9.8);
+    this.scene.add(northRail);
+    this.colliders.push(new THREE.Box3().setFromObject(northRail));
+
+    const eastRail = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.1, 36), railMat);
+    eastRail.position.set(pos.x + 9.8, 0.95, pos.z + 8);
+    this.scene.add(eastRail);
+    this.colliders.push(new THREE.Box3().setFromObject(eastRail));
+
+    // Wooden bench facing the harbor
+    const bench = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.6, 0.9), deckMat);
+    bench.position.set(pos.x + 4.5, 0.6, pos.z - 2.5);
+    this.scene.add(bench);
+    this.colliders.push(new THREE.Box3().setFromObject(bench));
+
+    // Warm amber pier lantern lamp
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.28, 6.2, 0.28), railMat);
+    post.position.set(pos.x - 4.5, 3.1, pos.z - 6.0);
+    this.scene.add(post);
+
+    const bulb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.42, 10, 10),
+      new THREE.MeshBasicMaterial({ color: 0xfde68a })
+    );
+    bulb.position.set(pos.x - 4.5, 6.3, pos.z - 6.0);
+    this.scene.add(bulb);
+
+    const lantern = new THREE.PointLight(0xf59e0b, 4.5, 28);
+    lantern.position.set(pos.x - 4.5, 6.0, pos.z - 6.0);
+    this.scene.add(lantern);
+
+    this.pois.push({
+      id: 'coastal_overlook',
+      name: 'Coastal Pier Overlook',
+      position: this.overlookPos.clone(),
+      type: 'docks'
     });
   }
 
