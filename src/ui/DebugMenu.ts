@@ -16,6 +16,7 @@ import { createMission12Data } from '../missions/data/M12_Showdown.ts';
 import { createSideMissionJ01Data } from '../missions/data/J01_RunningOnEmpty.ts';
 import { createMission13Data } from '../missions/data/M13_TheMeeting.ts';
 import { createMission14Data } from '../missions/data/M14_RedwaterVault.ts';
+import { createMission15Data } from '../missions/data/M15_NorthHeights.ts';
 
 interface MissionDef {
   id: string;
@@ -866,6 +867,58 @@ export class DebugMenu {
             heading: 0
           }
         ]
+      },
+      M15: {
+        id: 'M15',
+        name: 'NORTH HEIGHTS (Act IV // Directorate HQ)',
+        createData: (g) => {
+          g.m15GuardsSpawned = false;
+          return createMission15Data(
+            g.world.northHeightsPos,
+            g.world.crossTerminalPos
+          );
+        },
+        stages: [
+          {
+            id: 'm15_drive_tower',
+            label: '1. Drive to North Heights Capital Tower',
+            warpPos: new THREE.Vector3(-100, 0, -122),
+            heading: 0
+          },
+          {
+            id: 'm15_enter_lobby',
+            label: '2. Breach Tower Lobby',
+            warpPos: new THREE.Vector3(-100, 0, -137),
+            heading: 0
+          },
+          {
+            id: 'm15_clear_directorate',
+            label: '3. Neutralize Directorate Operatives',
+            warpPos: new THREE.Vector3(-100, 0, -142),
+            heading: 0,
+            setup: (g) => {
+              g.m15GuardsSpawned = false;
+            }
+          },
+          {
+            id: 'm15_confront_cross_terminal',
+            label: '4. Access D. Cross Executive Terminal',
+            warpPos: new THREE.Vector3(-100, 0, -150),
+            heading: 0
+          },
+          {
+            id: 'm15_inspect_directorate_file',
+            label: '5. Inspect Directorate Burn Order',
+            warpPos: new THREE.Vector3(-100, 0, -150),
+            heading: 0
+          },
+          {
+            id: 'm15_escape_north_heights',
+            label: '6. Escape North Heights Crackdown (>85m)',
+            warpPos: new THREE.Vector3(-100, 0, -125),
+            heading: Math.PI
+          }
+        ]
       }
     };
   }
@@ -1013,6 +1066,12 @@ export class DebugMenu {
         category: 'Redwater',
         pos: new THREE.Vector3(0, 0, 130),
         heading: Math.PI
+      },
+      {
+        name: 'North Heights Capital Tower (Act IV M15)',
+        category: 'North Heights',
+        pos: new THREE.Vector3(-100, 0, -134),
+        heading: 0
       }
     ];
   }
