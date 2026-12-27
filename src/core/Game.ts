@@ -29,6 +29,7 @@ import { createMission10Data } from '../missions/data/M10_Ward.ts';
 import { createMission11Data } from '../missions/data/M11_Broadcast.ts';
 import { createMission12Data } from '../missions/data/M12_Showdown.ts';
 import { createSideMissionJ01Data } from '../missions/data/J01_RunningOnEmpty.ts';
+import { createMission13Data } from '../missions/data/M13_TheMeeting.ts';
 import { PoliceManager } from '../police/PoliceAI.ts';
 import { DestinationMarker } from '../world/DestinationMarker.ts';
 import { NarrationManager } from '../audio/NarrationManager.ts';
@@ -100,6 +101,9 @@ export class Game {
   // Side Mission J01: RUNNING ON EMPTY Flags
   public j01ThievesSpawned: boolean = false;
   public j01CoupeSpawned: boolean = false;
+
+  // Mission M13: THE MEETING (Act IV) Flags
+  public lenaReunited: boolean = false;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -481,11 +485,33 @@ export class Game {
             this.narrationMgr.queueNarrations([
               {
                 speaker: 'KALEB (INTERNAL)',
-                text: "Vespera City is quiet for the first time in years. Adrian, Lena... it's finally over.",
+                text: "Vespera City is quiet for the first time in years. Just one voice left to hear.",
+                delayAfter: 600
+              },
+              {
+                speaker: 'LENA VOSS (SMS)',
+                text: "Kaleb. Meet me at the Coastal Pier Overlook east of Old Harbor. Come alone. No guns.",
+                delayAfter: 600
+              }
+            ]);
+            setTimeout(() => {
+              this.missionMgr.startMission(
+                createMission13Data(
+                  this.world.overlookPos,
+                  this.world.lenaMeetingPos
+                )
+              );
+            }, 800);
+          } else if (mission.id === 'M13') {
+            this.lenaReunited = true;
+            this.narrationMgr.queueNarrations([
+              {
+                speaker: 'KALEB (INTERNAL)',
+                text: "A second vault under Redwater Dockyard. Adrian never told us the whole truth.",
                 delayAfter: 700
               }
             ]);
-            this.hud.showNotification('ACT III COMPLETE — ENDGAME FINALE CLEARED');
+            this.hud.showNotification('ACT IV // M13 COMPLETE — LENA REUNITED');
           }
         });
       });
@@ -647,6 +673,11 @@ export class Game {
           new THREE.Vector3(-56, 0, 67),
           this.world.chopBayPos,
           new THREE.Vector3(-60, 0, 66)
+        );
+      case 'M13':
+        return createMission13Data(
+          this.world.overlookPos,
+          this.world.lenaMeetingPos
         );
       default:
         return null;
@@ -1172,6 +1203,23 @@ export class Game {
         } else if (currentObj.id === 'j01_recover_coupe') {
           if (this.player.position.distanceTo(this.world.chopBayPos) < 6.5) {
             return { text: "Hotwire & Secure Jonah's Coupe", key: 'E' };
+          }
+        }
+      }
+
+      // Mission M13 (Act IV: THE MEETING) interaction prompts
+      if (this.missionMgr.currentMission?.id === 'M13') {
+        if (currentObj.id === 'm13_approach_lena') {
+          if (this.player.position.distanceTo(this.world.lenaMeetingPos) < 5.0) {
+            return { text: "Meet Lena Voss", key: 'F' };
+          }
+        } else if (currentObj.id === 'm13_lena_confession') {
+          if (this.player.position.distanceTo(this.world.lenaMeetingPos) < 5.5) {
+            return { text: "Talk to Lena", key: 'E' };
+          }
+        } else if (currentObj.id === 'm13_inspect_lena_letter') {
+          if (this.player.position.distanceTo(this.world.lenaMeetingPos) < 5.5) {
+            return { text: "Read Adrian's Letter", key: 'E' };
           }
         }
       }
@@ -2581,6 +2629,80 @@ export class Game {
           this.jonahTrustsKaleb = true;
           this.hud.showNotification('COUPE SECURED — RETURN TO ADRIAN\'S GARAGE');
           this.missionMgr.advanceObjective();
+        }
+      }
+    }
+
+    // ==========================================
+    // Mission M13: THE MEETING (Act IV — Dialogue & Reunion)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'M13') {
+      const lenaPos = this.world.lenaMeetingPos;
+
+      if (currentObj.id === 'm13_approach_lena') {
+        if (this.player.position.distanceTo(lenaPos) < 5.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+          this.input.consumeKey('KeyF');
+          this.input.consumeKey('KeyE');
+          this.audio.playUIClick();
+          const verdictReaction =
+            this.finalVerdict === 'exposure'
+              ? "I saw the broadcast dump from the safehouse. You burned the whole council down."
+              : this.finalVerdict === 'shadow'
+              ? "So you kept the ledger as leverage... I just hope it keeps us breathing."
+              : "Ward told me you brought the marshals in clean. Dad would've been proud.";
+          this.dialogueMgr.startDialogue([
+            {
+              speaker: 'LENA VOSS',
+              text: "Kaleb... you actually came alone."
+            },
+            {
+              speaker: 'KALEB',
+              text: "Lena. You're alive. Do you have any idea what I went through to find you?"
+            },
+            {
+              speaker: 'LENA VOSS',
+              text: verdictReaction
+            }
+          ], () => {
+            this.missionMgr.advanceObjective();
+          });
+        }
+      }
+
+      if (currentObj.id === 'm13_lena_confession') {
+        if (this.player.position.distanceTo(lenaPos) < 5.5 && (this.input.isKeyPressed('KeyE') || this.input.isKeyPressed('KeyF'))) {
+          this.input.consumeKey('KeyE');
+          this.input.consumeKey('KeyF');
+          this.audio.playUIClick();
+          this.dialogueMgr.startDialogue([
+            {
+              speaker: 'LENA VOSS',
+              text: "I didn't run because I wanted to disappear. Drake's people traced my laptop the night I pulled the Harbor manifests."
+            },
+            {
+              speaker: 'LENA VOSS',
+              text: "Before he died, Dad slipped me a letter. There's a second archive still buried beneath Redwater Dockyard — the people sitting above Albright."
+            },
+            {
+              speaker: 'KALEB',
+              text: "Let me read it."
+            }
+          ], () => {
+            this.missionMgr.advanceObjective();
+          });
+        }
+      }
+
+      if (currentObj.id === 'm13_inspect_lena_letter') {
+        if (this.player.position.distanceTo(lenaPos) < 5.5 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.audio.playUIClick();
+          this.input.exitPointerLock();
+          this.hud.showEvidence('adrian_last_letter', () => {
+            this.input.requestPointerLock();
+            this.lenaReunited = true;
+            this.missionMgr.advanceObjective(); // Proceeds to m13_walk_back
+          });
         }
       }
     }
