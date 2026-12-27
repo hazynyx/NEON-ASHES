@@ -83,6 +83,22 @@ export class World {
   public northHeightsPos: THREE.Vector3 = new THREE.Vector3(-100, 0, -150);
   public crossTerminalPos: THREE.Vector3 = new THREE.Vector3(-100, 0, -153);
 
+  // Mission M16: BLACKOUT locations (Silver Coast Relay Substation)
+  public substationPos: THREE.Vector3 = new THREE.Vector3(130, 0, 55);
+  public commsConsolePos: THREE.Vector3 = new THREE.Vector3(130, 0, 55);
+
+  // Mission M17: PRECINCT 09 locations (VCPD Evidence Annex)
+  public precinctPos: THREE.Vector3 = new THREE.Vector3(-55, 0, -90);
+  public evidenceVaultPos: THREE.Vector3 = new THREE.Vector3(-55, 0, -92);
+
+  // Mission M19: CROSSING THE LINE locations (Silver Coast Hangar)
+  public hangarPos: THREE.Vector3 = new THREE.Vector3(115, 0, 140);
+  public crossDeskPos: THREE.Vector3 = new THREE.Vector3(118, 0, 140);
+
+  // Mission M20: LAST LIGHT locations (Vespera City Hall Memorial Plaza)
+  public cityHallPos: THREE.Vector3 = new THREE.Vector3(0, 0, -95);
+  public cityHallPodiumPos: THREE.Vector3 = new THREE.Vector3(0, 0, -92);
+
   // Warehouse 19 Shutter & Interior
   public warehouseShutterMesh!: THREE.Mesh;
   public warehouseShutterCollider!: THREE.Box3;
@@ -174,7 +190,13 @@ export class World {
     // 20. Build North Heights Capital Tower (Act IV M15)
     this.createNorthHeightsTower();
 
-    // 21. Add Street Furniture & Props (Streetlights, Dumpsters, Hydrants)
+    // 21. Build M16-M20 Campaign Landmarks
+    this.createSilverCoastSubstation();
+    this.createPrecinct09Annex();
+    this.createSilverCoastHangar();
+    this.createCityHallPlaza();
+
+    // 22. Add Street Furniture & Props (Streetlights, Dumpsters, Hydrants)
     this.createStreetProps();
   }
 
@@ -2601,6 +2623,227 @@ export class World {
       id: 'north_heights_tower',
       name: 'North Heights Capital Tower',
       position: this.northHeightsPos.clone(),
+      type: 'office'
+    });
+  }
+
+  private createSilverCoastSubstation(): void {
+    const pos = this.substationPos;
+    const pad = new THREE.Mesh(
+      new THREE.BoxGeometry(24, 0.2, 22),
+      new THREE.MeshStandardMaterial({ color: 0x222933, roughness: 0.9 })
+    );
+    pad.position.set(pos.x, 0.08, pos.z);
+    this.scene.add(pad);
+    this.roads.push({ x1: 100, z1: pos.z, x2: pos.x, z2: pos.z, width: 10 });
+
+    const xfmrMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.75, roughness: 0.4 });
+    [-6, 6].forEach(ox => {
+      const box = new THREE.Mesh(new THREE.BoxGeometry(3.5, 4.2, 4.5), xfmrMat);
+      box.position.set(pos.x + ox, 2.1, pos.z - 5);
+      this.scene.add(box);
+      this.colliders.push(new THREE.Box3().setFromObject(box));
+    });
+
+    const breaker = new THREE.Mesh(
+      new THREE.BoxGeometry(2.6, 2.2, 1.4),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0xe58e26, emissiveIntensity: 0.7 })
+    );
+    breaker.position.set(pos.x, 1.1, pos.z);
+    this.scene.add(breaker);
+    this.colliders.push(new THREE.Box3().setFromObject(breaker));
+
+    const glow = new THREE.PointLight(0xf59e0b, 3.8, 22);
+    glow.position.set(pos.x, 4.2, pos.z);
+    this.scene.add(glow);
+
+    this.pois.push({
+      id: 'silver_coast_substation',
+      name: 'Silver Coast Relay Substation',
+      position: this.substationPos.clone(),
+      type: 'office'
+    });
+  }
+
+  private createPrecinct09Annex(): void {
+    const pos = this.precinctPos;
+    const w = 22;
+    const d = 18;
+    const h = 6.5;
+    const thick = 0.8;
+    const doorHalf = 3.8;
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x1c2536, roughness: 0.7, metalness: 0.35 });
+
+    const pad = new THREE.Mesh(
+      new THREE.BoxGeometry(28, 0.16, 24),
+      new THREE.MeshStandardMaterial({ color: 0x202630, roughness: 0.9 })
+    );
+    pad.position.set(pos.x, 0.08, pos.z);
+    this.scene.add(pad);
+
+    const north = new THREE.Mesh(new THREE.BoxGeometry(w, h, thick), wallMat);
+    north.position.set(pos.x, h / 2, pos.z - d / 2);
+    this.scene.add(north);
+    this.colliders.push(new THREE.Box3().setFromObject(north));
+
+    const west = new THREE.Mesh(new THREE.BoxGeometry(thick, h, d), wallMat);
+    west.position.set(pos.x - w / 2, h / 2, pos.z);
+    this.scene.add(west);
+    this.colliders.push(new THREE.Box3().setFromObject(west));
+
+    const east = new THREE.Mesh(new THREE.BoxGeometry(thick, h, d), wallMat);
+    east.position.set(pos.x + w / 2, h / 2, pos.z);
+    this.scene.add(east);
+    this.colliders.push(new THREE.Box3().setFromObject(east));
+
+    const segW = (w - doorHalf * 2) / 2;
+    const sL = new THREE.Mesh(new THREE.BoxGeometry(segW, h, thick), wallMat);
+    sL.position.set(pos.x - doorHalf - segW / 2, h / 2, pos.z + d / 2);
+    this.scene.add(sL);
+    this.colliders.push(new THREE.Box3().setFromObject(sL));
+    const sR = new THREE.Mesh(new THREE.BoxGeometry(segW, h, thick), wallMat);
+    sR.position.set(pos.x + doorHalf + segW / 2, h / 2, pos.z + d / 2);
+    this.scene.add(sR);
+    this.colliders.push(new THREE.Box3().setFromObject(sR));
+
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 0.8, 0.6, d + 0.8), new THREE.MeshStandardMaterial({ color: 0x101622 }));
+    roof.position.set(pos.x, h + 0.3, pos.z);
+    this.scene.add(roof);
+
+    const sign = new THREE.Mesh(
+      new THREE.BoxGeometry(9.5, 1.1, 0.3),
+      new THREE.MeshBasicMaterial({ color: 0x3b82f6 })
+    );
+    sign.position.set(pos.x, h - 0.7, pos.z + d / 2 + 0.4);
+    this.scene.add(sign);
+
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.0, 1.2), wallMat);
+    desk.position.set(this.evidenceVaultPos.x, 0.5, this.evidenceVaultPos.z);
+    this.scene.add(desk);
+    this.colliders.push(new THREE.Box3().setFromObject(desk));
+
+    const light = new THREE.PointLight(0x60a5fa, 3.6, 20);
+    light.position.set(pos.x, 4.5, pos.z);
+    this.scene.add(light);
+
+    this.buildingRects.push({ x: pos.x, z: pos.z, w, d });
+    this.pois.push({
+      id: 'precinct_09',
+      name: 'VCPD Precinct 09 Annex',
+      position: this.precinctPos.clone(),
+      type: 'office'
+    });
+  }
+
+  private createSilverCoastHangar(): void {
+    const pos = this.hangarPos;
+    const w = 24;
+    const d = 22;
+    const h = 8.5;
+    const thick = 0.85;
+    const doorHalf = 5.0;
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x2a2f38, roughness: 0.75, metalness: 0.5 });
+
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(34, 0.2, 30), new THREE.MeshStandardMaterial({ color: 0x1e2228, roughness: 0.9 }));
+    slab.position.set(pos.x, 0.08, pos.z);
+    this.scene.add(slab);
+    this.roads.push({ x1: 100, z1: 120, x2: pos.x, z2: pos.z, width: 12 });
+
+    const east = new THREE.Mesh(new THREE.BoxGeometry(thick, h, d), wallMat);
+    east.position.set(pos.x + w / 2, h / 2, pos.z);
+    this.scene.add(east);
+    this.colliders.push(new THREE.Box3().setFromObject(east));
+
+    const north = new THREE.Mesh(new THREE.BoxGeometry(w, h, thick), wallMat);
+    north.position.set(pos.x, h / 2, pos.z - d / 2);
+    this.scene.add(north);
+    this.colliders.push(new THREE.Box3().setFromObject(north));
+
+    const south = new THREE.Mesh(new THREE.BoxGeometry(w, h, thick), wallMat);
+    south.position.set(pos.x, h / 2, pos.z + d / 2);
+    this.scene.add(south);
+    this.colliders.push(new THREE.Box3().setFromObject(south));
+
+    const segD = (d - doorHalf * 2) / 2;
+    const wN = new THREE.Mesh(new THREE.BoxGeometry(thick, h, segD), wallMat);
+    wN.position.set(pos.x - w / 2, h / 2, pos.z - doorHalf - segD / 2);
+    this.scene.add(wN);
+    this.colliders.push(new THREE.Box3().setFromObject(wN));
+    const wS = new THREE.Mesh(new THREE.BoxGeometry(thick, h, segD), wallMat);
+    wS.position.set(pos.x - w / 2, h / 2, pos.z + doorHalf + segD / 2);
+    this.scene.add(wS);
+    this.colliders.push(new THREE.Box3().setFromObject(wS));
+
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 1, 0.7, d + 1), new THREE.MeshStandardMaterial({ color: 0x13171e }));
+    roof.position.set(pos.x, h + 0.35, pos.z);
+    this.scene.add(roof);
+
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.4, 10), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+    sign.position.set(pos.x - w / 2 - 0.35, h - 0.9, pos.z);
+    this.scene.add(sign);
+
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.1, 1.5), wallMat);
+    desk.position.set(this.crossDeskPos.x, 0.55, this.crossDeskPos.z);
+    this.scene.add(desk);
+    this.colliders.push(new THREE.Box3().setFromObject(desk));
+
+    const light = new THREE.PointLight(0xef4444, 4.0, 24);
+    light.position.set(pos.x, 5.5, pos.z);
+    this.scene.add(light);
+
+    this.buildingRects.push({ x: pos.x, z: pos.z, w, d });
+    this.pois.push({
+      id: 'silver_coast_hangar',
+      name: 'Silver Coast Docks Hangar',
+      position: this.hangarPos.clone(),
+      type: 'docks'
+    });
+  }
+
+  private createCityHallPlaza(): void {
+    const pos = this.cityHallPos;
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x3b4252, roughness: 0.75, metalness: 0.15 });
+    const marbleMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.55, metalness: 0.1 });
+
+    // Memorial plaza terrace
+    const terrace = new THREE.Mesh(new THREE.BoxGeometry(36, 0.25, 28), stoneMat);
+    terrace.position.set(pos.x, 0.1, pos.z);
+    terrace.receiveShadow = true;
+    this.scene.add(terrace);
+
+    // Classical facade behind podium
+    const facade = new THREE.Mesh(new THREE.BoxGeometry(28, 12, 8), marbleMat);
+    facade.position.set(pos.x, 6, pos.z - 10);
+    facade.castShadow = true;
+    this.scene.add(facade);
+    this.colliders.push(new THREE.Box3().setFromObject(facade));
+
+    // Four monumental front columns
+    [-9, -3, 3, 9].forEach(ox => {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.85, 11.5, 12), marbleMat);
+      col.position.set(pos.x + ox, 5.75, pos.z - 4.5);
+      this.scene.add(col);
+      this.colliders.push(new THREE.Box3().setFromObject(col));
+    });
+
+    // Golden-lit press podium
+    const podium = new THREE.Mesh(
+      new THREE.BoxGeometry(2.2, 1.3, 1.1),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 })
+    );
+    podium.position.set(this.cityHallPodiumPos.x, 0.65, this.cityHallPodiumPos.z);
+    this.scene.add(podium);
+    this.colliders.push(new THREE.Box3().setFromObject(podium));
+
+    const spot = new THREE.PointLight(0xfde68a, 5.5, 34);
+    spot.position.set(pos.x, 8.5, pos.z + 2);
+    this.scene.add(spot);
+
+    this.buildingRects.push({ x: pos.x, z: pos.z - 10, w: 28, d: 8 });
+    this.pois.push({
+      id: 'vespera_city_hall',
+      name: 'Vespera City Hall Plaza',
+      position: this.cityHallPos.clone(),
       type: 'office'
     });
   }
