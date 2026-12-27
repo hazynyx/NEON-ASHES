@@ -63,6 +63,11 @@ export class World {
   private vbnBeaconLight: THREE.PointLight | null = null;
   private vbnBeaconTimer: number = 0;
 
+  // Mission M12: ENDGAME // SHOWDOWN locations (Drake's Waterfront Compound)
+  public drakeCompoundPos: THREE.Vector3 = new THREE.Vector3(-70, 0, -175);
+  public drakeHelipadPos: THREE.Vector3 = new THREE.Vector3(-70, 0, -175);
+  private helipadLights: THREE.PointLight[] = [];
+
   // Warehouse 19 Shutter & Interior
   public warehouseShutterMesh!: THREE.Mesh;
   public warehouseShutterCollider!: THREE.Box3;
@@ -139,7 +144,10 @@ export class World {
     // 15. Build VBN Broadcast Relay Station (M11)
     this.createVBNBroadcastStation();
 
-    // 16. Add Street Furniture & Props (Streetlights, Dumpsters, Hydrants)
+    // 16. Build Drake's Waterfront Compound & Helipad (M12)
+    this.createDrakeCompound();
+
+    // 17. Add Street Furniture & Props (Streetlights, Dumpsters, Hydrants)
     this.createStreetProps();
   }
 
@@ -2092,6 +2100,150 @@ export class World {
     });
   }
 
+  private createDrakeCompound(): void {
+    const pos = this.drakeCompoundPos;
+    const deckW = 50;
+    const deckD = 44;
+
+    // Concrete waterfront dock deck
+    const deck = new THREE.Mesh(
+      new THREE.BoxGeometry(deckW, 0.8, deckD),
+      new THREE.MeshStandardMaterial({ color: 0x242a33, roughness: 0.9, metalness: 0.12 })
+    );
+    deck.position.set(pos.x, 0.0, pos.z);
+    deck.receiveShadow = true;
+    this.scene.add(deck);
+
+    // Connector road on minimap from Z=-120 to compound gate
+    this.roads.push({ x1: pos.x, z1: -120, x2: pos.x, z2: pos.z + 20, width: 12 });
+
+    // Perimeter security walls (West, East, North) with open South courtyard gate
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x1a2029, roughness: 0.78, metalness: 0.35 });
+    const wallH = 4.2;
+
+    const northWall = new THREE.Mesh(new THREE.BoxGeometry(deckW, wallH, 1.0), wallMat);
+    northWall.position.set(pos.x, wallH / 2, pos.z - deckD / 2 + 0.5);
+    northWall.castShadow = true;
+    this.scene.add(northWall);
+    this.colliders.push(new THREE.Box3().setFromObject(northWall));
+
+    const westWall = new THREE.Mesh(new THREE.BoxGeometry(1.0, wallH, deckD), wallMat);
+    westWall.position.set(pos.x - deckW / 2 + 0.5, wallH / 2, pos.z);
+    westWall.castShadow = true;
+    this.scene.add(westWall);
+    this.colliders.push(new THREE.Box3().setFromObject(westWall));
+
+    const eastWall = new THREE.Mesh(new THREE.BoxGeometry(1.0, wallH, deckD), wallMat);
+    eastWall.position.set(pos.x + deckW / 2 - 0.5, wallH / 2, pos.z);
+    eastWall.castShadow = true;
+    this.scene.add(eastWall);
+    this.colliders.push(new THREE.Box3().setFromObject(eastWall));
+
+    // Split South wall leaving wide 12m courtyard gate
+    const southSegW = (deckW - 12) / 2;
+    const southLeft = new THREE.Mesh(new THREE.BoxGeometry(southSegW, wallH, 1.0), wallMat);
+    southLeft.position.set(pos.x - 6 - southSegW / 2, wallH / 2, pos.z + deckD / 2 - 0.5);
+    this.scene.add(southLeft);
+    this.colliders.push(new THREE.Box3().setFromObject(southLeft));
+
+    const southRight = new THREE.Mesh(new THREE.BoxGeometry(southSegW, wallH, 1.0), wallMat);
+    southRight.position.set(pos.x + 6 + southSegW / 2, wallH / 2, pos.z + deckD / 2 - 0.5);
+    this.scene.add(southRight);
+    this.colliders.push(new THREE.Box3().setFromObject(southRight));
+
+    // Gate overhead banner
+    const gateSign = new THREE.Mesh(
+      new THREE.BoxGeometry(12.8, 1.1, 0.4),
+      new THREE.MeshStandardMaterial({
+        color: 0x0f172a,
+        emissive: 0xef4444,
+        emissiveIntensity: 0.9,
+        roughness: 0.25
+      })
+    );
+    gateSign.position.set(pos.x, wallH + 0.55, pos.z + deckD / 2 - 0.5);
+    this.scene.add(gateSign);
+
+    // Central raised helipad pad with amber 'H' markings
+    const pad = new THREE.Mesh(
+      new THREE.CylinderGeometry(11, 11.5, 0.3, 28),
+      new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: 0.85, metalness: 0.2 })
+    );
+    pad.position.set(pos.x, 0.28, pos.z);
+    pad.receiveShadow = true;
+    this.scene.add(pad);
+
+    const hMat = new THREE.MeshBasicMaterial({ color: 0xe58e26 });
+    const hLeft = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.06, 7.2), hMat);
+    hLeft.position.set(pos.x - 2.6, 0.46, pos.z);
+    this.scene.add(hLeft);
+    const hRight = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.06, 7.2), hMat);
+    hRight.position.set(pos.x + 2.6, 0.46, pos.z);
+    this.scene.add(hRight);
+    const hMid = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.06, 0.9), hMat);
+    hMid.position.set(pos.x, 0.46, pos.z);
+    this.scene.add(hMid);
+
+    // Corner pulsing helipad beacons
+    const beaconOffsets = [
+      { x: -10.5, z: -10.5 }, { x: 10.5, z: -10.5 },
+      { x: -10.5, z: 10.5 }, { x: 10.5, z: 10.5 }
+    ];
+    beaconOffsets.forEach(off => {
+      const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.32, 8, 8),
+        new THREE.MeshBasicMaterial({ color: 0xf59e0b })
+      );
+      bulb.position.set(pos.x + off.x, 0.65, pos.z + off.z);
+      this.scene.add(bulb);
+
+      const pLight = new THREE.PointLight(0xf59e0b, 2.2, 16);
+      pLight.position.set(pos.x + off.x, 1.1, pos.z + off.z);
+      this.scene.add(pLight);
+      this.helipadLights.push(pLight);
+    });
+
+    // Syndicate ledger crate / confrontation focal prop
+    const crate = new THREE.Mesh(
+      new THREE.BoxGeometry(2.2, 1.1, 1.2),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.3 })
+    );
+    crate.position.set(pos.x, 0.85, pos.z - 4.2);
+    this.scene.add(crate);
+    this.colliders.push(new THREE.Box3().setFromObject(crate));
+
+    const crateSpot = new THREE.PointLight(0x38bdf8, 3.0, 12);
+    crateSpot.position.set(pos.x, 2.8, pos.z - 4.2);
+    this.scene.add(crateSpot);
+
+    // Flanking shipping containers for cover inside compound
+    const contMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.72, metalness: 0.35 });
+    [
+      { x: pos.x - 16, z: pos.z + 6, w: 3.4, d: 8.2 },
+      { x: pos.x + 16, z: pos.z + 6, w: 3.4, d: 8.2 }
+    ].forEach(c => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(c.w, 3.0, c.d), contMat);
+      m.position.set(c.x, 1.5, c.z);
+      m.castShadow = true;
+      this.scene.add(m);
+      this.colliders.push(new THREE.Box3().setFromObject(m));
+      this.buildingRects.push({ x: c.x, z: c.z, w: c.w, d: c.d });
+    });
+
+    // Gate spotlight
+    const gateLight = new THREE.PointLight(0xfef08a, 4.0, 26);
+    gateLight.position.set(pos.x, 6.2, pos.z + deckD / 2 + 2.5);
+    this.scene.add(gateLight);
+
+    // Register POI
+    this.pois.push({
+      id: 'drake_compound',
+      name: "Drake's Waterfront Compound",
+      position: this.drakeCompoundPos.clone(),
+      type: 'docks'
+    });
+  }
+
   public openWarehouseShutter(): void {
     this.isWarehouseShutterOpen = true;
     const idx = this.colliders.indexOf(this.warehouseShutterCollider);
@@ -2122,6 +2274,12 @@ export class World {
     if (this.vbnBeaconLight) {
       this.vbnBeaconTimer += deltaTime;
       this.vbnBeaconLight.intensity = Math.sin(this.vbnBeaconTimer * 4.2) > 0 ? 7.5 : 0.8;
+    }
+    if (this.helipadLights.length > 0) {
+      const pulse = 1.2 + (Math.sin(this.vbnBeaconTimer * 5.0) * 0.5 + 0.5) * 2.4;
+      this.helipadLights.forEach(l => {
+        l.intensity = pulse;
+      });
     }
     if (this.apartmentInterior) {
       this.apartmentInterior.update(deltaTime);
