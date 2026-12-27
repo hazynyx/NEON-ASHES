@@ -1,7 +1,9 @@
 import puppeteer from 'puppeteer-core';
 import path from 'path';
+import fs from 'fs';
 
-const screenshotDir = 'C:\\Users\\user\\.gemini\\antigravity\\brain\\f675a66c-01e6-401d-95a5-8008160c3e0c';
+const screenshotDir = path.resolve('screenshots');
+fs.mkdirSync(screenshotDir, { recursive: true });
 
 function assert(condition, message) {
   if (!condition) {
