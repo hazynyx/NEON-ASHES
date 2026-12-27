@@ -99,6 +99,11 @@ export class World {
   public cityHallPos: THREE.Vector3 = new THREE.Vector3(0, 0, -95);
   public cityHallPodiumPos: THREE.Vector3 = new THREE.Vector3(0, 0, -92);
 
+  // Side Mission N01: GHOST HARDWARE locations (Nora Kess Signal Loft & VSS Dead-Drop)
+  public noraLoftPos: THREE.Vector3 = new THREE.Vector3(-125, 0, 15);
+  public noraPos: THREE.Vector3 = new THREE.Vector3(-125, 0, 14);
+  public vssDropPos: THREE.Vector3 = new THREE.Vector3(-120, 0, -64);
+
   // Warehouse 19 Shutter & Interior
   public warehouseShutterMesh!: THREE.Mesh;
   public warehouseShutterCollider!: THREE.Box3;
@@ -196,7 +201,10 @@ export class World {
     this.createSilverCoastHangar();
     this.createCityHallPlaza();
 
-    // 22. Add Street Furniture & Props (Streetlights, Dumpsters, Hydrants)
+    // 22. Build Nora Kess Signal Loft & VSS Dead-Drop (Side N01)
+    this.createNoraSignalLoft();
+
+    // 23. Add Street Furniture & Props (Streetlights, Dumpsters, Hydrants)
     this.createStreetProps();
   }
 
@@ -2954,6 +2962,166 @@ export class World {
       position: this.cityHallPos.clone(),
       type: 'office'
     });
+  }
+
+  private createNoraSignalLoft(): void {
+    const pos = this.noraLoftPos;
+    const w = 16;
+    const d = 14;
+    const h = 6.2;
+    const thick = 0.75;
+    const doorHalf = 3.0; // Wide east entrance facing West Avenue (x=-100)
+
+    // Concrete apron connecting West Avenue
+    const apron = new THREE.Mesh(
+      new THREE.BoxGeometry(24, 0.16, 20),
+      new THREE.MeshStandardMaterial({ color: 0x1d242d, roughness: 0.9 })
+    );
+    apron.position.set(pos.x + 2, 0.08, pos.z);
+    apron.receiveShadow = true;
+    this.scene.add(apron);
+    this.roads.push({ x1: -100, z1: pos.z, x2: pos.x + 8, z2: pos.z, width: 10 });
+
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x18222e, roughness: 0.68, metalness: 0.4 });
+
+    // West back wall
+    const west = new THREE.Mesh(new THREE.BoxGeometry(thick, h, d), wallMat);
+    west.position.set(pos.x - w / 2, h / 2, pos.z);
+    west.castShadow = true;
+    this.scene.add(west);
+    this.colliders.push(new THREE.Box3().setFromObject(west));
+
+    // North & South walls
+    const north = new THREE.Mesh(new THREE.BoxGeometry(w, h, thick), wallMat);
+    north.position.set(pos.x, h / 2, pos.z - d / 2);
+    this.scene.add(north);
+    this.colliders.push(new THREE.Box3().setFromObject(north));
+
+    const south = new THREE.Mesh(new THREE.BoxGeometry(w, h, thick), wallMat);
+    south.position.set(pos.x, h / 2, pos.z + d / 2);
+    this.scene.add(south);
+    this.colliders.push(new THREE.Box3().setFromObject(south));
+
+    // Split East wall leaving wide 6m doorway
+    const segD = (d - doorHalf * 2) / 2;
+    const eastN = new THREE.Mesh(new THREE.BoxGeometry(thick, h, segD), wallMat);
+    eastN.position.set(pos.x + w / 2, h / 2, pos.z - doorHalf - segD / 2);
+    this.scene.add(eastN);
+    this.colliders.push(new THREE.Box3().setFromObject(eastN));
+
+    const eastS = new THREE.Mesh(new THREE.BoxGeometry(thick, h, segD), wallMat);
+    eastS.position.set(pos.x + w / 2, h / 2, pos.z + doorHalf + segD / 2);
+    this.scene.add(eastS);
+    this.colliders.push(new THREE.Box3().setFromObject(eastS));
+
+    const header = new THREE.Mesh(new THREE.BoxGeometry(thick, 1.8, doorHalf * 2), wallMat);
+    header.position.set(pos.x + w / 2, h - 0.9, pos.z);
+    this.scene.add(header);
+
+    // Roof + teal relay array
+    const roof = new THREE.Mesh(
+      new THREE.BoxGeometry(w + 0.8, 0.55, d + 0.8),
+      new THREE.MeshStandardMaterial({ color: 0x0f161f, roughness: 0.85 })
+    );
+    roof.position.set(pos.x, h + 0.28, pos.z);
+    this.scene.add(roof);
+
+    const mast = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.14, 0.24, 9.5, 8),
+      new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.85, roughness: 0.3 })
+    );
+    mast.position.set(pos.x - 3, h + 5.0, pos.z - 2);
+    this.scene.add(mast);
+
+    const dish = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.4, 0.3, 0.7, 10),
+      new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.5, roughness: 0.35 })
+    );
+    dish.rotation.z = -Math.PI / 3;
+    dish.position.set(pos.x + 2, h + 1.4, pos.z + 2.5);
+    this.scene.add(dish);
+
+    // Teal beacon above entrance
+    const sign = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, 1.0, 6.2),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x14b8a6, emissiveIntensity: 1.2 })
+    );
+    sign.position.set(pos.x + w / 2 + 0.35, h - 0.8, pos.z);
+    this.scene.add(sign);
+
+    // Interior server rack & multi-monitor security desk
+    const rackMat = new THREE.MeshStandardMaterial({ color: 0x0b1016, metalness: 0.85, roughness: 0.3 });
+    [-4.2, -1.6].forEach(ox => {
+      const rack = new THREE.Mesh(new THREE.BoxGeometry(1.3, 3.2, 0.9), rackMat);
+      rack.position.set(pos.x + ox, 1.6, pos.z - d / 2 + 1.3);
+      this.scene.add(rack);
+      this.colliders.push(new THREE.Box3().setFromObject(rack));
+
+      const led = new THREE.Mesh(
+        new THREE.BoxGeometry(0.8, 0.12, 0.08),
+        new THREE.MeshBasicMaterial({ color: 0x14b8a6 })
+      );
+      led.position.set(pos.x + ox, 2.5, pos.z - d / 2 + 1.8);
+      this.scene.add(led);
+    });
+
+    const desk = new THREE.Mesh(
+      new THREE.BoxGeometry(2.6, 1.0, 1.3),
+      new THREE.MeshStandardMaterial({ color: 0x24303e, roughness: 0.6 })
+    );
+    desk.position.set(pos.x - 4.2, 0.5, pos.z + 2.0);
+    this.scene.add(desk);
+    this.colliders.push(new THREE.Box3().setFromObject(desk));
+
+    const screenL = new THREE.Mesh(
+      new THREE.BoxGeometry(1.0, 0.6, 0.08),
+      new THREE.MeshBasicMaterial({ color: 0x2dd4bf })
+    );
+    screenL.position.set(pos.x - 4.7, 1.35, pos.z + 2.2);
+    this.scene.add(screenL);
+    const screenR = new THREE.Mesh(
+      new THREE.BoxGeometry(1.0, 0.6, 0.08),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+    screenR.position.set(pos.x - 3.6, 1.35, pos.z + 2.2);
+    this.scene.add(screenR);
+
+    const loftLight = new THREE.PointLight(0x2dd4bf, 3.8, 18);
+    loftLight.position.set(pos.x, 4.6, pos.z);
+    this.scene.add(loftLight);
+
+    const entryLight = new THREE.PointLight(0x5eead4, 2.8, 16);
+    entryLight.position.set(pos.x + w / 2 + 3.0, 4.2, pos.z);
+    this.scene.add(entryLight);
+
+    this.buildingRects.push({ x: pos.x, z: pos.z, w, d });
+    this.pois.push({
+      id: 'nora_signal_loft',
+      name: 'Kess Signal Loft (Nora)',
+      position: this.noraLoftPos.clone(),
+      type: 'office'
+    });
+
+    // VSS Hardware Dead-Drop Crate in West Industrial (N01 objective)
+    const drop = this.vssDropPos;
+    const crate = new THREE.Mesh(
+      new THREE.BoxGeometry(2.0, 1.15, 1.3),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.75, roughness: 0.35 })
+    );
+    crate.position.set(drop.x, 0.58, drop.z);
+    this.scene.add(crate);
+    this.colliders.push(new THREE.Box3().setFromObject(crate));
+
+    const beacon = new THREE.Mesh(
+      new THREE.BoxGeometry(0.45, 0.12, 0.45),
+      new THREE.MeshBasicMaterial({ color: 0x2dd4bf })
+    );
+    beacon.position.set(drop.x, 1.22, drop.z);
+    this.scene.add(beacon);
+
+    const dropGlow = new THREE.PointLight(0x2dd4bf, 2.6, 12);
+    dropGlow.position.set(drop.x, 2.4, drop.z);
+    this.scene.add(dropGlow);
   }
 
   public openWarehouseShutter(): void {
