@@ -612,6 +612,14 @@ export class HUD {
       `;
       this.renderM24BetrayalLogModal(t.traitor, t.source, t.motive);
       this.continueMissionBtn.innerText = 'POCKET TRACKER & ESCAPE REDWATER';
+    } else if (type === 'm29_ledger_terminal') {
+      this.evidenceTitleEl.innerText = 'BLACK LEDGER UNLOCKED: CHOOSE THE FATE OF VESPERA';
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Archive Status:</strong> 100% Decrypted (Tier-0 Master Key Active) &bull; <strong>Location:</strong> City Hall Plaza<br>
+        <em>Every signature, payoff, and cover-up in Vespera City lies open on the podium terminal. Press <strong>[1–5]</strong> after closing to lock in the ending of <strong>NEON ASHES</strong>.</em>
+      `;
+      this.renderM29LedgerTerminalModal();
+      this.continueMissionBtn.innerText = 'PROCEED TO FINAL DECISION [1–5]';
     } else if (
       type === 'm28_keycard_kill' ||
       type === 'm28_keycard_expose' ||
@@ -1338,6 +1346,64 @@ export class HUD {
     ctx.textAlign = 'center';
     ctx.fillText('COMPROMISED', 0, 3);
     ctx.restore();
+    ctx.textAlign = 'left';
+  }
+
+  private renderM29LedgerTerminalModal(): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    ctx.fillStyle = '#06080c';
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle horizontal scanlines
+    ctx.fillStyle = 'rgba(229, 142, 38, 0.04)';
+    for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 2);
+
+    ctx.strokeStyle = '#e58e26';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(10, 10, w - 20, h - 20);
+
+    // Top bar
+    ctx.fillStyle = '#1f1608';
+    ctx.fillRect(12, 12, w - 24, 30);
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 10.5px monospace';
+    ctx.fillText('BLACK LEDGER // 100% DECRYPTED — FINAL EXECUTION', 22, 31);
+
+    const options = [
+      { key: '[1]', label: 'RELEASE EVERYTHING', sub: 'Unredacted public dump', col: '#34d399' },
+      { key: '[2]', label: 'SELECTED DISCLOSURE', sub: 'Shield innocent names', col: '#38bdf8' },
+      { key: '[3]', label: 'GIVE TO AUTHORITIES', sub: 'IA & federal tribunals', col: '#60a5fa' },
+      { key: '[4]', label: 'SELL THE ARCHIVE', sub: '+$50,000 buyout payout', col: '#f59e0b' },
+      { key: '[5]', label: 'DESTROY THE ARCHIVE', sub: 'Wipe permanently', col: '#ef4444' }
+    ];
+    options.forEach((o, i) => {
+      const y = 56 + i * 33;
+      ctx.fillStyle = 'rgba(17, 24, 39, 0.9)';
+      ctx.fillRect(22, y, w - 44, 26);
+      ctx.strokeStyle = o.col;
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(22, y, w - 44, 26);
+
+      ctx.fillStyle = o.col;
+      ctx.font = 'bold 9.5px monospace';
+      ctx.fillText(o.key, 32, y + 16);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(o.label, 64, y + 16);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '8.5px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(o.sub, w - 32, y + 16);
+      ctx.textAlign = 'left';
+    });
+
+    ctx.fillStyle = '#fde68a';
+    ctx.font = 'bold 8.5px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('M29 THE LEDGER  •  THIS CHOICE DETERMINES M30 LAST LIGHT', w / 2, 238);
     ctx.textAlign = 'left';
   }
 
