@@ -688,7 +688,13 @@ export class HUD {
       const s = specs[type];
       this.evidenceTitleEl.innerText = s.title;
       this.evidenceCaptionEl.innerHTML = s.caption;
-      this.renderCompactDossierModal(s.header, s.lines, s.stamp, s.accent);
+      if (type === 'm16_comms_intercept') {
+        this.renderM16SpectrogramModal(s.stamp);
+      } else if (type.startsWith('m20_campaign_epilogue_')) {
+        this.renderVesperaChronicleFinale(s.header, s.stamp, s.accent, s.lines);
+      } else {
+        this.renderCompactDossierModal(s.header, s.lines, s.stamp, s.accent);
+      }
       this.continueMissionBtn.innerText = s.button;
     } else if (type === 'directorate_kill_order') {
       this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: DIRECTORATE BURN ORDER #449';
@@ -1070,6 +1076,123 @@ export class HUD {
     ctx.fillText('ISO 3200  f/2.8  1/125s', w - 165, 40);
     ctx.fillStyle = '#f59e0b';
     ctx.fillText('GPS: 45.2°N, 100.8°W // 01:18 AM', w - 215, h - 14);
+  }
+
+  private renderM16SpectrogramModal(stamp: string): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    ctx.fillStyle = '#070a0f';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(10, 10, w - 20, h - 20);
+
+    ctx.fillStyle = '#451a03';
+    ctx.fillRect(12, 12, w - 24, 28);
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 10.5px monospace';
+    ctx.fillText('VCPD TACTICAL RELAY // 460.12 MHz INTERCEPT', 22, 30);
+
+    // Frequency bars spectrogram
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(22, 50, w - 44, 78);
+    for (let i = 0; i < 36; i++) {
+      const barH = 12 + Math.abs(Math.sin(i * 0.55) * 46) + (i > 12 && i < 24 ? 14 : 0);
+      ctx.fillStyle = i > 12 && i < 24 ? '#ef4444' : '#f59e0b';
+      ctx.fillRect(28 + i * 9.5, 122 - barH, 6.5, barH);
+    }
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = 'bold 9px monospace';
+    ctx.fillText('ORDER 09-C: STAND DOWN OLD HARBOR PATROLS', 24, 152);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText('ORIGIN    : CHIEF M. HARLAN (PRECINCT 09)', 24, 172);
+    ctx.fillText('NEXT LEAD : REAR EVIDENCE ANNEX (-55, -90)', 24, 192);
+
+    ctx.save();
+    ctx.translate(300, 224);
+    ctx.rotate(-0.07);
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-60, -12, 120, 22);
+    ctx.fillStyle = '#ef4444';
+    ctx.font = 'bold 9.5px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(stamp, 0, 3);
+    ctx.restore();
+    ctx.textAlign = 'left';
+  }
+
+  private renderVesperaChronicleFinale(header: string, stamp: string, accent: string, lines: string[]): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    // Warm newsprint paper
+    ctx.fillStyle = '#111317';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#e5dcc5';
+    ctx.fillRect(18, 12, w - 36, h - 24);
+    ctx.strokeStyle = '#78716c';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(18, 12, w - 36, h - 24);
+
+    // Masthead
+    ctx.fillStyle = '#111827';
+    ctx.font = 'bold 17px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('THE VESPERA CHRONICLE', w / 2, 38);
+    ctx.font = 'bold 7.5px monospace';
+    ctx.fillStyle = '#57534e';
+    ctx.fillText(header, w / 2, 50);
+
+    ctx.strokeStyle = '#111827';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(30, 56);
+    ctx.lineTo(w - 30, 56);
+    ctx.stroke();
+
+    // Big headline
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 13px Georgia, serif';
+    ctx.fillText('DIRECTORATE FALLS AT DAWN', w / 2, 78);
+
+    // Dual-column layout
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#1f2937';
+    ctx.font = 'bold 8.5px monospace';
+    lines.forEach((l, i) => {
+      ctx.fillText(l, 32, 106 + i * 24);
+    });
+
+    ctx.strokeStyle = '#a8a29e';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(32, 200);
+    ctx.lineTo(w - 32, 200);
+    ctx.stroke();
+
+    ctx.fillStyle = '#334155';
+    ctx.font = 'italic 9px Georgia, serif';
+    ctx.fillText('Reporting by Mara Vale  •  Vespera City, Aurelia', 32, 222);
+
+    ctx.save();
+    ctx.translate(300, 218);
+    ctx.rotate(-0.08);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-62, -13, 124, 24);
+    ctx.fillStyle = accent;
+    ctx.font = 'bold 9.5px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(stamp, 0, 3);
+    ctx.restore();
+    ctx.textAlign = 'left';
   }
 
   private renderCompactDossierModal(header: string, lines: string[], stamp: string, accent: string): void {
