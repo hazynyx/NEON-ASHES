@@ -704,6 +704,7 @@ export class Game {
               this.missionMgr.startMission(createMission28Data(this.world.hangarPos, this.world.crossDeskPos));
             }, 800);
           } else if (mission.id === 'M28') {
+            this.stageFinalePlazaTeam(true);
             setTimeout(() => {
               this.missionMgr.startMission(createMission29Data(this.world.cityHallPos, this.world.cityHallPodiumPos));
             }, 800);
@@ -3769,42 +3770,67 @@ export class Game {
       const pod = this.world.cityHallPodiumPos;
       if (currentObj.id === 'm29_open_ledger_choice' && this.player.position.distanceTo(pod) < 7.0 && this.input.isKeyPressed('KeyE')) {
         this.input.consumeKey('KeyE');
-        this.dialogueMgr.startDialogue([
-          { speaker: 'MARA VALE', text: "Every page of the Black Ledger is unlocked. The whole city wakes up to whatever you press next." },
-          { speaker: 'LENA VOSS', text: "Whatever you choose, Kaleb — choose it as yourself, not as revenge." }
-        ], () => this.missionMgr.advanceObjective());
+        this.audio.playRadioClick();
+        this.stageFinalePlazaTeam(true);
+        const crossNote =
+          this.m28CrossFate === 'kill'
+            ? "Cross is gone. Nothing stands between you and the final upload."
+            : this.m28CrossFate === 'leverage'
+            ? "Cross is waiting on our call to flip on Harlan."
+            : "Cross's name is already burning across every wire in Aurelia.";
+        this.input.exitPointerLock();
+        this.hud.showEvidence('m29_ledger_terminal', () => {
+          this.input.requestPointerLock();
+          this.dialogueMgr.startDialogue([
+            { speaker: 'MARA VALE', text: `${crossNote} Every page of the Black Ledger is unlocked.` },
+            { speaker: 'LENA VOSS', text: "Whatever you choose, Kaleb — choose it as yourself, not as revenge." }
+          ], () => this.missionMgr.advanceObjective());
+        });
       } else if (currentObj.id === 'm29_decide_ledger' && this.player.position.distanceTo(pod) < 8.0) {
         if (this.input.isKeyPressed('Digit1') || this.input.isKeyPressed('Numpad1')) {
           this.input.consumeKey('Digit1'); this.input.consumeKey('Numpad1');
+          this.audio.playUIClick();
           this.m29LedgerChoice = 'release_all'; this.ledgerIntegrity = 'intact';
+          this.hud.showNotification('LEDGER RELEASED — FULL PUBLIC DISCLOSURE');
           this.dialogueMgr.startDialogue([
             { speaker: 'KALEB', text: "Send everything. No edits, no quiet bargains. Let Vespera see the whole truth." },
             { speaker: 'MARA VALE', text: "Pushing live to every outlet in Aurelia now." }
           ], () => this.missionMgr.advanceObjective());
         } else if (this.input.isKeyPressed('Digit2') || this.input.isKeyPressed('Numpad2')) {
           this.input.consumeKey('Digit2'); this.input.consumeKey('Numpad2');
+          this.audio.playUIClick();
           this.m29LedgerChoice = 'selected'; this.ledgerIntegrity = 'filtered';
+          this.hud.showNotification('LEDGER FILTERED — INNOCENT NAMES SHIELDED');
           this.dialogueMgr.startDialogue([
             { speaker: 'KALEB', text: "Pull the innocent bystanders out. The guilty get every page that belongs to them." },
             { speaker: 'NORA KESS', text: "Filtered cleanly. Collateral shielded." }
           ], () => this.missionMgr.advanceObjective());
         } else if (this.input.isKeyPressed('Digit3') || this.input.isKeyPressed('Numpad3')) {
           this.input.consumeKey('Digit3'); this.input.consumeKey('Numpad3');
+          this.audio.playUIClick();
           this.m29LedgerChoice = 'authorities'; this.ledgerIntegrity = 'intact';
+          this.wardAlliance = true;
+          this.policeMgr.clearWanted();
+          this.hud.showNotification('LEDGER SEALED — HANDED TO FEDERAL AUTHORITIES');
           this.dialogueMgr.startDialogue([
             { speaker: 'KALEB', text: "Ward — seal the chain of custody. Put them in front of a courtroom." },
             { speaker: 'DET. MARCUS WARD (RADIO)', text: "Federal indictments are signed. Adrian's name goes into the record clean." }
           ], () => this.missionMgr.advanceObjective());
         } else if (this.input.isKeyPressed('Digit4') || this.input.isKeyPressed('Numpad4')) {
           this.input.consumeKey('Digit4'); this.input.consumeKey('Numpad4');
+          this.audio.playUIClick();
           this.m29LedgerChoice = 'sell'; this.ledgerIntegrity = 'sold';
+          this.player.cash += 50000;
+          this.hud.showNotification('LEDGER SOLD — +$50,000 BUYOUT SECURED');
           this.dialogueMgr.startDialogue([
             { speaker: 'KALEB', text: "Wire the buyout and lock Lena's new identity. Nobody touches her again." },
             { speaker: 'LENA VOSS', text: "Kaleb... I don't know if I recognize the price we just paid." }
           ], () => this.missionMgr.advanceObjective());
         } else if (this.input.isKeyPressed('Digit5') || this.input.isKeyPressed('Numpad5')) {
           this.input.consumeKey('Digit5'); this.input.consumeKey('Numpad5');
+          this.audio.playRadioClick();
           this.m29LedgerChoice = 'destroy'; this.ledgerIntegrity = 'destroyed';
+          this.hud.showNotification('LEDGER DESTROYED — ARCHIVE WIPED PERMANENTLY');
           this.dialogueMgr.startDialogue([
             { speaker: 'KALEB', text: "As long as this ledger exists, someone will kill to hold it. Wipe it." },
             { speaker: 'LENA VOSS', text: "Dad asked us not to become him. Maybe this is how we finally stop." }
@@ -4191,6 +4217,25 @@ export class Game {
     const lena = this.npcMgr.npcs.find(n => n.data.id === 'lena_voss');
     if (lena) {
       lena.mesh.visible = visible;
+    }
+  }
+
+  public stageFinalePlazaTeam(active: boolean): void {
+    const lena = this.npcMgr.npcs.find(n => n.data.id === 'lena_voss');
+    const mara = this.npcMgr.npcs.find(n => n.data.id === 'mara_vale');
+    const ward = this.npcMgr.npcs.find(n => n.data.id === 'detective_ward');
+    if (lena) {
+      lena.mesh.visible = true;
+      const p = active ? new THREE.Vector3(-4.5, 0, -90) : this.world.lenaMeetingPos;
+      lena.mesh.position.set(p.x, p.y, p.z);
+    }
+    if (mara) {
+      const p = active ? new THREE.Vector3(4.5, 0, -90) : this.world.southsideDinerPos;
+      mara.mesh.position.set(p.x, p.y, p.z);
+    }
+    if (ward) {
+      const p = active ? new THREE.Vector3(-7.5, 0, -88) : this.world.detectiveWardPos;
+      ward.mesh.position.set(p.x, p.y, p.z);
     }
   }
 
