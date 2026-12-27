@@ -1131,6 +1131,7 @@ export class DebugMenu {
         name: 'CROSSING THE LINE (Act V // Damien Cross)',
         createData: (g) => {
           g.m28GuardsSpawned = false;
+          g.setCrossVisible(true);
           return createMission28Data(g.world.hangarPos, g.world.crossDeskPos);
         },
         stages: [
