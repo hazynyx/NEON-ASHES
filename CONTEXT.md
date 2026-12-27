@@ -11,9 +11,9 @@
 ---
 
 ## 2. CURRENT DEVELOPMENT STATUS
-- **Overall Completion:** 93% (Phase 0 Foundation, Phase 1 Prototype, Act I Missions M01-M04, Act II Missions M05-M08, Police Pursuit AI & Siren System, Act III Missions M09, M10, and M11 Complete; full 11-mission campaign chaining verified).
-- **Current Milestone:** Phase 4 / Act III: The Internal Affairs Alliance & Broadcast Climax (M01-M11 fully playable, verified, and chained).
-- **Current Focus:** Mission M12 ("ENDGAME / SHOWDOWN") preparation and final polish.
+- **Overall Completion:** 96% (Phase 0 Foundation, Phase 1 Prototype, Act I Missions M01-M04, Act II Missions M05-M08, Police Pursuit AI & Siren System, Act III Missions M09, M10, M11, and M12 Finale Complete; full 12-mission campaign chaining verified).
+- **Current Milestone:** Act III Finale Complete (M01-M12 fully playable, verified, and chained).
+- **Current Focus:** Helicopter air support (4+ star pursuits), world polish, and performance tuning.
 - **Last Completed:**
   - **Police Pursuit AI & Dual-Tone Siren System (`src/police/PoliceAI.ts`, `src/audio/AudioManager.ts`):**
     - High-performance `PoliceCruiser` pursuit AI with roof aerodynamic red/blue emergency lightbars (alternating 8Hz flash), predictive lead steering, ramming acceleration, and building collision avoidance.
@@ -36,8 +36,8 @@
     - `scripts/test_e2e_campaign.js`: 114/114 assertions passed (100% pass rate) across full sequential chaining M01->M10 and all 7 milestone deep-progression suites.
 - **Currently Broken:** None. All 10 missions, police pursuits, evasion mechanics, evidence modals, and choice branches pass all automated browser tests.
 - **Next Tasks:**
-  1. Implement Act III Climax Finale Mission M12 ("ENDGAME / SHOWDOWN").
-  2. Implement helicopter spotlight / air support for 4+ star pursuits.
+  1. Implement helicopter spotlight / air support for 4+ star pursuits.
+  2. Final visual polish, audio balance, and full regression sweep (M01-M12).
 
 ---
 
@@ -153,7 +153,14 @@
   - Inspect live transmission packet on Broadcast Signal Monitor (`vbn_broadcast_signal` modal) [COMPLETE]
   - Hold the relay station & neutralize Drake's hit squad (2 guards / 1-star IA branch vs 3 guards / 2-star Vigilante branch) [COMPLETE]
   - Escape VBN blackout perimeter (>85m) & receive $3,500 + Citywide Broadcast Live [COMPLETE]
-- **M12–M30:** [NOT STARTED]
+- **M12 — Endgame // Showdown:** [COMPLETE]
+  - Drive to Drake's Waterfront Compound at Old Harbor West `(-70, 0, -175)` [COMPLETE]
+  - Breach compound courtyard gate (`[E]`) [COMPLETE]
+  - Neutralize Syndicate security detail (3 guards / 0 stars on IA branch vs 4 guards / 2 stars on Vigilante branch) [COMPLETE]
+  - Confront Councilman Albright & Vincent Drake at the helipad [COMPLETE]
+  - Choose Final Verdict: `[1]` Federal Arrest (Justice) | `[2]` Public Exposure | `[3]` Shadow Buyout [COMPLETE]
+  - Inspect tailored Act III Case Closed Epilogue Dossier modal (`act3_epilogue_*`) & receive `+$10,000` [COMPLETE]
+- **M13–M30:** [NOT STARTED]
 
 ---
 
@@ -459,11 +466,12 @@
 ---
 
 ## 8. ACTIVE HANDOFF NOTES
-- **Full Campaign Progression (M01 through M11) Complete & Verified:**
-  - Sequential chaining automatically starts the next mission upon completion (M01 -> M02 -> M03 -> M04 -> M05 -> M06 -> M07 -> M08 -> M09 -> M10 -> M11).
-  - All 11 missions registered in Debug Menu (`F2`) with instant stage warps, setups, and fast travel.
+- **Full Campaign Progression (M01 through M12) Complete & Verified:**
+  - Sequential chaining automatically starts the next mission upon completion (M01 -> ... -> M10 -> M11 -> M12).
+  - All 12 missions registered in Debug Menu (`F2`) with instant stage warps, setups, and fast travel.
   - Police Pursuit AI dispatches cruisers and sirens dynamically across free roam and mission events.
   - `scripts/test_m11_broadcast.js` passed all assertions (POI, debug menu, full 6-stage flow, evidence modal, +$3,500 reward, and M10 A/B branch scaling) with 0 page errors.
-  - `npm run build` passes clean (`dist/assets/index-92JpTYbl.js`, 934.61 kB / 240.46 kB gzip).
+  - `scripts/test_m12_showdown.js` passed all assertions (POI, debug menu, full 6-stage flow, Justice verdict epilogue modal, +$10,000 reward, and M10 A/B branch scaling) with 0 page errors.
+  - `npm run build` passes clean (`dist/assets/index-BR5-n73r.js`, 948.23 kB / 243.86 kB gzip).
 - **Next Task:**
-  - Implement Act III Finale Mission M12 ("ENDGAME / SHOWDOWN").
+  - Implement helicopter spotlight / air support for 4+ star pursuits.
