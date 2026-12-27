@@ -1081,8 +1081,9 @@ export class DebugMenu {
         stages: [
           { id: 'm24_drive_redwater', label: '1. Launch Redwater Operation', warpPos: new THREE.Vector3(0, 0, 125), heading: Math.PI },
           { id: 'm24_trigger_ambush', label: '2. Access Vault Relay', warpPos: new THREE.Vector3(0, 0, 145), heading: Math.PI },
-          { id: 'm24_survive_betrayal', label: '3. Survive Ambush', warpPos: new THREE.Vector3(0, 0, 142), heading: 0, setup: (g) => { g.m24GuardsSpawned = false; } },
-          { id: 'm24_escape_fall', label: '4. Escape After Lena Vanishes', warpPos: new THREE.Vector3(0, 0, 118), heading: 0 }
+          { id: 'm24_survive_betrayal', label: '3. Survive 4-Guard Crossfire', warpPos: new THREE.Vector3(0, 0, 142), heading: 0, setup: (g) => { g.m24GuardsSpawned = false; } },
+          { id: 'm24_inspect_leak_log', label: "4. Inspect Relay Log & Lena's Tracker", warpPos: new THREE.Vector3(0, 0, 145), heading: Math.PI },
+          { id: 'm24_escape_fall', label: '5. Escape After Lena Vanishes (>85m)', warpPos: new THREE.Vector3(0, 0, 118), heading: 0 }
         ]
       },
       M25: {
