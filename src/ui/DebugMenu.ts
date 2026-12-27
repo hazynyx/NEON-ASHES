@@ -13,6 +13,7 @@ import { createMission09Data } from '../missions/data/M09_NightShift.ts';
 import { createMission10Data } from '../missions/data/M10_Ward.ts';
 import { createMission11Data } from '../missions/data/M11_Broadcast.ts';
 import { createMission12Data } from '../missions/data/M12_Showdown.ts';
+import { createSideMissionJ01Data } from '../missions/data/J01_RunningOnEmpty.ts';
 
 interface MissionDef {
   id: string;
@@ -721,6 +722,55 @@ export class DebugMenu {
             heading: 0
           }
         ]
+      },
+      J01: {
+        id: 'J01',
+        name: 'RUNNING ON EMPTY (Side // Jonah 01 — Chop-Bay Recovery)',
+        createData: (g) => {
+          g.j01ThievesSpawned = false;
+          g.j01CoupeSpawned = false;
+          return createSideMissionJ01Data(
+            new THREE.Vector3(-56, 0, 67),
+            g.world.chopBayPos,
+            new THREE.Vector3(-60, 0, 66)
+          );
+        },
+        stages: [
+          {
+            id: 'j01_talk_jonah',
+            label: '1. Talk to Jonah Reyes',
+            warpPos: new THREE.Vector3(-56, 0, 71),
+            heading: Math.PI
+          },
+          {
+            id: 'j01_locate_chopbay',
+            label: '2. Track Stolen Coupe to SW Chop-Bay',
+            warpPos: new THREE.Vector3(-95, 0, 85),
+            heading: Math.PI / 2
+          },
+          {
+            id: 'j01_clear_thieves',
+            label: '3. Neutralize Chop-Shop Crew',
+            warpPos: new THREE.Vector3(-114, 0, 85),
+            heading: Math.PI / 2,
+            setup: (g) => {
+              g.j01ThievesSpawned = false;
+              g.j01CoupeSpawned = false;
+            }
+          },
+          {
+            id: 'j01_recover_coupe',
+            label: '4. Hotwire & Secure Jonah\'s Coupe',
+            warpPos: new THREE.Vector3(-121, 0, 85),
+            heading: Math.PI / 2
+          },
+          {
+            id: 'j01_return_garage',
+            label: '5. Return Coupe to Adrian\'s Auto Repair',
+            warpPos: new THREE.Vector3(-60, 0, 78),
+            heading: Math.PI
+          }
+        ]
       }
     };
   }
@@ -850,6 +900,12 @@ export class DebugMenu {
         category: 'Old Harbor',
         pos: new THREE.Vector3(-70, 0, -152),
         heading: 0
+      },
+      {
+        name: 'South-West Industrial Chop-Bay (Side J01)',
+        category: 'Industrial',
+        pos: new THREE.Vector3(-114, 0, 85),
+        heading: Math.PI / 2
       }
     ];
   }
