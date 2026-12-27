@@ -79,6 +79,10 @@ export class World {
   public redwaterPos: THREE.Vector3 = new THREE.Vector3(0, 0, 145);
   public redwaterTerminalPos: THREE.Vector3 = new THREE.Vector3(0, 0, 148);
 
+  // Mission M15: NORTH HEIGHTS locations (Act IV — Directorate HQ)
+  public northHeightsPos: THREE.Vector3 = new THREE.Vector3(-100, 0, -150);
+  public crossTerminalPos: THREE.Vector3 = new THREE.Vector3(-100, 0, -153);
+
   // Warehouse 19 Shutter & Interior
   public warehouseShutterMesh!: THREE.Mesh;
   public warehouseShutterCollider!: THREE.Box3;
@@ -167,7 +171,10 @@ export class World {
     // 19. Build Redwater Dockyard Archive Vault (Act IV M14)
     this.createRedwaterVault();
 
-    // 20. Add Street Furniture & Props (Streetlights, Dumpsters, Hydrants)
+    // 20. Build North Heights Capital Tower (Act IV M15)
+    this.createNorthHeightsTower();
+
+    // 21. Add Street Furniture & Props (Streetlights, Dumpsters, Hydrants)
     this.createStreetProps();
   }
 
@@ -2486,6 +2493,115 @@ export class World {
       name: 'Redwater Dockyard Vault',
       position: this.redwaterPos.clone(),
       type: 'docks'
+    });
+  }
+
+  private createNorthHeightsTower(): void {
+    const pos = this.northHeightsPos;
+    const w = 24;
+    const d = 20;
+    const lobbyH = 7.5;
+    const thick = 0.85;
+    const doorHalf = 4.0;
+
+    // Marble plaza apron
+    const plaza = new THREE.Mesh(
+      new THREE.BoxGeometry(34, 0.2, 30),
+      new THREE.MeshStandardMaterial({ color: 0x262f3d, roughness: 0.55, metalness: 0.25 })
+    );
+    plaza.position.set(pos.x, 0.08, pos.z);
+    plaza.receiveShadow = true;
+    this.scene.add(plaza);
+
+    this.roads.push({ x1: -100, z1: -120, x2: pos.x, z2: pos.z + 12, width: 12 });
+
+    const glassMat = new THREE.MeshStandardMaterial({
+      color: 0x0f1c2e,
+      roughness: 0.25,
+      metalness: 0.75
+    });
+
+    // North back wall
+    const back = new THREE.Mesh(new THREE.BoxGeometry(w, lobbyH, thick), glassMat);
+    back.position.set(pos.x, lobbyH / 2, pos.z - d / 2);
+    this.scene.add(back);
+    this.colliders.push(new THREE.Box3().setFromObject(back));
+
+    // West & East walls
+    const west = new THREE.Mesh(new THREE.BoxGeometry(thick, lobbyH, d), glassMat);
+    west.position.set(pos.x - w / 2, lobbyH / 2, pos.z);
+    this.scene.add(west);
+    this.colliders.push(new THREE.Box3().setFromObject(west));
+
+    const east = new THREE.Mesh(new THREE.BoxGeometry(thick, lobbyH, d), glassMat);
+    east.position.set(pos.x + w / 2, lobbyH / 2, pos.z);
+    this.scene.add(east);
+    this.colliders.push(new THREE.Box3().setFromObject(east));
+
+    // Split South wall leaving 8m lobby entrance
+    const segW = (w - doorHalf * 2) / 2;
+    const southL = new THREE.Mesh(new THREE.BoxGeometry(segW, lobbyH, thick), glassMat);
+    southL.position.set(pos.x - doorHalf - segW / 2, lobbyH / 2, pos.z + d / 2);
+    this.scene.add(southL);
+    this.colliders.push(new THREE.Box3().setFromObject(southL));
+
+    const southR = new THREE.Mesh(new THREE.BoxGeometry(segW, lobbyH, thick), glassMat);
+    southR.position.set(pos.x + doorHalf + segW / 2, lobbyH / 2, pos.z + d / 2);
+    this.scene.add(southR);
+    this.colliders.push(new THREE.Box3().setFromObject(southR));
+
+    // Upper tower rising above lobby
+    const upperShaft = new THREE.Mesh(new THREE.BoxGeometry(w - 2, 26, d - 2), glassMat);
+    upperShaft.position.set(pos.x, lobbyH + 13, pos.z);
+    upperShaft.castShadow = true;
+    this.scene.add(upperShaft);
+
+    const bandMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    [12, 20, 28, 33.5].forEach(y => {
+      const band = new THREE.Mesh(new THREE.BoxGeometry(w - 1.6, 0.35, d - 1.6), bandMat);
+      band.position.set(pos.x, y, pos.z);
+      this.scene.add(band);
+    });
+
+    this.buildingRects.push({ x: pos.x, z: pos.z, w, d });
+
+    // Executive Lobby Signage
+    const sign = new THREE.Mesh(
+      new THREE.BoxGeometry(10.5, 1.2, 0.35),
+      new THREE.MeshStandardMaterial({
+        color: 0x0f172a,
+        emissive: 0x38bdf8,
+        emissiveIntensity: 1.2
+      })
+    );
+    sign.position.set(pos.x, lobbyH - 0.8, pos.z + d / 2 + 0.45);
+    this.scene.add(sign);
+
+    // D. Cross executive terminal
+    const desk = new THREE.Mesh(
+      new THREE.BoxGeometry(3.4, 1.1, 1.4),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.4 })
+    );
+    desk.position.set(this.crossTerminalPos.x, 0.55, this.crossTerminalPos.z);
+    this.scene.add(desk);
+    this.colliders.push(new THREE.Box3().setFromObject(desk));
+
+    const screen = new THREE.Mesh(
+      new THREE.BoxGeometry(2.1, 1.0, 0.14),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+    screen.position.set(this.crossTerminalPos.x, 1.6, this.crossTerminalPos.z - 0.4);
+    this.scene.add(screen);
+
+    const lobbyLight = new THREE.PointLight(0x38bdf8, 4.0, 24);
+    lobbyLight.position.set(pos.x, 5.2, pos.z);
+    this.scene.add(lobbyLight);
+
+    this.pois.push({
+      id: 'north_heights_tower',
+      name: 'North Heights Capital Tower',
+      position: this.northHeightsPos.clone(),
+      type: 'office'
     });
   }
 
