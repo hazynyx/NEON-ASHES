@@ -14,6 +14,7 @@ import { createMission10Data } from '../missions/data/M10_Ward.ts';
 import { createMission11Data } from '../missions/data/M11_Broadcast.ts';
 import { createMission12Data } from '../missions/data/M12_Showdown.ts';
 import { createSideMissionJ01Data } from '../missions/data/J01_RunningOnEmpty.ts';
+import { createMission13Data } from '../missions/data/M13_TheMeeting.ts';
 
 interface MissionDef {
   id: string;
@@ -771,6 +772,47 @@ export class DebugMenu {
             heading: Math.PI
           }
         ]
+      },
+      M13: {
+        id: 'M13',
+        name: 'THE MEETING (Act IV // Reunite with Lena Voss)',
+        createData: (g) =>
+          createMission13Data(
+            g.world.overlookPos,
+            g.world.lenaMeetingPos
+          ),
+        stages: [
+          {
+            id: 'm13_drive_overlook',
+            label: '1. Drive to Coastal Pier Overlook',
+            warpPos: new THREE.Vector3(105, 0, -125),
+            heading: 0
+          },
+          {
+            id: 'm13_approach_lena',
+            label: '2. Meet Lena Voss on the Boardwalk',
+            warpPos: new THREE.Vector3(115, 0, -154),
+            heading: 0
+          },
+          {
+            id: 'm13_lena_confession',
+            label: '3. Hear Lena\'s Confession',
+            warpPos: new THREE.Vector3(115, 0, -155),
+            heading: 0
+          },
+          {
+            id: 'm13_inspect_lena_letter',
+            label: '4. Read Adrian\'s Final Letter',
+            warpPos: new THREE.Vector3(115, 0, -155),
+            heading: 0
+          },
+          {
+            id: 'm13_walk_back',
+            label: '5. Return to Pier Entrance',
+            warpPos: new THREE.Vector3(108, 0, -144),
+            heading: Math.PI
+          }
+        ]
       }
     };
   }
@@ -906,6 +948,12 @@ export class DebugMenu {
         category: 'Industrial',
         pos: new THREE.Vector3(-114, 0, 85),
         heading: Math.PI / 2
+      },
+      {
+        name: 'Coastal Pier Overlook (Act IV M13 Lena)',
+        category: 'Old Harbor',
+        pos: new THREE.Vector3(115, 0, -150),
+        heading: 0
       }
     ];
   }
