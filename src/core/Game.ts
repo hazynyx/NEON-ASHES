@@ -50,6 +50,7 @@ import { createMission30Data } from '../missions/data/M30_LastLight.ts';
 import { createSideMissionJ02Data } from '../missions/data/J02_TheDebt.ts';
 import { createSideMissionMA01Data } from '../missions/data/MA01_ProtectTheSource.ts';
 import { createSideMissionMA02Data } from '../missions/data/MA02_OffTheRecord.ts';
+import { createSideMissionMA03Data } from '../missions/data/MA03_DeadAir.ts';
 import { createSideMissionW01Data } from '../missions/data/W01_DeadDrop.ts';
 import { createSideMissionJ03Data } from '../missions/data/J03_BadCustomers.ts';
 import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
@@ -162,6 +163,8 @@ export class Game {
   public ma01SweepersSpawned: boolean = false;
   public ma02ProofsSecured: boolean = false;
   public ma02FixersSpawned: boolean = false;
+  public ma03CrewSpawned: boolean = false;
+  public ma03EthicsChoice: 'anonymous' | 'named' | null = null;
 
   // Jonah Arc Finale & Nora Kess Arc Flags (J03, J04, N01)
   public j03ExtortionistsSpawned: boolean = false;
@@ -945,6 +948,11 @@ export class Game {
           this.world.meridianDeskPos,
           this.world.vbnStationPos
         );
+      case 'MA03':
+        return createSideMissionMA03Data(
+          this.world.southsideDinerPos,
+          this.world.substationPos
+        );
       case 'W01':
         return createSideMissionW01Data(
           this.world.detectiveWardPos,
@@ -1667,6 +1675,14 @@ export class Game {
           return { text: "Talk to Mara Vale", key: 'F' };
         } else if (currentObj.id === 'ma02_recover_proofs' && this.player.position.distanceTo(this.world.meridianDeskPos) < 6.0) {
           return { text: "Pull Killed Galley Proofs", key: 'E' };
+        }
+      } else if (mId === 'MA03') {
+        if ((currentObj.id === 'ma03_talk_mara' || currentObj.id === 'ma03_return_mara') && this.player.position.distanceTo(this.world.southsideDinerPos) < 6.0) {
+          return { text: "Talk to Mara Vale", key: 'F' };
+        } else if (currentObj.id === 'ma03_inspect_calllist' && this.player.position.distanceTo(this.world.substationPos) < 8.0) {
+          return { text: "Inspect Burner Threat Log", key: 'E' };
+        } else if (currentObj.id === 'ma03_ethics_choice' && this.player.position.distanceTo(this.world.southsideDinerPos) < 12.0) {
+          return { text: "[1] Shield Names  |  [2] Full Attribution", key: '1-2' };
         }
       } else if (mId === 'W01') {
         if (currentObj.id === 'w01_talk_ward' && this.player.position.distanceTo(this.world.detectiveWardPos) < 6.0) {
@@ -4011,6 +4027,69 @@ export class Game {
           { speaker: 'MARA VALE', text: "Thorne's initials right next to the Apex retainer code. Even he can't bury a VBN mirror." },
           { speaker: 'KALEB', text: "Keep it off the main desk until the morning edition runs." }
         ], () => this.missionMgr.advanceObjective());
+      }
+    }
+
+    // ==========================================
+    // Side Mission MA03: DEAD AIR (Mara Arc 03)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'MA03') {
+      const maraPos = this.world.southsideDinerPos;
+      const subPos = this.world.substationPos;
+      if (currentObj.id === 'ma03_talk_mara' && this.player.position.distanceTo(maraPos) < 6.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.ma03CrewSpawned = false;
+        this.dialogueMgr.startDialogue([
+          { speaker: 'MARA VALE', text: "Four residents who spoke to me are getting burner calls threatening their families. Trace pinged Silver Coast Substation." },
+          { speaker: 'KALEB', text: "Shutting down their relay tonight." }
+        ], () => this.missionMgr.advanceObjective());
+      } else if (currentObj.id === 'ma03_clear_crew') {
+        if (!this.ma03CrewSpawned) {
+          this.ma03CrewSpawned = true;
+          this.enemyMgr.clear();
+          this.enemyMgr.spawnEnemies([
+            new THREE.Vector3(subPos.x - 5, 0, subPos.z + 5),
+            new THREE.Vector3(subPos.x + 5, 0, subPos.z + 5),
+            new THREE.Vector3(subPos.x, 0, subPos.z - 6)
+          ]);
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'ma03_inspect_calllist' && this.player.position.distanceTo(subPos) < 8.0 && this.input.isKeyPressed('KeyE')) {
+        this.input.consumeKey('KeyE');
+        this.audio.playRadioClick();
+        this.input.exitPointerLock();
+        this.hud.showEvidence('ma03_burner_list', () => {
+          this.input.requestPointerLock();
+          this.missionMgr.advanceObjective();
+        });
+      } else if (currentObj.id === 'ma03_return_mara' && this.player.position.distanceTo(maraPos) < 6.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.dialogueMgr.startDialogue([
+          { speaker: 'MARA VALE', text: "Every threat billed straight to APEX-PR-077. Now I have a call to make before print." },
+          { speaker: 'MARA VALE', text: "[1] Keep their names anonymous to protect them — or [2] print full attribution so the DA can't shrug it off." }
+        ], () => this.missionMgr.advanceObjective());
+      } else if (currentObj.id === 'ma03_ethics_choice' && this.player.position.distanceTo(maraPos) < 12.0) {
+        if (this.input.isKeyPressed('Digit1') || this.input.isKeyPressed('Numpad1')) {
+          this.input.consumeKey('Digit1'); this.input.consumeKey('Numpad1');
+          this.ma03EthicsChoice = 'anonymous';
+          this.hud.showNotification('ETHICS CALL: WITNESS NAMES SHIELDED');
+          this.dialogueMgr.startDialogue([
+            { speaker: 'KALEB', text: "Protect the witnesses first. The billing codes speak loud enough." },
+            { speaker: 'MARA VALE', text: "You're right. Truth shouldn't cost regular people their homes." }
+          ], () => this.missionMgr.advanceObjective());
+        } else if (this.input.isKeyPressed('Digit2') || this.input.isKeyPressed('Numpad2')) {
+          this.input.consumeKey('Digit2'); this.input.consumeKey('Numpad2');
+          this.ma03EthicsChoice = 'named';
+          this.hud.showNotification('ETHICS CALL: FULL ATTRIBUTION PRINTED');
+          this.dialogueMgr.startDialogue([
+            { speaker: 'KALEB', text: "Print the names. Anonymous quotes vanish inside a week." },
+            { speaker: 'MARA VALE', text: "Then I'm putting my own name beside theirs on page one." }
+          ], () => this.missionMgr.advanceObjective());
+        }
       }
     }
 
