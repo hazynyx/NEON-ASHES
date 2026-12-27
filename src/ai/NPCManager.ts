@@ -499,6 +499,30 @@ export class NPCManager {
     });
     this.npcs.push(detWard);
 
+    // 5. Story NPC: Lena Voss at Coastal Pier Overlook (Act IV — M13 The Meeting)
+    const lenaVoss = new NPC(this.scene, {
+      id: 'lena_voss',
+      name: 'Lena Voss',
+      isStoryNPC: true,
+      position: new THREE.Vector3(115, 0, -158),
+      heading: 0,
+      dialogue: [
+        {
+          speaker: 'LENA VOSS',
+          text: "Kaleb... I told myself you wouldn't chase me all the way back to Vespera."
+        },
+        {
+          speaker: 'KALEB',
+          text: "You vanished without a word. I tore half this city apart looking for you."
+        },
+        {
+          speaker: 'LENA VOSS',
+          text: "I had to stay off the grid to protect what Adrian left behind."
+        }
+      ]
+    });
+    this.npcs.push(lenaVoss);
+
     // 3. Ambient Pedestrians around Eastline sidewalks
     const pedestrianSpawns = [
       { pos: new THREE.Vector3(38, 0, -15), heading: 0 },
