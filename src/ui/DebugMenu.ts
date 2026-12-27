@@ -1027,9 +1027,37 @@ export class DebugMenu {
           return createMission22Data(pos, g.m22ProtectedAlly);
         },
         stages: [
-          { id: 'm22_reach_ally', label: '1. Reach Targeted Ally', warpPos: new THREE.Vector3(50, 0, 42), heading: 0 },
-          { id: 'm22_eliminate_cleaners', label: '2. Eliminate Cleanup Crew', warpPos: new THREE.Vector3(50, 0, 38), heading: 0, setup: (g) => { g.m22GuardsSpawned = false; } },
-          { id: 'm22_check_ally', label: '3. Confirm Ally Safe', warpPos: new THREE.Vector3(50, 0, 36), heading: 0 }
+          {
+            id: 'm22_reach_ally',
+            label: '1. Reach Targeted Ally',
+            warpPos: new THREE.Vector3(50, 0, 42),
+            heading: 0,
+            setup: (g) => {
+              const p = g.m22ProtectedAlly === 'Nora' ? g.world.noraPos : g.m22ProtectedAlly === 'Ward' ? g.world.detectiveWardPos : g.m22ProtectedAlly === 'Jonah' ? new THREE.Vector3(-56, 0, 67) : g.world.southsideDinerPos;
+              g.player.teleport(new THREE.Vector3(p.x, 0, p.z + 10), 0);
+            }
+          },
+          {
+            id: 'm22_eliminate_cleaners',
+            label: '2. Eliminate Cleanup Crew',
+            warpPos: new THREE.Vector3(50, 0, 38),
+            heading: 0,
+            setup: (g) => {
+              g.m22GuardsSpawned = false;
+              const p = g.m22ProtectedAlly === 'Nora' ? g.world.noraPos : g.m22ProtectedAlly === 'Ward' ? g.world.detectiveWardPos : g.m22ProtectedAlly === 'Jonah' ? new THREE.Vector3(-56, 0, 67) : g.world.southsideDinerPos;
+              g.player.teleport(new THREE.Vector3(p.x, 0, p.z + 6), 0);
+            }
+          },
+          {
+            id: 'm22_check_ally',
+            label: '3. Confirm Ally Safe',
+            warpPos: new THREE.Vector3(50, 0, 36),
+            heading: 0,
+            setup: (g) => {
+              const p = g.m22ProtectedAlly === 'Nora' ? g.world.noraPos : g.m22ProtectedAlly === 'Ward' ? g.world.detectiveWardPos : g.m22ProtectedAlly === 'Jonah' ? new THREE.Vector3(-56, 0, 67) : g.world.southsideDinerPos;
+              g.player.teleport(new THREE.Vector3(p.x, 0, p.z + 3), 0);
+            }
+          }
         ]
       },
       M23: {
