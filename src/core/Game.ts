@@ -32,6 +32,11 @@ import { createSideMissionJ01Data } from '../missions/data/J01_RunningOnEmpty.ts
 import { createMission13Data } from '../missions/data/M13_TheMeeting.ts';
 import { createMission14Data } from '../missions/data/M14_RedwaterVault.ts';
 import { createMission15Data } from '../missions/data/M15_NorthHeights.ts';
+import { createMission16Data } from '../missions/data/M16_Blackout.ts';
+import { createMission17Data } from '../missions/data/M17_Precinct09.ts';
+import { createMission18Data } from '../missions/data/M18_LastStand.ts';
+import { createMission19Data } from '../missions/data/M19_CrossingTheLine.ts';
+import { createMission20Data } from '../missions/data/M20_LastLight.ts';
 import { PoliceManager } from '../police/PoliceAI.ts';
 import { DestinationMarker } from '../world/DestinationMarker.ts';
 import { NarrationManager } from '../audio/NarrationManager.ts';
@@ -114,6 +119,14 @@ export class Game {
   // Mission M15: NORTH HEIGHTS (Act IV) Flags
   public m15GuardsSpawned: boolean = false;
   public harlanExposed: boolean = false;
+
+  // Missions M16-M20 Flags (Act IV Finale & Act V Endgame)
+  public m16GuardsSpawned: boolean = false;
+  public m17GuardsSpawned: boolean = false;
+  public m18GuardsSpawned: boolean = false;
+  public m19GuardsSpawned: boolean = false;
+  public m20EndingChoice: 'tribunal' | 'leak' | 'walkaway' | null = null;
+  public campaignComplete: boolean = false;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -563,11 +576,71 @@ export class Game {
             this.narrationMgr.queueNarrations([
               {
                 speaker: 'KALEB (INTERNAL)',
-                text: "Burn order #449 signed by Chief Harlan himself. Nowhere left for the Directorate to hide.",
-                delayAfter: 700
+                text: "Burn order #449 signed by Chief Harlan himself. Next, we cut his police comms at Silver Coast.",
+                delayAfter: 600
               }
             ]);
-            this.hud.showNotification('ACT IV // M15 COMPLETE — CHIEF HARLAN EXPOSED');
+            setTimeout(() => {
+              this.m16GuardsSpawned = false;
+              this.missionMgr.startMission(createMission16Data(this.world.substationPos, this.world.commsConsolePos));
+            }, 800);
+          } else if (mission.id === 'M16') {
+            this.narrationMgr.queueNarrations([
+              {
+                speaker: 'MARA VALE (RADIO)',
+                text: "VCPD tactical relays are down! Hit Precinct 09's rear annex and pull Harlan's wiretaps!",
+                delayAfter: 600
+              }
+            ]);
+            setTimeout(() => {
+              this.m17GuardsSpawned = false;
+              this.missionMgr.startMission(createMission17Data(this.world.precinctPos, this.world.evidenceVaultPos));
+            }, 800);
+          } else if (mission.id === 'M17') {
+            this.narrationMgr.queueNarrations([
+              {
+                speaker: 'JONAH REYES (RADIO)',
+                text: "Kaleb! Black vans just pulled onto my forecourt! They're hitting the garage — get back here!",
+                delayAfter: 600
+              }
+            ]);
+            setTimeout(() => {
+              this.m18GuardsSpawned = false;
+              this.missionMgr.startMission(createMission18Data(this.world.adrianGaragePos, new THREE.Vector3(-56, 0, 67)));
+            }, 800);
+          } else if (mission.id === 'M18') {
+            this.narrationMgr.queueNarrations([
+              {
+                speaker: 'KALEB (INTERNAL)',
+                text: "Got Cross's transponder ping. Silver Coast Docks Hangar. End of the line, Damien.",
+                delayAfter: 600
+              }
+            ]);
+            setTimeout(() => {
+              this.m19GuardsSpawned = false;
+              this.missionMgr.startMission(createMission19Data(this.world.hangarPos, this.world.crossDeskPos));
+            }, 800);
+          } else if (mission.id === 'M19') {
+            this.narrationMgr.queueNarrations([
+              {
+                speaker: 'LENA VOSS (RADIO)',
+                text: "Kaleb, City Hall plaza is lit up with press cameras. Chief Harlan's giving a briefing — finish this.",
+                delayAfter: 600
+              }
+            ]);
+            setTimeout(() => {
+              this.missionMgr.startMission(createMission20Data(this.world.cityHallPos, this.world.cityHallPodiumPos));
+            }, 800);
+          } else if (mission.id === 'M20') {
+            this.campaignComplete = true;
+            this.hud.showNotification('NEON ASHES — FULL CAMPAIGN COMPLETE (M01–M20)');
+            this.narrationMgr.queueNarrations([
+              {
+                speaker: 'KALEB (INTERNAL)',
+                text: "Dawn finally reached Vespera City. For Adrian. For Lena. It's over.",
+                delayAfter: 900
+              }
+            ]);
           }
         });
       });
@@ -744,6 +817,31 @@ export class Game {
         return createMission15Data(
           this.world.northHeightsPos,
           this.world.crossTerminalPos
+        );
+      case 'M16':
+        return createMission16Data(
+          this.world.substationPos,
+          this.world.commsConsolePos
+        );
+      case 'M17':
+        return createMission17Data(
+          this.world.precinctPos,
+          this.world.evidenceVaultPos
+        );
+      case 'M18':
+        return createMission18Data(
+          this.world.adrianGaragePos,
+          new THREE.Vector3(-56, 0, 67)
+        );
+      case 'M19':
+        return createMission19Data(
+          this.world.hangarPos,
+          this.world.crossDeskPos
+        );
+      case 'M20':
+        return createMission20Data(
+          this.world.cityHallPos,
+          this.world.cityHallPodiumPos
         );
       default:
         return null;
@@ -1323,6 +1421,47 @@ export class Game {
           if (this.player.position.distanceTo(this.world.crossTerminalPos) < 5.5) {
             return { text: "Inspect Directorate Burn Order", key: 'E' };
           }
+        }
+      }
+
+      // Missions M16-M20 interaction prompts
+      const mId = this.missionMgr.currentMission?.id;
+      if (mId === 'M16') {
+        if (currentObj.id === 'm16_sabotage_comms' && this.player.position.distanceTo(this.world.commsConsolePos) < 5.5) {
+          return { text: "Sabotage VCPD Relay Breaker", key: 'E' };
+        } else if (currentObj.id === 'm16_inspect_comms_log' && this.player.position.distanceTo(this.world.commsConsolePos) < 5.5) {
+          return { text: "Download Harlan's Dispatch Log", key: 'E' };
+        }
+      } else if (mId === 'M17') {
+        const annexGate = new THREE.Vector3(this.world.precinctPos.x, 0, this.world.precinctPos.z + 10);
+        if (currentObj.id === 'm17_breach_annex' && this.player.position.distanceTo(annexGate) < 6.0) {
+          return { text: "Breach Precinct 09 Annex Gate", key: 'E' };
+        } else if (currentObj.id === 'm17_recover_wiretaps' && this.player.position.distanceTo(this.world.evidenceVaultPos) < 5.5) {
+          return { text: "Recover Harlan's Wiretap Tapes", key: 'E' };
+        }
+      } else if (mId === 'M18') {
+        const jonahPos = new THREE.Vector3(-56, 0, 67);
+        if (currentObj.id === 'm18_check_jonah' && this.player.position.distanceTo(jonahPos) < 6.0) {
+          return { text: "Check on Jonah Reyes", key: 'F' };
+        } else if (currentObj.id === 'm18_brief_lena' && this.player.position.distanceTo(jonahPos) < 6.0) {
+          return { text: "Decode Assassin Transponder", key: 'E' };
+        }
+      } else if (mId === 'M19') {
+        const hGate = new THREE.Vector3(this.world.hangarPos.x - 12, 0, this.world.hangarPos.z);
+        if (currentObj.id === 'm19_breach_hangar' && this.player.position.distanceTo(hGate) < 6.0) {
+          return { text: "Breach Silver Coast Hangar", key: 'E' };
+        } else if (currentObj.id === 'm19_confront_cross' && this.player.position.distanceTo(this.world.crossDeskPos) < 6.0) {
+          return { text: "Confront Damien Cross", key: 'E' };
+        } else if (currentObj.id === 'm19_inspect_cross_key' && this.player.position.distanceTo(this.world.crossDeskPos) < 6.0) {
+          return { text: "Claim Master Archive Keycard", key: 'E' };
+        }
+      } else if (mId === 'M20') {
+        if (currentObj.id === 'm20_confront_harlan' && this.player.position.distanceTo(this.world.cityHallPodiumPos) < 6.5) {
+          return { text: "Confront Chief Harlan", key: 'E' };
+        } else if (currentObj.id === 'm20_final_choice' && this.player.position.distanceTo(this.world.cityHallPodiumPos) < 7.0) {
+          return { text: "[1] Tribunal | [2] Full Leak | [3] Walk Away", key: '1-3' };
+        } else if (currentObj.id === 'm20_inspect_finale_epilogue' && this.player.position.distanceTo(this.world.cityHallPodiumPos) < 7.0) {
+          return { text: "Read Vespera Chronicle Epilogue", key: 'E' };
         }
       }
     }
@@ -2939,6 +3078,259 @@ export class Game {
       if (currentObj.id === 'm15_escape_north_heights') {
         if (this.player.position.distanceTo(this.world.northHeightsPos) > 85.0) {
           this.missionMgr.advanceObjective(); // Completes M15!
+        }
+      }
+    }
+
+    // ==========================================
+    // Mission M16: BLACKOUT
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'M16') {
+      if (currentObj.id === 'm16_clear_vcpd_detail') {
+        if (!this.m16GuardsSpawned) {
+          this.m16GuardsSpawned = true;
+          this.enemyMgr.clear();
+          const b = this.world.substationPos;
+          this.enemyMgr.spawnEnemies([
+            new THREE.Vector3(b.x - 6, 0, b.z + 4),
+            new THREE.Vector3(b.x + 6, 0, b.z + 4),
+            new THREE.Vector3(b.x, 0, b.z + 7)
+          ]);
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'm16_sabotage_comms') {
+        if (this.player.position.distanceTo(this.world.commsConsolePos) < 5.5 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.audio.playRadioClick();
+          this.dialogueMgr.startDialogue([{ speaker: 'KALEB', text: "Main breaker blown. VCPD relays are dark." }], () => {
+            this.missionMgr.advanceObjective();
+          });
+        }
+      } else if (currentObj.id === 'm16_inspect_comms_log') {
+        if (this.player.position.distanceTo(this.world.commsConsolePos) < 5.5 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.input.exitPointerLock();
+          this.hud.showEvidence('m16_comms_intercept', () => {
+            this.input.requestPointerLock();
+            this.policeMgr.setWantedLevel(Math.max(this.policeMgr.wantedLevel, 2));
+            this.missionMgr.advanceObjective();
+          });
+        }
+      } else if (currentObj.id === 'm16_escape_substation') {
+        if (this.player.position.distanceTo(this.world.substationPos) > 80.0) {
+          this.missionMgr.advanceObjective();
+        }
+      }
+    }
+
+    // ==========================================
+    // Mission M17: PRECINCT 09
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'M17') {
+      const annexGate = new THREE.Vector3(this.world.precinctPos.x, 0, this.world.precinctPos.z + 10);
+      if (currentObj.id === 'm17_breach_annex') {
+        if (this.player.position.distanceTo(annexGate) < 6.0 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.audio.playDoorSlam();
+          this.m17GuardsSpawned = true;
+          this.enemyMgr.clear();
+          const b = this.world.precinctPos;
+          this.enemyMgr.spawnEnemies([
+            new THREE.Vector3(b.x - 5, 0, b.z + 2),
+            new THREE.Vector3(b.x + 5, 0, b.z + 2),
+            new THREE.Vector3(b.x, 0, b.z - 2)
+          ]);
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'm17_clear_corrupt_officers') {
+        if (!this.m17GuardsSpawned) {
+          this.m17GuardsSpawned = true;
+          this.enemyMgr.clear();
+          const b = this.world.precinctPos;
+          this.enemyMgr.spawnEnemies([
+            new THREE.Vector3(b.x - 5, 0, b.z + 2),
+            new THREE.Vector3(b.x + 5, 0, b.z + 2),
+            new THREE.Vector3(b.x, 0, b.z - 2)
+          ]);
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'm17_recover_wiretaps') {
+        if (this.player.position.distanceTo(this.world.evidenceVaultPos) < 5.5 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.input.exitPointerLock();
+          this.hud.showEvidence('m17_harlan_wiretap', () => {
+            this.input.requestPointerLock();
+            // 4-star lockdown triggers VCPD Helicopter Air Support!
+            this.policeMgr.setWantedLevel(Math.max(this.policeMgr.wantedLevel, 4));
+            this.missionMgr.advanceObjective();
+          });
+        }
+      } else if (currentObj.id === 'm17_escape_precinct') {
+        if (this.player.position.distanceTo(this.world.precinctPos) > 85.0) {
+          this.missionMgr.advanceObjective();
+        }
+      }
+    }
+
+    // ==========================================
+    // Mission M18: LAST STAND (Act V Opening)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'M18') {
+      const jonahPos = new THREE.Vector3(-56, 0, 67);
+      if (currentObj.id === 'm18_defend_garage') {
+        if (!this.m18GuardsSpawned) {
+          this.m18GuardsSpawned = true;
+          this.enemyMgr.clear();
+          this.enemyMgr.spawnEnemies([
+            new THREE.Vector3(-68, 0, 66),
+            new THREE.Vector3(-52, 0, 66),
+            new THREE.Vector3(-64, 0, 74),
+            new THREE.Vector3(-56, 0, 74)
+          ]);
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'm18_check_jonah') {
+        if (this.player.position.distanceTo(jonahPos) < 6.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+          this.input.consumeKey('KeyF');
+          this.input.consumeKey('KeyE');
+          this.dialogueMgr.startDialogue([
+            { speaker: 'JONAH REYES', text: "I'm still standing, brother. One of 'em dropped a live transponder." },
+            { speaker: 'KALEB', text: "Good. That's our ticket straight to Damien Cross." }
+          ], () => {
+            this.missionMgr.advanceObjective();
+          });
+        }
+      } else if (currentObj.id === 'm18_brief_lena') {
+        if (this.player.position.distanceTo(jonahPos) < 6.0 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.input.exitPointerLock();
+          this.hud.showEvidence('m18_cross_coordinates', () => {
+            this.input.requestPointerLock();
+            this.missionMgr.advanceObjective();
+          });
+        }
+      }
+    }
+
+    // ==========================================
+    // Mission M19: CROSSING THE LINE
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'M19') {
+      const hGate = new THREE.Vector3(this.world.hangarPos.x - 12, 0, this.world.hangarPos.z);
+      if (currentObj.id === 'm19_breach_hangar') {
+        if (this.player.position.distanceTo(hGate) < 6.0 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.audio.playDoorSlam();
+          this.m19GuardsSpawned = true;
+          this.enemyMgr.clear();
+          const b = this.world.hangarPos;
+          this.enemyMgr.spawnEnemies([
+            new THREE.Vector3(b.x - 4, 0, b.z - 5),
+            new THREE.Vector3(b.x - 4, 0, b.z + 5),
+            new THREE.Vector3(b.x + 4, 0, b.z - 4),
+            new THREE.Vector3(b.x + 4, 0, b.z + 4)
+          ]);
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'm19_clear_elite_guard') {
+        if (!this.m19GuardsSpawned) {
+          this.m19GuardsSpawned = true;
+          this.enemyMgr.clear();
+          const b = this.world.hangarPos;
+          this.enemyMgr.spawnEnemies([
+            new THREE.Vector3(b.x - 4, 0, b.z - 5),
+            new THREE.Vector3(b.x - 4, 0, b.z + 5),
+            new THREE.Vector3(b.x + 4, 0, b.z - 4),
+            new THREE.Vector3(b.x + 4, 0, b.z + 4)
+          ]);
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'm19_confront_cross') {
+        if (this.player.position.distanceTo(this.world.crossDeskPos) < 6.0 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.dialogueMgr.startDialogue([
+            { speaker: 'DAMIEN CROSS', text: "You beat the Directorate's best, Voss. Take the key — Harlan's yours at City Hall." },
+            { speaker: 'KALEB', text: "This city doesn't belong to ghosts anymore." }
+          ], () => {
+            this.missionMgr.advanceObjective();
+          });
+        }
+      } else if (currentObj.id === 'm19_inspect_cross_key') {
+        if (this.player.position.distanceTo(this.world.crossDeskPos) < 6.0 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.input.exitPointerLock();
+          this.hud.showEvidence('m19_final_keycard', () => {
+            this.input.requestPointerLock();
+            this.missionMgr.advanceObjective();
+          });
+        }
+      }
+    }
+
+    // ==========================================
+    // Mission M20: LAST LIGHT (GRAND CAMPAIGN FINALE)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'M20') {
+      const podium = this.world.cityHallPodiumPos;
+      if (currentObj.id === 'm20_confront_harlan') {
+        if (this.player.position.distanceTo(podium) < 6.5 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          this.policeMgr.clearWanted();
+          this.dialogueMgr.startDialogue([
+            { speaker: 'CHIEF HARLAN', text: "Every camera in Aurelia is rolling, Voss. How do you want this story to end?" },
+            { speaker: 'KALEB', text: "For Adrian. For Lena. For everyone you buried." }
+          ], () => {
+            this.missionMgr.advanceObjective();
+          });
+        }
+      } else if (currentObj.id === 'm20_final_choice') {
+        if (this.player.position.distanceTo(podium) < 7.0) {
+          if (this.input.isKeyPressed('Digit1') || this.input.isKeyPressed('Numpad1')) {
+            this.input.consumeKey('Digit1');
+            this.input.consumeKey('Numpad1');
+            this.m20EndingChoice = 'tribunal';
+            this.dialogueMgr.startDialogue([
+              { speaker: 'KALEB', text: "Put the cuffs on him. Let the whole world watch the trial." }
+            ], () => this.missionMgr.advanceObjective());
+          } else if (this.input.isKeyPressed('Digit2') || this.input.isKeyPressed('Numpad2')) {
+            this.input.consumeKey('Digit2');
+            this.input.consumeKey('Numpad2');
+            this.m20EndingChoice = 'leak';
+            this.dialogueMgr.startDialogue([
+              { speaker: 'KALEB', text: "Mara — drop every single file. Burn the Directorate to ash." }
+            ], () => this.missionMgr.advanceObjective());
+          } else if (this.input.isKeyPressed('Digit3') || this.input.isKeyPressed('Numpad3')) {
+            this.input.consumeKey('Digit3');
+            this.input.consumeKey('Numpad3');
+            this.m20EndingChoice = 'walkaway';
+            this.dialogueMgr.startDialogue([
+              { speaker: 'KALEB', text: "It's yours, Ward. Come on, Lena — we're done with Vespera." }
+            ], () => this.missionMgr.advanceObjective());
+          }
+        }
+      } else if (currentObj.id === 'm20_inspect_finale_epilogue') {
+        if (this.player.position.distanceTo(podium) < 7.0 && this.input.isKeyPressed('KeyE')) {
+          this.input.consumeKey('KeyE');
+          const modal =
+            this.m20EndingChoice === 'leak'
+              ? 'm20_campaign_epilogue_leak'
+              : this.m20EndingChoice === 'walkaway'
+              ? 'm20_campaign_epilogue_walkaway'
+              : 'm20_campaign_epilogue_tribunal';
+          this.input.exitPointerLock();
+          this.hud.showEvidence(modal, () => {
+            this.input.requestPointerLock();
+            this.campaignComplete = true;
+            this.missionMgr.advanceObjective();
+          });
         }
       }
     }
