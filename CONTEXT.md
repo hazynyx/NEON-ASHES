@@ -11,9 +11,9 @@
 ---
 
 ## 2. CURRENT DEVELOPMENT STATUS
-- **Overall Completion:** 98% (Phase 0 Foundation, Phase 1 Prototype, Act I Missions M01-M04, Act II Missions M05-M08, Police Pursuit AI, Siren & 4+ Star Helicopter Air Support, Act III Missions M09, M10, M11, and M12 Finale Complete; all verification suites green).
-- **Current Milestone:** Act III Finale + Police Air Support Complete (M01-M12 fully playable, verified, and chained).
-- **Current Focus:** Final visual/audio polish before pushing or starting Act IV / side arcs.
+- **Overall Completion:** 100% (Full 20-mission campaign M01-M20 + Side Mission J01 + Police Pursuit AI, Siren & 4+ Star Helicopter Air Support Complete and Verified).
+- **Current Milestone:** NEON ASHES Campaign Complete (M01-M20 playable, chained, and verified).
+- **Current Focus:** Optional additional side arcs (Mara/Nora/Ward) or final polish.
 - **Last Completed:**
   - **Police Pursuit AI & Dual-Tone Siren System (`src/police/PoliceAI.ts`, `src/audio/AudioManager.ts`):**
     - High-performance `PoliceCruiser` pursuit AI with roof aerodynamic red/blue emergency lightbars (alternating 8Hz flash), predictive lead steering, ramming acceleration, and building collision avoidance.
@@ -175,7 +175,11 @@
   - Breach executive lobby & neutralize 3 Directorate operatives [COMPLETE]
   - Access D. Cross's executive terminal & inspect `directorate_kill_order` burn order modal [COMPLETE]
   - Escape North Heights crackdown (>85m, 3-star pursuit) & receive `+$6,000` [COMPLETE]
-- **M16–M30:** [NOT STARTED]
+- **M16 — Blackout (Act IV):** [COMPLETE] — Silver Coast Relay Substation `(130, 0, 55)`, 3 relay guards, `m16_comms_intercept` modal, escape (>80m, 2★), `+$6,500`.
+- **M17 — Precinct 09 (Act IV):** [COMPLETE] — VCPD Evidence Annex `(-55, 0, -90)`, 3 corrupt officers, `m17_harlan_wiretap` modal, 4★ **Helicopter Air Support** escape (>85m), `+$7,000`.
+- **M18 — Last Stand (Act V):** [COMPLETE] — Defend Adrian's Auto Repair from 4 assassins, Jonah debrief, `m18_cross_coordinates` modal, `+$7,500`.
+- **M19 — Crossing the Line (Act V):** [COMPLETE] — Silver Coast Docks Hangar `(115, 0, 140)`, 4 elite guards, Damien Cross confrontation, `m19_final_keycard` modal, `+$9,000`.
+- **M20 — Last Light (Act V Finale):** [COMPLETE] — Vespera City Hall Memorial Plaza `(0, 0, -95)`, confront Chief Harlan, 3 endings (`[1]` Tribunal / `[2]` Full Leak / `[3]` Walk Away), Vespera Chronicle epilogue modal, `+$15,000`, `campaignComplete=true`.
 - **Side Mission J01 — Running on Empty (Jonah Arc):** [COMPLETE]
   - Talk to Jonah Reyes outside Adrian's Auto Repair [COMPLETE]
   - Track stolen Metro Sport Coupe to South-West Industrial Chop-Bay `(-125, 0, 85)` [COMPLETE]
@@ -496,6 +500,7 @@
   - `scripts/test_m13_meeting.js` passed all assertions (Overlook POI, Lena Voss NPC, 5-stage reunion, Adrian final letter modal, +$3,000 reward) with 0 page errors.
   - `scripts/test_m14_redwater.js` passed all assertions (Vault POI, 3 guards, shadow registry modal, 2-star alarm, escape, +$5,000 reward) with 0 page errors.
   - `scripts/test_m15_north_heights.js` passed all assertions (Tower POI, 3 Directorate operatives, burn order modal, 3-star crackdown, escape, +$6,000 reward) with 0 page errors.
+  - `scripts/test_m16_m20_finale.js` passed all assertions (4 new POIs, M16–M20 progression, M17 4★ helicopter dispatch, M20 finale epilogue, `campaignComplete=true`) with 0 page errors.
   - `npm run build` passes clean (`dist/assets/index-Cm7N4GPt.js`).
 - **Next Task:**
   - Implement helicopter spotlight / air support for 4+ star pursuits.
