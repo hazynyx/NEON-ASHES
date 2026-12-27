@@ -3727,6 +3727,8 @@ export class Game {
         if (this.input.isKeyPressed('Digit1') || this.input.isKeyPressed('Numpad1')) {
           this.input.consumeKey('Digit1'); this.input.consumeKey('Numpad1');
           this.m28CrossFate = 'kill'; this.crossAlive = false;
+          this.audio.playGunshot();
+          this.setCrossVisible(false);
           this.dialogueMgr.startDialogue([
             { speaker: 'KALEB', text: "You don't walk away from burn orders." },
             { speaker: 'KALEB (INTERNAL)', text: "Silence fills the hangar. One more ghost I'll have to live with." }
@@ -3749,7 +3751,11 @@ export class Game {
       } else if (currentObj.id === 'm28_take_keycard' && this.player.position.distanceTo(this.world.crossDeskPos) < 7.0 && this.input.isKeyPressed('KeyE')) {
         this.input.consumeKey('KeyE');
         this.input.exitPointerLock();
-        this.hud.showEvidence('m19_final_keycard', () => {
+        const modalType =
+          this.m28CrossFate === 'kill' ? 'm28_keycard_kill'
+          : this.m28CrossFate === 'leverage' ? 'm28_keycard_leverage'
+          : 'm28_keycard_expose';
+        this.hud.showEvidence(modalType, () => {
           this.input.requestPointerLock();
           this.missionMgr.advanceObjective();
         });
@@ -4172,6 +4178,13 @@ export class Game {
       new THREE.Vector3(b.x - 3, 0, b.z - 9),
       new THREE.Vector3(b.x + 3, 0, b.z - 9)
     ]);
+  }
+
+  public setCrossVisible(visible: boolean): void {
+    const cross = this.npcMgr.npcs.find(n => n.data.id === 'damien_cross');
+    if (cross) {
+      cross.mesh.visible = visible;
+    }
   }
 
   public setLenaVisible(visible: boolean): void {
