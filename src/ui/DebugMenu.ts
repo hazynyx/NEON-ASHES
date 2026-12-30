@@ -811,7 +811,7 @@ export class DebugMenu {
       },
       M13: {
         id: 'M13',
-        name: 'THE MEETING (Act IV // Reunite with Lena Voss)',
+        name: 'THE MEETING (Pier Overlook // Pre-Realignment Asset)',
         createData: (g) =>
           createMission13Data(
             g.world.overlookPos,
@@ -1630,10 +1630,10 @@ export class DebugMenu {
         pos: new THREE.Vector3(-100, 0, -134),
         heading: 0
       },
-      { name: 'Silver Coast Substation (M16)', category: 'Silver Coast', pos: new THREE.Vector3(118, 0, 55), heading: -Math.PI / 2 },
-      { name: 'VCPD Precinct 09 Annex (M17)', category: 'Central', pos: new THREE.Vector3(-55, 0, -76), heading: 0 },
-      { name: 'Silver Coast Docks Hangar (M19)', category: 'Silver Coast', pos: new THREE.Vector3(98, 0, 140), heading: -Math.PI / 2 },
-      { name: 'Vespera City Hall Plaza (M20 Finale)', category: 'Central', pos: new THREE.Vector3(0, 0, -78), heading: 0 },
+      { name: 'Silver Coast Substation (M16/M17)', category: 'Silver Coast', pos: new THREE.Vector3(118, 0, 55), heading: -Math.PI / 2 },
+      { name: 'VCPD Precinct 09 Annex (M18)', category: 'Central', pos: new THREE.Vector3(-55, 0, -76), heading: 0 },
+      { name: 'Silver Coast Docks Hangar (M28)', category: 'Silver Coast', pos: new THREE.Vector3(98, 0, 140), heading: -Math.PI / 2 },
+      { name: 'Vespera City Hall Plaza (M29/M30 Finale)', category: 'Central', pos: new THREE.Vector3(0, 0, -78), heading: 0 },
       { name: 'Kess Signal Loft (Nora N01)', category: 'Industrial', pos: new THREE.Vector3(-114, 0, 15), heading: Math.PI / 2 }
     ];
   }
