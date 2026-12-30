@@ -334,32 +334,41 @@ export class World {
       this.scene.add(line);
     });
 
-    // Crisp zebra crosswalks at all 25 intersections using shared geometries
+    // Crisp zebra crosswalks at all 25 intersections via 2 InstancedMeshes (2 draw calls total vs 600)
     const stripeGeoNS = new THREE.PlaneGeometry(0.95, 3.0);
     const stripeGeoEW = new THREE.PlaneGeometry(3.0, 0.95);
     const stripeOffsets = [-5.0, -3.0, -1.0, 1.0, 3.0, 5.0];
+    const countPerAxis = avenuePositions.length * streetPositions.length * stripeOffsets.length * 2;
+    const nsInst = new THREE.InstancedMesh(stripeGeoNS, whiteLineMat, countPerAxis);
+    const ewInst = new THREE.InstancedMesh(stripeGeoEW, whiteLineMat, countPerAxis);
+    const dummy = new THREE.Object3D();
+    let nsIdx = 0;
+    let ewIdx = 0;
     avenuePositions.forEach(ax => {
       streetPositions.forEach(sz => {
         for (const off of stripeOffsets) {
-          const ns1 = new THREE.Mesh(stripeGeoNS, whiteLineMat);
-          ns1.rotation.x = -Math.PI / 2;
-          ns1.position.set(ax + off, 0.04, sz - 9.0);
-          this.scene.add(ns1);
-          const ns2 = new THREE.Mesh(stripeGeoNS, whiteLineMat);
-          ns2.rotation.x = -Math.PI / 2;
-          ns2.position.set(ax + off, 0.04, sz + 9.0);
-          this.scene.add(ns2);
-          const ew1 = new THREE.Mesh(stripeGeoEW, whiteLineMat);
-          ew1.rotation.x = -Math.PI / 2;
-          ew1.position.set(ax - 9.0, 0.04, sz + off);
-          this.scene.add(ew1);
-          const ew2 = new THREE.Mesh(stripeGeoEW, whiteLineMat);
-          ew2.rotation.x = -Math.PI / 2;
-          ew2.position.set(ax + 9.0, 0.04, sz + off);
-          this.scene.add(ew2);
+          dummy.rotation.set(-Math.PI / 2, 0, 0);
+          dummy.position.set(ax + off, 0.04, sz - 9.0);
+          dummy.updateMatrix();
+          nsInst.setMatrixAt(nsIdx++, dummy.matrix);
+
+          dummy.position.set(ax + off, 0.04, sz + 9.0);
+          dummy.updateMatrix();
+          nsInst.setMatrixAt(nsIdx++, dummy.matrix);
+
+          dummy.position.set(ax - 9.0, 0.04, sz + off);
+          dummy.updateMatrix();
+          ewInst.setMatrixAt(ewIdx++, dummy.matrix);
+
+          dummy.position.set(ax + 9.0, 0.04, sz + off);
+          dummy.updateMatrix();
+          ewInst.setMatrixAt(ewIdx++, dummy.matrix);
         }
       });
     });
+    nsInst.instanceMatrix.needsUpdate = true;
+    ewInst.instanceMatrix.needsUpdate = true;
+    this.scene.add(nsInst, ewInst);
   }
 
   private createCityBuildings(): void {
