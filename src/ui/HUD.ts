@@ -77,6 +77,10 @@ export class HUD {
   private minimapCanvas: HTMLCanvasElement;
   private minimapCtx: CanvasRenderingContext2D;
   private districtLabelEl: HTMLElement | null = null;
+  private lastMinimapDrawMs: number = 0;
+
+  // Per-field dirty-check cache to eliminate redundant DOM writes every frame
+  private hudCache: Record<string, string | number | boolean | null> = {};
 
   // Narration & Voice
   private narrationBarEl: HTMLElement;
@@ -192,95 +196,166 @@ export class HUD {
   ): void {
     // 1. Health & Stamina
     const hpPercent = Math.max(0, Math.min(100, (player.health / player.maxHealth) * 100));
-    this.healthBarFill.style.width = `${hpPercent}%`;
-    this.healthNum.innerText = `${Math.round(player.health)}`;
-    if (hpPercent < 25) {
-      this.healthBarFill.classList.add('danger');
-    } else {
-      this.healthBarFill.classList.remove('danger');
+    const hpRounded = Math.round(player.health);
+    if (this.hudCache.hpPct !== hpPercent) {
+      this.hudCache.hpPct = hpPercent;
+      this.healthBarFill.style.width = `${hpPercent}%`;
+    }
+    if (this.hudCache.hp !== hpRounded) {
+      this.hudCache.hp = hpRounded;
+      this.healthNum.innerText = `${hpRounded}`;
+    }
+    const isDanger = hpPercent < 25;
+    if (this.hudCache.hpDanger !== isDanger) {
+      this.hudCache.hpDanger = isDanger;
+      this.healthBarFill.classList.toggle('danger', isDanger);
     }
 
     const stamPercent = Math.max(0, Math.min(100, (player.stamina / player.maxStamina) * 100));
-    this.staminaBarFill.style.width = `${stamPercent}%`;
-    this.staminaNum.innerText = `${Math.round(player.stamina)}`;
+    const stamRounded = Math.round(player.stamina);
+    if (this.hudCache.stamPct !== stamPercent) {
+      this.hudCache.stamPct = stamPercent;
+      this.staminaBarFill.style.width = `${stamPercent}%`;
+    }
+    if (this.hudCache.stam !== stamRounded) {
+      this.hudCache.stam = stamRounded;
+      this.staminaNum.innerText = `${stamRounded}`;
+    }
 
     // 2. Cash & Clock
-    this.playerCashEl.innerText = `${player.cash}`;
-    this.gameClockEl.innerText = lighting.getTimeString();
+    if (this.hudCache.cash !== player.cash) {
+      this.hudCache.cash = player.cash;
+      this.playerCashEl.innerText = `${player.cash}`;
+    }
+    const timeStr = lighting.getTimeString();
+    if (this.hudCache.clock !== timeStr) {
+      this.hudCache.clock = timeStr;
+      this.gameClockEl.innerText = timeStr;
+    }
 
     // 3. Weapon / Vehicle HUD
+    const inVeh = Boolean(activeVehicle);
+    if (this.hudCache.inVeh !== inVeh) {
+      this.hudCache.inVeh = inVeh;
+      this.vehicleSpeedoEl.classList.toggle('hidden', !inVeh);
+      this.weaponDisplayEl.classList.toggle('hidden', inVeh);
+    }
     if (activeVehicle) {
-      this.vehicleSpeedoEl.classList.remove('hidden');
-      this.weaponDisplayEl.classList.add('hidden');
-      this.crosshairEl.classList.add('hidden');
-
+      if (this.hudCache.aiming !== false) {
+        this.hudCache.aiming = false;
+        this.crosshairEl.classList.add('hidden');
+      }
       const mph = activeVehicle.getSpeedMPH();
-      this.speedNumberEl.innerText = `${mph}`;
-      this.vehicleModelEl.innerText = activeVehicle.config.name;
+      if (this.hudCache.mph !== mph) {
+        this.hudCache.mph = mph;
+        this.speedNumberEl.innerText = `${mph}`;
+      }
+      const vName = activeVehicle.config.name;
+      if (this.hudCache.vName !== vName) {
+        this.hudCache.vName = vName;
+        this.vehicleModelEl.innerText = vName;
+      }
 
       let gear = 1;
       if (mph > 45) gear = 4;
       else if (mph > 28) gear = 3;
       else if (mph > 12) gear = 2;
-      this.gearValEl.innerText = `${gear}`;
+      if (this.hudCache.gear !== gear) {
+        this.hudCache.gear = gear;
+        this.gearValEl.innerText = `${gear}`;
+      }
     } else {
-      this.vehicleSpeedoEl.classList.add('hidden');
-      this.weaponDisplayEl.classList.remove('hidden');
-
-      this.weaponNameEl.innerText = player.currentWeaponName;
-      if (player.currentWeapon === 'unarmed') {
-        this.ammoClipEl.innerText = '--';
-        this.ammoReserveEl.innerText = '--';
-      } else {
-        this.ammoClipEl.innerText = `${player.activeClip}`;
-        this.ammoReserveEl.innerText = `${player.activeReserve}`;
+      const wName = player.currentWeaponName;
+      if (this.hudCache.wName !== wName) {
+        this.hudCache.wName = wName;
+        this.weaponNameEl.innerText = wName;
+      }
+      const clipStr = player.currentWeapon === 'unarmed' ? '--' : `${player.activeClip}`;
+      const resStr = player.currentWeapon === 'unarmed' ? '--' : `${player.activeReserve}`;
+      if (this.hudCache.clip !== clipStr) {
+        this.hudCache.clip = clipStr;
+        this.ammoClipEl.innerText = clipStr;
+      }
+      if (this.hudCache.res !== resStr) {
+        this.hudCache.res = resStr;
+        this.ammoReserveEl.innerText = resStr;
       }
 
       // Crosshair when aiming
-      if (cameraIsAiming(player)) {
-        this.crosshairEl.classList.remove('hidden');
-      } else {
-        this.crosshairEl.classList.add('hidden');
+      const aiming = cameraIsAiming(player);
+      if (this.hudCache.aiming !== aiming) {
+        this.hudCache.aiming = aiming;
+        this.crosshairEl.classList.toggle('hidden', !aiming);
       }
     }
 
     // 4. Mission Tracker
-    if (missionMgr.isMissionActive && missionMgr.currentMission) {
-      this.missionTrackerEl.classList.remove('hidden');
-      this.missionBadgeEl.innerText = missionMgr.currentMission.category;
-      this.missionTitleEl.innerText = missionMgr.currentMission.title;
+    const hasMission = Boolean(missionMgr.isMissionActive && missionMgr.currentMission);
+    if (this.hudCache.hasMission !== hasMission) {
+      this.hudCache.hasMission = hasMission;
+      this.missionTrackerEl.classList.toggle('hidden', !hasMission);
+    }
+    if (hasMission && missionMgr.currentMission) {
+      const mCat = missionMgr.currentMission.category;
+      const mTitle = missionMgr.currentMission.title;
+      if (this.hudCache.mCat !== mCat) {
+        this.hudCache.mCat = mCat;
+        this.missionBadgeEl.innerText = mCat;
+      }
+      if (this.hudCache.mTitle !== mTitle) {
+        this.hudCache.mTitle = mTitle;
+        this.missionTitleEl.innerText = mTitle;
+      }
 
       const obj = missionMgr.getCurrentObjective();
       if (obj) {
-        this.missionObjTextEl.innerText = obj.description;
+        if (this.hudCache.mObj !== obj.description) {
+          this.hudCache.mObj = obj.description;
+          this.missionObjTextEl.innerText = obj.description;
+        }
         const dist = missionMgr.getDistanceToObjective(player.position);
-        if (dist !== null) {
-          this.missionSubObjEl.classList.remove('hidden');
+        const hasDist = dist !== null;
+        if (this.hudCache.hasDist !== hasDist) {
+          this.hudCache.hasDist = hasDist;
+          this.missionSubObjEl.classList.toggle('hidden', !hasDist);
+        }
+        if (dist !== null && this.hudCache.mDist !== dist) {
+          this.hudCache.mDist = dist;
           this.missionDistanceEl.innerText = `${dist}m`;
-        } else {
-          this.missionSubObjEl.classList.add('hidden');
         }
       }
-    } else {
-      this.missionTrackerEl.classList.add('hidden');
     }
 
     // 5. Interaction Prompt
-    if (interactionText) {
-      this.interactionPromptEl.classList.remove('hidden');
-      this.promptKeyEl.innerText = interactionKey;
-      this.promptLabelEl.innerHTML = `<span id="prompt-desc">${interactionText}</span>`;
-    } else {
-      this.interactionPromptEl.classList.add('hidden');
+    const promptKey = interactionText ? interactionKey : null;
+    const promptMsg = interactionText || null;
+    if (this.hudCache.promptKey !== promptKey || this.hudCache.promptMsg !== promptMsg) {
+      this.hudCache.promptKey = promptKey;
+      this.hudCache.promptMsg = promptMsg;
+      if (promptMsg) {
+        this.interactionPromptEl.classList.remove('hidden');
+        this.promptKeyEl.innerText = promptKey!;
+        this.promptLabelEl.innerHTML = `<span id="prompt-desc">${promptMsg}</span>`;
+      } else {
+        this.interactionPromptEl.classList.add('hidden');
+      }
     }
 
     // Update Minimap District Label
     if (this.districtLabelEl) {
-      this.districtLabelEl.innerText = World.getDistrictName(player.position.x, player.position.z);
+      const district = World.getDistrictName(player.position.x, player.position.z);
+      if (this.hudCache.district !== district) {
+        this.hudCache.district = district;
+        this.districtLabelEl.innerText = district;
+      }
     }
 
-    // 6. Draw Minimap Radar
-    this.renderMinimap(player, activeVehicle, missionMgr, world);
+    // 6. Draw Minimap Radar (throttled to ~20 Hz for smooth motion with low CPU cost)
+    const nowMs = performance.now();
+    if (nowMs - this.lastMinimapDrawMs >= 50) {
+      this.lastMinimapDrawMs = nowMs;
+      this.renderMinimap(player, activeVehicle, missionMgr, world);
+    }
   }
 
   private renderMinimap(
