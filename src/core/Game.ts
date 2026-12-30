@@ -1592,7 +1592,7 @@ export class Game {
       }
 
       // Mission M05 specific interaction prompts
-      if (currentObj.id === 'talk_mara' || currentObj.id === 'debrief_mara') {
+      if (currentObj.id === 'talk_mara' || (currentObj.id === 'debrief_mara' && this.missionMgr.currentMission?.id === 'M05')) {
         const dist = this.player.position.distanceTo(this.world.southsideDinerPos);
         if (dist < 5.0) {
           return { text: "Talk to Mara Vale", key: 'F' };
@@ -2434,10 +2434,11 @@ export class Game {
       }
     }
 
-    // Objective: debrief_mara
-    if (currentObj.id === 'debrief_mara') {
+    // Objective: debrief_mara (M05 only — avoid colliding with M10's debrief_mara)
+    if (this.missionMgr.currentMission?.id === 'M05' && currentObj.id === 'debrief_mara') {
       if (this.npcMgr.nearbyNPC && this.npcMgr.nearbyNPC.data.id === 'mara_vale') {
         if (this.input.isKeyPressed('KeyF')) {
+          this.input.consumeKey('KeyF');
           this.dialogueMgr.startDialogue([
             {
               speaker: 'MARA VALE',
