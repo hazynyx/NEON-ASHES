@@ -1196,24 +1196,27 @@ export class World {
     const dockPos = this.pier19Pos;
 
     // 1. Water Surface
-    const waterGeo = new THREE.PlaneGeometry(600, 300);
+    const waterGeo = new THREE.PlaneGeometry(700, 340);
     this.waterTex = getWaterRippleTexture();
     const waterMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
       map: this.waterTex,
-      roughness: 0.18,
-      metalness: 0.78
+      emissive: 0x103558,
+      emissiveMap: this.waterTex,
+      emissiveIntensity: 0.55,
+      roughness: 0.28,
+      metalness: 0.35
     });
     const water = new THREE.Mesh(waterGeo, waterMat);
     water.rotation.x = -Math.PI / 2;
-    water.position.set(0, -0.25, -340);
+    water.position.set(0, -0.45, -360);
     this.scene.add(water);
 
     // Bobbing harbor channel buoys with glowing navigation lights
     const buoyCoords: Array<{ x: number; z: number; col: number }> = [
-      { x: 40, z: -215, col: 0xef4444 },
-      { x: 85, z: -232, col: 0x22c55e },
-      { x: -15, z: -225, col: 0xef4444 }
+      { x: 40, z: -232, col: 0xef4444 },
+      { x: 85, z: -242, col: 0x22c55e },
+      { x: 60, z: -255, col: 0xef4444 }
     ];
     buoyCoords.forEach(b => {
       const grp = new THREE.Group();
@@ -1228,12 +1231,12 @@ export class World {
       );
       bulb.position.y = 1.9;
       grp.add(body, bulb);
-      grp.position.set(b.x, -0.1, b.z);
+      grp.position.set(b.x, -0.35, b.z);
       this.scene.add(grp);
       this.harborBuoys.push(grp);
     });
 
-    // 2. Concrete Pier / Wharf Platform
+    // 2. Concrete Pier / Wharf Platform (submerged quay base, deck top at y = 0.08 so characters/cars stand cleanly)
     const pierGeo = new THREE.BoxGeometry(95, 1.2, 90);
     const pierMat = new THREE.MeshStandardMaterial({
       color: 0x333b45,
@@ -1241,7 +1244,7 @@ export class World {
       metalness: 0.1
     });
     const pier = new THREE.Mesh(pierGeo, pierMat);
-    pier.position.set(dockPos.x, 0.6, dockPos.z);
+    pier.position.set(dockPos.x, -0.52, dockPos.z);
     pier.receiveShadow = true;
     this.scene.add(pier);
 
@@ -1331,12 +1334,12 @@ export class World {
     this.scene.add(sign);
 
     // 3b. Warehouse 19 Interior
-    // Interior Concrete Floor
+    // Interior Concrete Floor (sits cleanly on lowered pier deck top y = 0.08)
     const interiorFloor = new THREE.Mesh(
-      new THREE.BoxGeometry(31, 0.3, 27),
+      new THREE.BoxGeometry(31, 0.08, 27),
       new THREE.MeshStandardMaterial({ color: 0x252a32, roughness: 0.95 })
     );
-    interiorFloor.position.set(dockPos.x + 20, 0.75, dockPos.z + 10);
+    interiorFloor.position.set(dockPos.x + 20, 0.1, dockPos.z + 10);
     this.scene.add(interiorFloor);
 
     // Cold Industrial Blue Overhead Lamps
@@ -3469,7 +3472,7 @@ export class World {
     }
     if (this.harborBuoys.length > 0) {
       this.harborBuoys.forEach((buoy, i) => {
-        buoy.position.y = -0.1 + Math.sin(this.vbnBeaconTimer * 1.8 + i * 2.1) * 0.22;
+        buoy.position.y = -0.35 + Math.sin(this.vbnBeaconTimer * 1.8 + i * 2.1) * 0.22;
       });
     }
     if (this.precinctRedBeacon && this.precinctBlueBeacon) {
