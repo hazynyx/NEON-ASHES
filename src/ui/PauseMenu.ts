@@ -163,6 +163,7 @@ export class PauseMenu {
         const voiceBtn = document.getElementById('voice-toggle-btn');
         if (voiceBtn) {
           voiceBtn.innerText = this.voiceEnabledVal ? 'VOICE: ON' : 'VOICE: OFF';
+          voiceBtn.classList.toggle('muted', !this.voiceEnabledVal);
         }
       });
     }
@@ -512,7 +513,8 @@ export class PauseMenu {
         const timeStr = `${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
         if (nameEl) nameEl.innerText = data.slotName;
         if (infoEl) {
-          infoEl.innerHTML = `<strong>${data.missionName}</strong> &bull; $${data.player.cash} &bull; HP: ${data.player.health}%<br><span class="slot-time">${timeStr}</span>`;
+          const propNote = data.economy?.ownedProperties?.length ? ` &bull; ${data.economy.ownedProperties.length} prop` : '';
+          infoEl.innerHTML = `<strong>${data.missionName}</strong> &bull; $${data.player.cash} &bull; HP: ${Math.round(data.player.health)}%${propNote}<br><span class="slot-time">${timeStr}</span>`;
         }
         if (loadBtn) loadBtn.disabled = false;
       } else {
