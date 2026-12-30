@@ -372,9 +372,9 @@ export class PoliceManager {
 
   private setupEventListeners(): void {
     // Listen for gunshots or crimes
-    this.eventBus.on('player:shotFired', () => {
+    this.eventBus.on('player:weaponFire', () => {
       // Gunshot in public has a chance to attract police attention if wantedLevel == 0
-      if (this.wantedLevel === 0 && Math.random() < 0.4) {
+      if (this.wantedLevel === 0 && Math.random() < 0.35) {
         this.addCrime('shot_fired');
       }
     });
@@ -532,6 +532,8 @@ export class PoliceManager {
       const dist = c.vehicle.position.distanceTo(targetPos);
       if (dist > 220) {
         c.destroy(this.scene);
+        const idx = this.vehicleMgr.vehicles.indexOf(c.vehicle);
+        if (idx !== -1) this.vehicleMgr.vehicles.splice(idx, 1);
         return false;
       }
       return true;
