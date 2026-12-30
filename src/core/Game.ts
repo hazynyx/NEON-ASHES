@@ -72,6 +72,8 @@ import { DestinationMarker } from '../world/DestinationMarker.ts';
 import { NarrationManager } from '../audio/NarrationManager.ts';
 import { PauseMenu } from '../ui/PauseMenu.ts';
 import { DebugMenu } from '../ui/DebugMenu.ts';
+import { EconomyManager } from '../economy/EconomyManager.ts';
+import { ShopModal } from '../ui/ShopModal.ts';
 
 export class Game {
   public scene: THREE.Scene;
@@ -87,6 +89,9 @@ export class Game {
   public narrationMgr: NarrationManager;
   public pauseMenu: PauseMenu;
   public debugMenu: DebugMenu;
+  public economyMgr: EconomyManager;
+  public shopModal: ShopModal;
+  private lastTimeOfDay: number = 19.0;
   public hud: HUD;
   public input: InputManager;
   public audio: AudioManager;
@@ -260,6 +265,9 @@ export class Game {
     );
 
     this.debugMenu = new DebugMenu(this);
+    this.economyMgr = new EconomyManager();
+    this.shopModal = new ShopModal(this);
+    this.lastTimeOfDay = this.lighting.timeOfDay;
 
     this.setupEventListeners();
     this.setupStartScreen();
@@ -278,6 +286,7 @@ export class Game {
       if (
         this.pauseMenu.isOpen() ||
         this.debugMenu.isOpen() ||
+        this.shopModal.isOpen() ||
         this.hud.isEvidenceOpen ||
         this.hud.isWastedOpen ||
         this.hud.isMissionResultOpen ||
@@ -306,6 +315,7 @@ export class Game {
         if (
           !this.dialogueMgr.isActive &&
           !this.pauseMenu.isOpen() &&
+        !this.shopModal.isOpen() &&
           !this.hud.isEvidenceOpen &&
           !this.hud.isWastedOpen &&
           !this.hud.isMissionResultOpen &&
@@ -1170,6 +1180,22 @@ export class Game {
       return;
     }
 
+    if (this.input.isKeyPressed('KeyB') && !this.hud.isEvidenceOpen && !this.hud.isMissionResultOpen && !this.hud.isWastedOpen && !this.player.isDead && !this.pauseMenu.isOpen()) {
+      this.input.consumeKey('KeyB');
+      this.shopModal.toggle();
+      this.input.update();
+      return;
+    }
+
+    if (this.shopModal.isOpen()) {
+      if (this.input.isKeyPressed('Escape')) {
+        this.input.consumeKey('Escape');
+        this.shopModal.close();
+      }
+      this.input.update();
+      return;
+    }
+
     // Do not simulate the world behind the title screen. M01 is created before
     // the player presses START, so running the mission update here would
     // auto-complete its first objective while the menu is still visible.
@@ -1259,8 +1285,16 @@ export class Game {
       this.camera.handleMouseLook(mouseDelta.x, mouseDelta.y);
     }
 
-    // 2. Update Environment & Lighting
+    // 2. Update Environment & Lighting (+ midnight passive property income tick)
+    const prevTod = this.lastTimeOfDay;
     this.lighting.update(deltaTime, this.player.position);
+    this.lastTimeOfDay = this.lighting.timeOfDay;
+    if (prevTod > 20 && this.lighting.timeOfDay < 6) {
+      const gained = this.economyMgr.advanceGameDay();
+      if (gained > 0) {
+        this.hud.showNotification(`PROPERTY INCOME ACCRUED: +$${gained} (Press [B] to collect)`);
+      }
+    }
     this.world.update(deltaTime);
     this.world.updateStreetlights(this.lighting.timeOfDay);
 
