@@ -29,6 +29,13 @@ export class ThirdPersonCamera {
   private smoothedTarget: THREE.Vector3 = new THREE.Vector3();
   private cameraLookAt: THREE.Vector3 = new THREE.Vector3();
 
+  // Reusable scratch math objects (eliminates per-frame GC allocations)
+  private readonly _camOffset: THREE.Vector3 = new THREE.Vector3();
+  private readonly _camDir: THREE.Vector3 = new THREE.Vector3();
+  private readonly _desiredCamPos: THREE.Vector3 = new THREE.Vector3();
+  private readonly _ray: THREE.Ray = new THREE.Ray();
+  private readonly _hit: THREE.Vector3 = new THREE.Vector3();
+
   // Mode flags
   public isAiming: boolean = false;
   public isVehicleMode: boolean = false;
@@ -149,33 +156,32 @@ export class ThirdPersonCamera {
     const cosYaw = Math.cos(this.yaw);
     const sinYaw = Math.sin(this.yaw);
 
-    const camOffset = new THREE.Vector3(
+    this._camOffset.set(
       sinYaw * cosPitch * this.currentDistance,
       sinPitch * this.currentDistance,
       cosYaw * cosPitch * this.currentDistance
     );
 
-    const desiredCamPos = this.smoothedTarget.clone().add(camOffset);
+    this._desiredCamPos.copy(this.smoothedTarget).add(this._camOffset);
 
-    // Camera raycast collision avoidance against world colliders
-    if (worldColliders && worldColliders.length > 0) {
-      const ray = new THREE.Ray(this.smoothedTarget, camOffset.clone().normalize());
+    // Camera raycast collision avoidance against world colliders (zero allocations)
+    if (worldColliders && worldColliders.length > 0 && this._camOffset.lengthSq() > 0.0001) {
+      this._camDir.copy(this._camOffset).normalize();
+      this._ray.set(this.smoothedTarget, this._camDir);
       let closestDistance = this.currentDistance;
 
       for (const box of worldColliders) {
-        const intersection = new THREE.Vector3();
-        if (ray.intersectBox(box, intersection)) {
-          const dist = this.smoothedTarget.distanceTo(intersection);
+        if (this._ray.intersectBox(box, this._hit)) {
+          const dist = this.smoothedTarget.distanceTo(this._hit);
           if (dist < closestDistance && dist > 0.6) {
             closestDistance = Math.max(0.7, dist - 0.25);
           }
         }
       }
 
-      desiredCamPos.copy(this.smoothedTarget).add(
-        camOffset.clone().normalize().multiplyScalar(closestDistance)
-      );
+      this._desiredCamPos.copy(this.smoothedTarget).addScaledVector(this._camDir, closestDistance);
     }
+    const desiredCamPos = this._desiredCamPos;
 
     this.camera.position.copy(desiredCamPos);
 
