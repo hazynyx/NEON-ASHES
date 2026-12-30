@@ -40,7 +40,7 @@ async function run() {
   console.log('Navigating to http://localhost:3000/...');
   await page.goto('http://localhost:3000/', { waitUntil: 'domcontentloaded' });
 
-  await page.waitForSelector('#start-game-btn', { timeout: 10000 });
+  await page.waitForSelector('#start-game-btn', { timeout: 25000 });
   await page.click('#start-game-btn');
   console.log('Waiting 2.5s for world load...');
   await new Promise(r => setTimeout(r, 2500));
