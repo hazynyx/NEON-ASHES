@@ -13,7 +13,7 @@
 ## 2. CURRENT DEVELOPMENT STATUS
 - **Overall Completion:** 100% (**30/30 canonical main missions `M01–M30` + 20/20 side missions (`J/MA/N/W 01–04` + `C01–C04`) + 7/7 §30 Random Events** + Police Pursuit AI, Siren & 4+ Star Helicopter Air Support Complete and Verified).
 - **Current Milestone:** NEON ASHES Canonical 30-Mission Campaign Complete (M01-M30 playable, chained, and verified).
-- **Current Focus:** **`MISSION_DESIGN.md` checklist complete** — 50 playable missions (`30/30` main, `20/20` side), `7/7` §30 Random Events, and Pointer Lock OS cursor fix all verified. Ready to push or pivot to non-story polish/world systems.
+- **Current Focus:** **Phase 7 (§20) Economy & Faction Reputation complete** (`[B]` ShopModal, properties, `$5,000` income cap, 5 factions). Next roadmap slice per `DEVELOPMENT_ROADMAP.md` §20: **NPC Schedules, Traffic/Police Patrols**, then **Phase 8 Visual & Audio Polish**.
 - **Last Completed:**
   - **Police Pursuit AI & Dual-Tone Siren System (`src/police/PoliceAI.ts`, `src/audio/AudioManager.ts`):**
     - High-performance `PoliceCruiser` pursuit AI with roof aerodynamic red/blue emergency lightbars (alternating 8Hz flash), predictive lead steering, ramming acceleration, and building collision avoidance.
@@ -565,6 +565,9 @@
     - `C04 — CLOSING TIME` (`C04_ClosingTime.ts`, §29 struggling business): Harbor Depot (`harborDepotPos`), 2 hijackers, parts manifest recovery, Jonah debrief (`+$2,000`).
     - `src/events/RandomEventManager.ts`: all 7 §30 Random Events complete (`robbery`, `carjacking`, `police_chase`, `street_fight`, `exchange`, `crash`, `help_request`) with 45–55s cooldown (§31).
     - `scripts/test_md_checklist_final.js`: PASSED (`50` Debug Menu missions, `pointerLockElement === null`, `C03`, `C04`, `carjacking`, `police_chase`, `crash`, 0 errors).
-  - `npm run build` passes clean (`dist/assets/index-CkXUOix2.js`, `1,197.98 kB` / `300.40 kB` gzip).
+  - **Phase 7 (§20) Economy & Faction Reputation Complete (`PROGRESSION_ECONOMY.md`, 0 Page Errors):**
+    - `src/economy/EconomyManager.ts`: supplies/ammo/weapon prices (§20–§21), damage-tiered repair cost (§34) w/ 50% Workshop discount (§38), 3 properties (`workshop` `$6,500`, `small_business` `$9,000`, `warehouse` `$14,000`) w/ daily income (`+$200/$350/$500/day`, `$5,000` cap per §39–§40), 5 faction standings (`[-100, +100]` per §48) w/ Eastside 10% friendly discount (§49).
+    - `src/ui/ShopModal.ts`: solid dark-noir (`#0b0d0f` / `#e58e26`, NO glassmorphism) modal toggled via `[B]` with Supplies & Repairs, Properties, and Factions tabs + midnight passive income tick in `Game.ts`.
+    - `scripts/test_economy_factions.js`: PASSED (ammo, shotgun, repair discount, all 3 properties, `$5,000` cap + collect, faction clamping & 10% discount, `pointerLockElement === null`, 0 errors).
 - **Next Task:**
-  - Wait for user confirmation to push local commits to `origin/main` (without squashing) and confirm next focus area from the `.md` design docs (e.g., world/district detail, UI/audio/combat polish, or ending recap).
+  - Wait for user confirmation to push the Economy & Factions micro-commits, then continue `DEVELOPMENT_ROADMAP.md` §20 (**NPC Schedules / Traffic / Police Patrols**) or Phase 8 (**Visual & Audio Polish**).
