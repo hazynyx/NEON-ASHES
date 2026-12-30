@@ -832,6 +832,14 @@ export class HUD {
       `;
       this.renderN03DragnetBlackBox();
       this.continueMissionBtn.innerText = 'DELIVER BLACK BOX TO NORA';
+    } else if (type === 'n04_purge_console') {
+      this.evidenceTitleEl.innerText = 'PURGE CONSOLE: SELECT DRAGNET SHUTDOWN PROTOCOL';
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Target:</strong> NK-DRAGNET-v2.4 Core &amp; Author Hash &bull; <strong>Location:</strong> Kess Signal Loft<br>
+        <em>The wipe team failed to seize the drive. Close this console and press <strong>[1]</strong> to erase Nora's identity so she walks free, or <strong>[2]</strong> to mirror the signed core straight to Internal Affairs.</em>
+      `;
+      this.renderN04PurgeConsole();
+      this.continueMissionBtn.innerText = 'PROCEED TO FINAL PROTOCOL [1–2]';
     } else if (
       type === 'm16_comms_intercept' ||
       type === 'm17_harlan_wiretap' ||
@@ -1929,6 +1937,60 @@ export class HUD {
     ctx.textAlign = 'center';
     ctx.fillText('FINAL NOTICE', 0, 3);
     ctx.restore();
+    ctx.textAlign = 'left';
+  }
+
+  private renderN04PurgeConsole(): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    ctx.fillStyle = '#060d10';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = '#14b8a6';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(14, 12, w - 28, h - 24);
+
+    ctx.fillStyle = '#042f2e';
+    ctx.fillRect(16, 14, w - 32, 30);
+    ctx.fillStyle = '#5eead4';
+    ctx.font = 'bold 10.5px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('DRAGNET CORE // ZERO TRACE EXECUTION MATRIX', w / 2, 33);
+    ctx.textAlign = 'left';
+
+    // Option 1: Ghost Protocol
+    ctx.fillStyle = '#0f1f24';
+    ctx.fillRect(28, 60, w - 56, 56);
+    ctx.strokeStyle = '#2dd4bf';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(28, 60, w - 56, 56);
+    ctx.fillStyle = '#5eead4';
+    ctx.font = 'bold 10.5px monospace';
+    ctx.fillText('[1]  GHOST PROTOCOL — ERASE NORA KESS', 42, 82);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '9px monospace';
+    ctx.fillText('Scrub author hash, badge logs, and biometrics; wipe core.', 42, 102);
+
+    // Option 2: Full Record
+    ctx.fillStyle = '#1c1917';
+    ctx.fillRect(28, 128, w - 56, 56);
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(28, 128, w - 56, 56);
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 10.5px monospace';
+    ctx.fillText('[2]  FULL RECORD — MIRROR SIGNED CORE TO IA', 42, 150);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '9px monospace';
+    ctx.fillText('Preserve chain of custody (Nora signs affidavit) & burn core.', 42, 170);
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '8.5px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('N04 FINALE  •  CLOSE CONSOLE TO EXECUTE [1] OR [2]', w / 2, h - 22);
     ctx.textAlign = 'left';
   }
 
