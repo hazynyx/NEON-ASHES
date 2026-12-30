@@ -9,6 +9,14 @@ import { EventBus } from '../core/EventBus.ts';
 export class PoliceCruiser {
   public vehicle: Vehicle;
   public isPursuing: boolean = false;
+  public isPatrolling: boolean = false;
+  private patrolIndex: number = 0;
+  private static readonly PATROL_ROUTE: THREE.Vector3[] = [
+    new THREE.Vector3(12, 0, -40),
+    new THREE.Vector3(12, 0, 40),
+    new THREE.Vector3(-22, 0, 40),
+    new THREE.Vector3(-22, 0, -40)
+  ];
   private lightbarGroup!: THREE.Group;
   private redLight!: THREE.PointLight;
   private blueLight!: THREE.PointLight;
@@ -112,8 +120,25 @@ export class PoliceCruiser {
     }
 
     if (!this.isPursuing) {
-      // Idle patrol / slow down
-      this.vehicle.targetSpeed = 0;
+      if (this.isPatrolling) {
+        const wp = PoliceCruiser.PATROL_ROUTE[this.patrolIndex];
+        const dx = wp.x - this.vehicle.position.x;
+        const dz = wp.z - this.vehicle.position.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist < 10) {
+          this.patrolIndex = (this.patrolIndex + 1) % PoliceCruiser.PATROL_ROUTE.length;
+        } else {
+          const desiredHeading = Math.atan2(-dx, -dz);
+          let angleDiff = desiredHeading - this.vehicle.heading;
+          while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+          while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+          this.vehicle.heading += THREE.MathUtils.clamp(angleDiff, -deltaTime * 1.4, deltaTime * 1.4);
+          this.vehicle.targetSpeed = 10;
+        }
+      } else {
+        // Idle / slow down
+        this.vehicle.targetSpeed = 0;
+      }
       this.vehicle.update(deltaTime, undefined, worldColliders);
       return;
     }
@@ -413,6 +438,20 @@ export class PoliceManager {
     this.helicopter.setActive(false);
   }
 
+  public ensureAmbientPatrol(): void {
+    if (this.cruisers.length > 0) {
+      if (this.wantedLevel === 0) {
+        this.cruisers[0].isPatrolling = true;
+      }
+      return;
+    }
+    const vehicle = this.vehicleMgr.spawnVehicleAt('police_cruiser', new THREE.Vector3(12, 0, -35), 0);
+    const patrol = new PoliceCruiser(vehicle);
+    patrol.isPatrolling = true;
+    patrol.isPursuing = false;
+    this.cruisers.push(patrol);
+  }
+
   public update(
     deltaTime: number,
     player: Player,
@@ -473,9 +512,10 @@ export class PoliceManager {
   private updateSquadAllocation(deltaTime: number, targetPos: THREE.Vector3, playerHeading: number): void {
     if (this.wantedLevel === 0) {
       if (this.cruisers.length > 0) {
-        // Disengage all cruisers
-        this.cruisers.forEach(c => {
+        // Disengage pursuit; keep the lead unit on calm street patrol
+        this.cruisers.forEach((c, idx) => {
           c.isPursuing = false;
+          c.isPatrolling = idx === 0;
         });
       }
       return;
