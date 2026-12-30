@@ -1872,7 +1872,7 @@ export class DebugMenu {
 
     // Mutually exclusive: close pause menu if open
     if (this.game.pauseMenu.isOpen()) {
-      this.game.pauseMenu.close();
+      this.game.pauseMenu.close(false);
     }
 
     // Hide start screen if active
@@ -1973,7 +1973,7 @@ export class DebugMenu {
 
     // Close pause menu if open
     if (this.game.pauseMenu.isOpen()) {
-      this.game.pauseMenu.close();
+      this.game.pauseMenu.close(false);
     }
 
     // 1. Exit vehicle if player is driving
