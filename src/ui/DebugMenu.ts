@@ -38,6 +38,7 @@ import { createSideMissionMA02Data } from '../missions/data/MA02_OffTheRecord.ts
 import { createSideMissionMA03Data } from '../missions/data/MA03_DeadAir.ts';
 import { createSideMissionMA04Data } from '../missions/data/MA04_MorningEdition.ts';
 import { createSideMissionW01Data } from '../missions/data/W01_DeadDrop.ts';
+import { createSideMissionW02Data } from '../missions/data/W02_InternalAffairs.ts';
 import { createSideMissionJ03Data } from '../missions/data/J03_BadCustomers.ts';
 import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
 import { createSideMissionN01Data } from '../missions/data/N01_GhostHardware.ts';
@@ -1270,6 +1271,22 @@ export class DebugMenu {
           { id: 'w01_drive_pier', label: '2. Drive to Pier 19', warpPos: new THREE.Vector3(65, 0, -162), heading: 0 },
           { id: 'w01_collect_drop', label: '3. Recover IA Briefcase', warpPos: new THREE.Vector3(65, 0, -177), heading: 0 },
           { id: 'w01_escape_harbor', label: '4. Escape Old Harbor (>80m)', warpPos: new THREE.Vector3(65, 0, -140), heading: Math.PI }
+        ]
+      },
+      W02: {
+        id: 'W02',
+        name: 'INTERNAL AFFAIRS (Side // Ward 02)',
+        createData: (g) => {
+          g.w02CopsSpawned = false;
+          g.w02LedgerPulled = false;
+          return createSideMissionW02Data(g.world.detectiveWardPos, g.world.precinctPos);
+        },
+        stages: [
+          { id: 'w02_talk_ward', label: '1. Meet Det. Ward', warpPos: new THREE.Vector3(78, 0, 84), heading: Math.PI },
+          { id: 'w02_goto_precinct', label: '2. Drive to Precinct 09 Annex', warpPos: new THREE.Vector3(-55, 0, -74), heading: 0 },
+          { id: 'w02_clear_dirty_cops', label: '3. Clear Corrupt Detail', warpPos: new THREE.Vector3(-55, 0, -76), heading: 0, setup: (g) => { g.w02CopsSpawned = false; } },
+          { id: 'w02_pull_ledger', label: '4. Pull Evidence Chain Ledger', warpPos: new THREE.Vector3(-55, 0, -86), heading: 0 },
+          { id: 'w02_return_ward', label: '5. Deliver Ledger to Ward', warpPos: new THREE.Vector3(78, 0, 84), heading: Math.PI }
         ]
       },
       J03: {
