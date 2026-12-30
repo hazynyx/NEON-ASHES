@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ApartmentInterior } from './ApartmentInterior.ts';
 import {
+  createSignTexture,
   getBuildingFacadeTextures,
   getGroundGlowTexture,
   getProceduralTextures
@@ -218,6 +219,43 @@ export class World {
 
     // 24. Add Instanced District Vegetation (Street Trees, Harbor Palms, City Hall Cypresses)
     this.createInstancedVegetation();
+
+    // 25. Add Crisp Canvas2D Signage Across Iconic Landmarks
+    this.createLandmarkSignage();
+  }
+
+  private createLandmarkSignage(): void {
+    const signs: Array<{
+      text: string;
+      pos: [number, number, number];
+      rotY: number;
+      w: number;
+      h: number;
+      bg?: string;
+      fg?: string;
+      accent?: string;
+    }> = [
+      { text: 'VESPERA CITY HALL', pos: [0, 8.8, -94.2], rotY: 0, w: 12, h: 2.2, bg: '#1e293b', fg: '#f8fafc', accent: '#f59e0b' },
+      { text: "ADRIAN'S AUTO REPAIR", pos: [-60, 7.2, 64.2], rotY: 0, w: 10, h: 2.0, bg: '#0f172a', fg: '#fef3c7', accent: '#e58e26' },
+      { text: 'SOUTHSIDE DINER', pos: [50, 5.8, 39.2], rotY: Math.PI, w: 9, h: 1.8, bg: '#3f1218', fg: '#ffe4e6', accent: '#fb7185' },
+      { text: 'PRECINCT 09 ANNEX', pos: [-55, 7.2, -83.8], rotY: 0, w: 9.5, h: 1.8, bg: '#0c192c', fg: '#e2e8f0', accent: '#3b82f6' },
+      { text: 'VSS SECURITY', pos: [-120, 7.5, -72.8], rotY: 0, w: 9, h: 1.8, bg: '#042f2e', fg: '#ccfbf1', accent: '#14b8a6' },
+      { text: 'KESS SIGNAL LOFT', pos: [-125, 6.2, 19.6], rotY: Math.PI, w: 7.5, h: 1.5, bg: '#081e22', fg: '#99f6e4', accent: '#2dd4bf' },
+      { text: 'PIER 19 // HARBOR', pos: [65, 6.8, -172], rotY: 0, w: 9, h: 1.8, bg: '#17202a', fg: '#e2e8f0', accent: '#38bdf8' },
+      { text: 'REDWATER VAULT', pos: [0, 7.2, 138], rotY: Math.PI, w: 9, h: 1.8, bg: '#201015', fg: '#fee2e2', accent: '#ef4444' },
+      { text: 'NORTH HEIGHTS TOWER', pos: [-100, 9.2, -142], rotY: 0, w: 11, h: 2.0, bg: '#111827', fg: '#f8fafc', accent: '#eab308' },
+      { text: 'SILVER COAST HANGAR', pos: [115, 7.8, 130], rotY: Math.PI, w: 11, h: 2.0, bg: '#1f1b16', fg: '#fef3c7', accent: '#f59e0b' }
+    ];
+
+    signs.forEach(s => {
+      const tex = createSignTexture(s.text, s.bg, s.fg, s.accent);
+      const geo = new THREE.PlaneGeometry(s.w, s.h);
+      const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(s.pos[0], s.pos[1], s.pos[2]);
+      mesh.rotation.y = s.rotY;
+      this.scene.add(mesh);
+    });
   }
 
   private createRoadGrid(): void {
