@@ -39,6 +39,7 @@ import { createSideMissionMA03Data } from '../missions/data/MA03_DeadAir.ts';
 import { createSideMissionMA04Data } from '../missions/data/MA04_MorningEdition.ts';
 import { createSideMissionW01Data } from '../missions/data/W01_DeadDrop.ts';
 import { createSideMissionW02Data } from '../missions/data/W02_InternalAffairs.ts';
+import { createSideMissionW03Data } from '../missions/data/W03_ThinBlueLine.ts';
 import { createSideMissionJ03Data } from '../missions/data/J03_BadCustomers.ts';
 import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
 import { createSideMissionN01Data } from '../missions/data/N01_GhostHardware.ts';
@@ -1287,6 +1288,23 @@ export class DebugMenu {
           { id: 'w02_clear_dirty_cops', label: '3. Clear Corrupt Detail', warpPos: new THREE.Vector3(-55, 0, -76), heading: 0, setup: (g) => { g.w02CopsSpawned = false; } },
           { id: 'w02_pull_ledger', label: '4. Pull Evidence Chain Ledger', warpPos: new THREE.Vector3(-55, 0, -86), heading: 0 },
           { id: 'w02_return_ward', label: '5. Deliver Ledger to Ward', warpPos: new THREE.Vector3(78, 0, 84), heading: Math.PI }
+        ]
+      },
+      W03: {
+        id: 'W03',
+        name: 'THIN BLUE LINE (Side // Ward 03)',
+        createData: (g) => {
+          g.w03EnforcersSpawned = false;
+          g.w03AffidavitSecured = false;
+          return createSideMissionW03Data(g.world.detectiveWardPos, g.world.chopBayPos);
+        },
+        stages: [
+          { id: 'w03_talk_ward', label: '1. Meet Det. Ward', warpPos: new THREE.Vector3(78, 0, 84), heading: Math.PI },
+          { id: 'w03_goto_chopbay', label: '2. Drive to Chop-Bay', warpPos: new THREE.Vector3(-125, 0, 70), heading: Math.PI },
+          { id: 'w03_clear_enforcers', label: '3. Clear Hit Crew', warpPos: new THREE.Vector3(-125, 0, 72), heading: Math.PI, setup: (g) => { g.w03EnforcersSpawned = false; } },
+          { id: 'w03_inspect_affidavit', label: '4. Secure Sworn Affidavit', warpPos: new THREE.Vector3(-125, 0, 81), heading: Math.PI },
+          { id: 'w03_escape_sweep', label: '5. Evade Sweep (>80m)', warpPos: new THREE.Vector3(-30, 0, 85), heading: Math.PI / 2 },
+          { id: 'w03_return_ward', label: '6. Deliver Affidavit to Ward', warpPos: new THREE.Vector3(78, 0, 84), heading: Math.PI }
         ]
       },
       J03: {
