@@ -18,6 +18,10 @@ export class InputManager {
     window.addEventListener('mouseup', this.handleMouseUp.bind(this));
     window.addEventListener('mousemove', this.handleMouseMove.bind(this));
     document.addEventListener('pointerlockchange', this.handlePointerLockChange.bind(this));
+    window.addEventListener('blur', () => this.exitPointerLock());
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.exitPointerLock();
+    });
   }
 
   public attachCanvas(canvas: HTMLCanvasElement): void {
@@ -29,8 +33,19 @@ export class InputManager {
   }
 
   public requestPointerLock(): void {
+    // Avoid hijacking the host OS cursor inside automated browsers (Puppeteer/WebDriver)
+    if (navigator.webdriver || (window as any).__disablePointerLock) {
+      return;
+    }
     if (this.targetCanvas && document.pointerLockElement !== this.targetCanvas) {
-      this.targetCanvas.requestPointerLock();
+      try {
+        const res = this.targetCanvas.requestPointerLock() as unknown as Promise<void> | undefined;
+        if (res && typeof res.catch === 'function') {
+          res.catch(() => {});
+        }
+      } catch {
+        // Ignore transient browser lock denials
+      }
     }
   }
 
