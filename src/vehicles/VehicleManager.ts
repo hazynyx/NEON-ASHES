@@ -174,14 +174,28 @@ export class VehicleManager {
     });
   }
 
+  public trafficDensityMultiplier: number = 1.0;
+
+  public getTrafficDensityMultiplier(timeOfDay: number): number {
+    if ((timeOfDay >= 7 && timeOfDay < 10) || (timeOfDay >= 17 && timeOfDay < 20)) {
+      return 1.15; // Rush hour congestion
+    }
+    if (timeOfDay >= 23 || timeOfDay < 5) {
+      return 0.65; // Quiet late-night streets
+    }
+    return 1.0;
+  }
+
   public update(
     deltaTime: number,
     player: Player,
     input: InputManager,
     worldColliders: THREE.Box3[],
-    blockEnterVehicle: boolean = false
+    blockEnterVehicle: boolean = false,
+    timeOfDay: number = 19.0
   ): void {
     // 1. Update Traffic AI for ambient vehicles
+    this.trafficDensityMultiplier = this.getTrafficDensityMultiplier(timeOfDay);
     this.updateTrafficAI(deltaTime, player);
 
     // 2. Check closest vehicle to player when on foot
@@ -232,7 +246,7 @@ export class VehicleManager {
       const distToPlayer = v.position.distanceTo(playerPos);
 
       // Check if player or obstacle is directly in path
-      let shouldStop = false;
+      let speedFactor = 1.0;
       if (distToPlayer < 12) {
         // Dot product to check if player is ahead
         const forwardX = -Math.sin(v.heading);
@@ -241,26 +255,30 @@ export class VehicleManager {
         const toPlayerZ = playerPos.z - v.position.z;
         const dot = forwardX * toPlayerX + forwardZ * toPlayerZ;
         if (dot > 0) {
-          shouldStop = true; // Player is in front of the vehicle
+          speedFactor = 0; // Player is in front of the vehicle
         }
       }
 
-      // Proximity to other cars
+      // Progressive headway braking for other cars
       this.vehicles.forEach(other => {
         if (other !== v) {
           const d = v.position.distanceTo(other.position);
-          if (d < 10) {
+          if (d < 16) {
             const forwardX = -Math.sin(v.heading);
             const forwardZ = -Math.cos(v.heading);
             const toOtherX = other.position.x - v.position.x;
             const toOtherZ = other.position.z - v.position.z;
             const dot = forwardX * toOtherX + forwardZ * toOtherZ;
-            if (dot > 0) shouldStop = true;
+            if (dot > 0) {
+              speedFactor = Math.min(speedFactor, d < 10 ? 0 : 0.45);
+            }
           }
         }
       });
 
-      v.targetSpeed = shouldStop ? 0 : tc.cruiseSpeed;
+      // Slight congestion slowdown during rush hour, smoother pace late night
+      const congestionFactor = this.trafficDensityMultiplier > 1.05 ? 0.85 : this.trafficDensityMultiplier < 0.75 ? 1.15 : 1.0;
+      v.targetSpeed = speedFactor === 0 ? 0 : tc.cruiseSpeed * speedFactor * congestionFactor;
 
       // Loop boundaries when reaching road ends
       if (tc.lane === 'north_eastline' && v.position.z < -160) {
