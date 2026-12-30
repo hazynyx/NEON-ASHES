@@ -42,6 +42,7 @@ import { createSideMissionJ03Data } from '../missions/data/J03_BadCustomers.ts';
 import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
 import { createSideMissionN01Data } from '../missions/data/N01_GhostHardware.ts';
 import { createSideMissionN02Data } from '../missions/data/N02_DeadCredentials.ts';
+import { createSideMissionN03Data } from '../missions/data/N03_BlackBox.ts';
 
 interface MissionDef {
   id: string;
@@ -1324,6 +1325,22 @@ export class DebugMenu {
           { id: 'n02_pull_audit', label: '3. Pull Cloned Badge Audit', warpPos: new THREE.Vector3(-125, 0, -91), heading: 0 },
           { id: 'n02_escape_cordon', label: '4. Escape West Industrial (>85m)', warpPos: new THREE.Vector3(-120, 0, -40), heading: Math.PI },
           { id: 'n02_return_nora', label: '5. Deliver Audit to Nora', warpPos: new THREE.Vector3(-119, 0, 15), heading: Math.PI / 2 }
+        ]
+      },
+      N03: {
+        id: 'N03',
+        name: 'BLACK BOX (Side // Nora Kess 03)',
+        createData: (g) => {
+          g.n03OpsSpawned = false;
+          g.n03BoxRecovered = false;
+          return createSideMissionN03Data(g.world.noraPos, g.world.redwaterPos);
+        },
+        stages: [
+          { id: 'n03_talk_nora', label: '1. Meet Nora at Kess Signal Loft', warpPos: new THREE.Vector3(-119, 0, 15), heading: Math.PI / 2 },
+          { id: 'n03_goto_redwater', label: '2. Drive to Redwater Vault', warpPos: new THREE.Vector3(0, 0, 126), heading: Math.PI },
+          { id: 'n03_clear_ops', label: '3. Clear VSS Containment Ops', warpPos: new THREE.Vector3(0, 0, 130), heading: Math.PI, setup: (g) => { g.n03OpsSpawned = false; } },
+          { id: 'n03_recover_box', label: '4. Extract Dragnet Black Box', warpPos: new THREE.Vector3(0, 0, 141), heading: Math.PI },
+          { id: 'n03_return_nora', label: '5. Deliver Black Box to Nora', warpPos: new THREE.Vector3(-119, 0, 15), heading: Math.PI / 2 }
         ]
       }
     };
