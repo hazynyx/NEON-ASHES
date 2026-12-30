@@ -11,9 +11,9 @@
 ---
 
 ## 2. CURRENT DEVELOPMENT STATUS
-- **Overall Completion:** 100% (Full canonical 30-mission campaign M01-M30 + **ALL 4 Companion Side Arcs: Jonah J01-J04, Mara MA01-MA04, Nora N01-N04, Ward W01-W04 [16/16]** + Police Pursuit AI, Siren & 4+ Star Helicopter Air Support Complete and Verified).
+- **Overall Completion:** 100% (Full canonical 30-mission campaign M01-M30 + **ALL 4 Companion Side Arcs [16/16]: Jonah J01-J04, Mara MA01-MA04, Nora N01-N04, Ward W01-W04** + **City Stories C01-C02** + **Random Free-Roam Events** + Police Pursuit AI, Siren & 4+ Star Helicopter Air Support Complete and Verified).
 - **Current Milestone:** NEON ASHES Canonical 30-Mission Campaign Complete (M01-M30 playable, chained, and verified).
-- **Current Focus:** All 30 main missions (`M01–M30`) and all 16 companion side missions (`J01–J04`, `MA01–MA04`, `N01–N04`, `W01–W04`) complete and verified. Ready for push confirmation or optional **City Stories** / **Random Events** (`MISSION_DESIGN.md` §29–§30).
+- **Current Focus:** **48 playable missions** (`M01–M30`, `J/MA/N/W 01–04`, `C01–C02`) + **Random Free-Roam Events** + **Pointer Lock OS cursor fix** complete and verified. Ready to push or add more City Stories / polish.
 - **Last Completed:**
   - **Police Pursuit AI & Dual-Tone Siren System (`src/police/PoliceAI.ts`, `src/audio/AudioManager.ts`):**
     - High-performance `PoliceCruiser` pursuit AI with roof aerodynamic red/blue emergency lightbars (alternating 8Hz flash), predictive lead steering, ramming acceleration, and building collision avoidance.
@@ -554,6 +554,12 @@
     - `scripts/test_w02_internal_affairs.js`: PASSED (`w02_chain_ledger` modal, 2 corrupt patrolmen, `+$3,200`, 0 errors).
     - `scripts/test_w03_thin_blue_line.js`: PASSED (`w03_informant_affidavit` modal, 3 enforcers, 2★ sweep + >80m escape, `+$3,600`, 0 errors).
     - `scripts/test_w04_badge_and_oath.js`: PASSED (both `federal` & `mercy` branches, 3 enforcers, `w04_ia_subpoena` modal, `wardArcComplete=true`, `+$4,500`, 0 errors).
-  - `npm run build` passes clean (`dist/assets/index-CV5O8ebD.js`, `1,178.07 kB` / `295.97 kB` gzip).
+  - **Pointer Lock Fix, City Stories (`C01–C02`), & Random Events Complete (0 Page Errors):**
+    - `src/core/InputManager.ts` (`daff55d`): skips `requestPointerLock()` when `navigator.webdriver` is true (prevents Puppeteer/Chrome `headless: 'new'` from trapping the host Windows OS cursor in a fixed rectangle), catches lock rejections safely, and auto-releases pointer lock on `blur` / `visibilitychange`.
+    - `C01 — SLUMLORD` (`C01_Slumlord.ts`): corrupt landlord Arthur Vane muscle (2 thugs), bespoke `c01_eviction_notice` modal (`FORGED — NO COURT SEAL`), Mrs. Gable debrief (`+$1,800`).
+    - `C02 — NIGHT RUN` (`C02_NightRun.ts`): Pier 19 → Eastline → Southside Diner → Garage street circuit (`+$2,400`).
+    - `src/events/RandomEventManager.ts`: cooldown-governed free-roam event engine (45–55s cooldown, active only outside missions) supporting `robbery` (`+$450`), `exchange` (`+$650`), `street_fight` (`+$350`), and `help_request` (`+$300`, `[E]` prompt).
+    - `scripts/test_city_stories_and_events.js`: PASSED (confirmed `pointerLockElement === null` in webdriver, `C01`, `C02`, `robbery`, `help_request`, cooldown reset, 0 errors).
+  - `npm run build` passes clean (`dist/assets/index-WYGCtin5.js`, `1,188.68 kB` / `298.63 kB` gzip).
 - **Next Task:**
-  - Wait for user confirmation to push all accumulated micro-commits (`N02–N04` + `W02–W04`) to `origin/main` (without squashing), or begin optional **City Stories** / **Random Events** (`MISSION_DESIGN.md` §29–§30).
+  - Wait for user confirmation to push all accumulated micro-commits (`N02–N04`, `W02–W04`, pointer-lock fix, `C01–C02`, `RandomEventManager`) to `origin/main` (without squashing).
