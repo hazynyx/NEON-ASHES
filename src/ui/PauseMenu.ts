@@ -259,10 +259,12 @@ export class PauseMenu {
     this.refreshMissionLogUI();
   }
 
-  public close(): void {
+  public close(resume: boolean = true): void {
     this.isOpenState = false;
     this.overlayEl.classList.add('hidden');
-    this.onResumeCallback();
+    if (resume) {
+      this.onResumeCallback();
+    }
   }
 
   public isOpen(): boolean {
