@@ -1479,7 +1479,8 @@ export class Game {
       this.world,
       this.lighting,
       priorityInteraction ? priorityInteraction.text : null,
-      priorityInteraction ? priorityInteraction.key : 'E'
+      priorityInteraction ? priorityInteraction.key : 'E',
+      this.camera.yaw
     );
 
     // 9. Clear edge-triggered input
