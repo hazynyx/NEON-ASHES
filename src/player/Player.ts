@@ -23,6 +23,7 @@ export class Player {
   private muzzleFlashLight!: THREE.PointLight;
   private shotgunMesh!: THREE.Group;
   private shotgunMuzzleFlash!: THREE.PointLight;
+  private impactSparkLight!: THREE.PointLight;
 
   // Animation timers
   private walkCycleTime: number = 0;
@@ -92,6 +93,8 @@ export class Player {
 
   constructor(scene: THREE.Scene, audio: AudioManager) {
     this.audio = audio;
+    this.impactSparkLight = new THREE.PointLight(0xffcc66, 0, 5);
+    scene.add(this.impactSparkLight);
     this.eventBus = EventBus.getInstance();
     this.mesh = new THREE.Group();
     this.buildCharacterMesh();
@@ -544,6 +547,10 @@ export class Player {
       this.muzzleFlashLight.intensity -= deltaTime * 35;
       if (this.muzzleFlashLight.intensity < 0) this.muzzleFlashLight.intensity = 0;
     }
+    if (this.impactSparkLight && this.impactSparkLight.intensity > 0) {
+      this.impactSparkLight.intensity -= deltaTime * 28;
+      if (this.impactSparkLight.intensity < 0) this.impactSparkLight.intensity = 0;
+    }
     if (this.shotgunMuzzleFlash.intensity > 0) {
       this.shotgunMuzzleFlash.intensity -= deltaTime * 30;
       if (this.shotgunMuzzleFlash.intensity < 0) this.shotgunMuzzleFlash.intensity = 0;
@@ -653,13 +660,11 @@ export class Player {
         continue;
       }
 
-      // Create impact spark / flash
-      const spark = new THREE.PointLight(0xffcc66, 2, 4);
-      spark.position.copy(hit.point);
-      scene.add(spark);
-      setTimeout(() => {
-        scene.remove(spark);
-      }, 80);
+      // Reuse pooled impact spark light (prevents GLSL shader recompilation per shot)
+      if (this.impactSparkLight) {
+        this.impactSparkLight.position.copy(hit.point);
+        this.impactSparkLight.intensity = 2.4;
+      }
 
       // Trigger event if hit an NPC or Enemy
       let targetObj: any = hit.object;
@@ -691,6 +696,8 @@ export class Player {
     this.stamina = this.maxStamina;
     this.isDead = false;
     this.isInVehicle = false;
+    this.isCrouching = false;
+    this.isAiming = false;
     this.resetCombatState();
     this.velocity.set(0, 0, 0);
     this.isGrounded = true;
