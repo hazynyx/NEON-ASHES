@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { EngineRenderer } from '../rendering/Renderer.ts';
 import { ThirdPersonCamera } from '../rendering/Camera.ts';
 import { CityLighting } from '../rendering/Lighting.ts';
+import { SkyDome } from '../rendering/SkyDome.ts';
+import { WeatherSystem } from '../rendering/WeatherSystem.ts';
 import { World } from '../world/World.ts';
 import { Player } from '../player/Player.ts';
 import { VehicleManager } from '../vehicles/VehicleManager.ts';
@@ -80,6 +82,8 @@ export class Game {
   public renderer: EngineRenderer;
   public camera: ThirdPersonCamera;
   public lighting: CityLighting;
+  public skyDome: SkyDome;
+  public weather: WeatherSystem;
   public world: World;
   public player: Player;
   public vehicleMgr: VehicleManager;
@@ -225,6 +229,9 @@ export class Game {
     this.renderer = new EngineRenderer(canvas);
     this.camera = new ThirdPersonCamera();
     this.lighting = new CityLighting(this.scene);
+    this.skyDome = new SkyDome(this.scene);
+    this.weather = new WeatherSystem(this.scene);
+    this.skyDome.update(this.lighting.timeOfDay, new THREE.Vector3(0, 0, 0));
     this.world = new World(this.scene);
 
     this.player = new Player(this.scene, this.audio);
@@ -1297,10 +1304,11 @@ export class Game {
       }
     }
     this.world.update(deltaTime);
+    this.skyDome.update(this.lighting.timeOfDay, this.player.position);
+    this.weather.update(deltaTime, this.player.position, this.isInApartmentInterior);
     this.world.updateStreetlights(this.lighting.timeOfDay);
 
-    // If a mission/NPC/interior interaction currently owns the [E] prompt,
-    // entering a nearby parked car must not steal the key press.
+    // Cache interaction prompt once per frame (avoid duplicate determineInteraction calls)
     const priorityInteraction = this.determineInteraction();
     const blockVehicleEntry = !!priorityInteraction && priorityInteraction.priority !== 'vehicle';
 
@@ -1356,16 +1364,15 @@ export class Game {
     this.destinationMarker.setPosition(currentObj?.targetPosition || null);
     this.destinationMarker.update(deltaTime);
 
-    // 8. Update HUD
-    const interaction = this.determineInteraction();
+    // 8. Update HUD (reusing cached frame interaction)
     this.hud.update(
       this.player,
       this.vehicleMgr.activeVehicle,
       this.missionMgr,
       this.world,
       this.lighting,
-      interaction ? interaction.text : null,
-      interaction ? interaction.key : 'E'
+      priorityInteraction ? priorityInteraction.text : null,
+      priorityInteraction ? priorityInteraction.key : 'E'
     );
 
     // 9. Clear edge-triggered input
