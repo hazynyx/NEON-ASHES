@@ -311,3 +311,27 @@ export function getGroundGlowTexture(): THREE.CanvasTexture {
   cachedGlow = tex;
   return tex;
 }
+
+let cachedWater: THREE.CanvasTexture | null = null;
+
+export function getWaterRippleTexture(): THREE.CanvasTexture {
+  if (cachedWater) return cachedWater;
+  const [canvas, ctx] = createCanvas(256, 256);
+  const rand = seededRandom(909);
+  ctx.fillStyle = '#0c223d';
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 420; i++) {
+    const x = rand() * 256;
+    const y = rand() * 256;
+    const len = 14 + rand() * 34;
+    const bright = 24 + Math.floor(rand() * 44);
+    ctx.strokeStyle = `rgba(${bright + 10}, ${bright + 45}, ${bright + 85}, 0.45)`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + len * 0.5, y - 3 + rand() * 6, x + len, y);
+    ctx.stroke();
+  }
+  cachedWater = finalizeTexture(canvas, 18, 9, true);
+  return cachedWater;
+}
