@@ -872,6 +872,14 @@ export class HUD {
       `;
       this.renderC01EvictionNotice();
       this.continueMissionBtn.innerText = 'RETURN TO MRS. GABLE';
+    } else if (type === 'c03_work_permit') {
+      this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: UNPERMITTED EXCAVATION ORDER';
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Site:</strong> Eastline Redevelopment Lot &bull; <strong>Contractor:</strong> Apex Grading Sub-LLC<br>
+        <em>After-hours demolition work order missing environmental clearance and zoning approval — stamped with a voided municipal permit ID.</em>
+      `;
+      this.renderC03WorkPermit();
+      this.continueMissionBtn.innerText = 'DELIVER PERMIT TO MARA';
     } else if (
       type === 'm16_comms_intercept' ||
       type === 'm17_harlan_wiretap' ||
@@ -1968,6 +1976,53 @@ export class HUD {
     ctx.font = 'bold 9.5px monospace';
     ctx.textAlign = 'center';
     ctx.fillText('FINAL NOTICE', 0, 3);
+    ctx.restore();
+    ctx.textAlign = 'left';
+  }
+
+  private renderC03WorkPermit(): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    ctx.fillStyle = '#0e1014';
+    ctx.fillRect(0, 0, w, h);
+
+    // High-vis yellow site permit sheet
+    ctx.fillStyle = '#f8f0c8';
+    ctx.fillRect(26, 12, w - 52, h - 24);
+    ctx.strokeStyle = '#a16207';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(26, 12, w - 52, h - 24);
+
+    ctx.fillStyle = '#854d0e';
+    ctx.fillRect(26, 12, w - 52, 32);
+    ctx.fillStyle = '#fef9c3';
+    ctx.font = 'bold 11px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('MUNICIPAL NIGHT EXCAVATION PERMIT', w / 2, 32);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#1f2937';
+    ctx.font = '9px monospace';
+    ctx.fillText('SITE     : EASTLINE REDEVELOPMENT LOT', 40, 68);
+    ctx.fillText('SUB-LLC  : APEX GRADING & DEMO', 40, 86);
+    ctx.fillText('ENV SIGN : [MISSING / WAIVED]', 40, 104);
+    ctx.fillText('PERMIT # : DPW-VOID-2024', 40, 122);
+
+    ctx.save();
+    ctx.translate(w / 2, h - 60);
+    ctx.rotate(-0.11);
+    ctx.strokeStyle = '#b91c1c';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(-92, -15, 184, 30);
+    ctx.fillStyle = 'rgba(185, 28, 28, 0.12)';
+    ctx.fillRect(-92, -15, 184, 30);
+    ctx.fillStyle = '#b91c1c';
+    ctx.font = 'bold 11px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('PERMIT VOID / EXPIRED', 0, 4);
     ctx.restore();
     ctx.textAlign = 'left';
   }
