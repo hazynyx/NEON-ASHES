@@ -9,6 +9,7 @@ import { SaveSystem, SaveSlotData } from '../core/SaveSystem.ts';
 import { CityLighting } from '../rendering/Lighting.ts';
 import { Vehicle } from '../vehicles/Vehicle.ts';
 import { World } from '../world/World.ts';
+import { EconomyManager } from '../economy/EconomyManager.ts';
 
 export class PauseMenu {
   private overlayEl: HTMLElement;
@@ -28,6 +29,16 @@ export class PauseMenu {
   private getFog: () => THREE.FogExp2 | null;
   private onResumeCallback: () => void;
   private onLoadCallback?: (data: SaveSlotData) => void;
+  private economyMgr?: EconomyManager;
+  private getStoryFlags?: () => Record<string, string | number | boolean | null>;
+
+  public setSaveContext(
+    economyMgr: EconomyManager,
+    getStoryFlags: () => Record<string, string | number | boolean | null>
+  ): void {
+    this.economyMgr = economyMgr;
+    this.getStoryFlags = getStoryFlags;
+  }
 
   // DOM tab buttons and containers
   private tabButtons: NodeListOf<HTMLButtonElement>;
@@ -192,7 +203,15 @@ export class PauseMenu {
       if (saveBtn) {
         saveBtn.addEventListener('click', () => {
           const slotName = slotId === 'autosave' ? 'Autosave' : `Manual Slot ${slotId.slice(-1)}`;
-          SaveSystem.saveGame(this.player, this.missionMgr, this.lighting, slotId, slotName);
+          SaveSystem.saveGame(
+            this.player,
+            this.missionMgr,
+            this.lighting,
+            slotId,
+            slotName,
+            this.economyMgr,
+            this.getStoryFlags?.()
+          );
           this.refreshSaveSlotsUI();
         });
       }
@@ -213,7 +232,15 @@ export class PauseMenu {
     const quickSaveBtn = document.getElementById('pause-quicksave-btn');
     if (quickSaveBtn) {
       quickSaveBtn.addEventListener('click', () => {
-        SaveSystem.saveGame(this.player, this.missionMgr, this.lighting, 'slot1', 'Manual Slot 1');
+        SaveSystem.saveGame(
+          this.player,
+          this.missionMgr,
+          this.lighting,
+          'slot1',
+          'Manual Slot 1',
+          this.economyMgr,
+          this.getStoryFlags?.()
+        );
         this.refreshSaveSlotsUI();
       });
     }
