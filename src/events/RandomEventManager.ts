@@ -3,7 +3,14 @@ import { EnemyManager } from '../ai/EnemyAI.ts';
 import { AudioManager } from '../audio/AudioManager.ts';
 import { HUD } from '../ui/HUD.ts';
 
-export type RandomEventKind = 'robbery' | 'exchange' | 'street_fight' | 'help_request';
+export type RandomEventKind =
+  | 'robbery'
+  | 'carjacking'
+  | 'police_chase'
+  | 'street_fight'
+  | 'exchange'
+  | 'crash'
+  | 'help_request';
 
 export interface ActiveRandomEvent {
   kind: RandomEventKind;
@@ -53,7 +60,15 @@ export class RandomEventManager {
   public triggerRandomEvent(kind?: RandomEventKind, nearPos?: THREE.Vector3): ActiveRandomEvent {
     this.clearEvent();
 
-    const pool: RandomEventKind[] = ['robbery', 'exchange', 'street_fight', 'help_request'];
+    const pool: RandomEventKind[] = [
+      'robbery',
+      'carjacking',
+      'police_chase',
+      'street_fight',
+      'exchange',
+      'crash',
+      'help_request'
+    ];
     const chosen = kind ?? pool[Math.floor(Math.random() * pool.length)];
     const spot = nearPos
       ? new THREE.Vector3(nearPos.x + 12, 0, nearPos.z + 8)
@@ -66,6 +81,18 @@ export class RandomEventManager {
         reward: 450,
         hostileCount: 2
       },
+      carjacking: {
+        title: 'CARJACKING IN PROGRESS',
+        description: 'Stop the thieves seizing a civilian car',
+        reward: 500,
+        hostileCount: 2
+      },
+      police_chase: {
+        title: 'POLICE CHASE',
+        description: 'Intercept the fleeing suspect crew',
+        reward: 600,
+        hostileCount: 2
+      },
       exchange: {
         title: 'SUSPICIOUS EXCHANGE',
         description: 'Break up the Syndicate handoff',
@@ -73,13 +100,19 @@ export class RandomEventManager {
         hostileCount: 2
       },
       street_fight: {
-        title: 'STREET BRAWL',
+        title: 'STREET FIGHT',
         description: 'Neutralize the violent street crew',
         reward: 350,
         hostileCount: 2
       },
+      crash: {
+        title: 'VEHICLE CRASH',
+        description: 'Press [E] near the wreck to assist the driver',
+        reward: 350,
+        hostileCount: 0
+      },
       help_request: {
-        title: 'STRANDED CITIZEN',
+        title: 'HELP REQUEST',
         description: 'Press [E] near the citizen to lend a hand',
         reward: 300,
         hostileCount: 0
@@ -142,7 +175,7 @@ export class RandomEventManager {
       return;
     }
 
-    if (evt.kind === 'help_request') {
+    if (evt.kind === 'help_request' || evt.kind === 'crash') {
       if (interactPressed && playerPos.distanceTo(evt.position) < 6.5) {
         this.completedCount++;
         const reward = evt.reward;
@@ -164,8 +197,13 @@ export class RandomEventManager {
   }
 
   public getPrompt(playerPos: THREE.Vector3): { text: string; key: string } | null {
-    if (this.activeEvent?.kind === 'help_request' && playerPos.distanceTo(this.activeEvent.position) < 6.5) {
-      return { text: 'Help Stranded Citizen', key: 'E' };
+    if (this.activeEvent && playerPos.distanceTo(this.activeEvent.position) < 6.5) {
+      if (this.activeEvent.kind === 'help_request') {
+        return { text: 'Help Stranded Citizen', key: 'E' };
+      }
+      if (this.activeEvent.kind === 'crash') {
+        return { text: 'Assist Crash Victim', key: 'E' };
+      }
     }
     return null;
   }
