@@ -3,6 +3,15 @@ import { Player } from '../player/Player.ts';
 import { MissionManager } from '../missions/MissionManager.ts';
 import { CityLighting } from '../rendering/Lighting.ts';
 
+import { EconomyManager, FactionId, PropertyId, TransactionRecord } from '../economy/EconomyManager.ts';
+
+export interface EconomySaveState {
+  ownedProperties: PropertyId[];
+  storedIncome: number;
+  reputation: Record<FactionId, number>;
+  transactions?: TransactionRecord[];
+}
+
 export interface SaveData {
   version: number;
   timestamp: number;
@@ -12,6 +21,7 @@ export interface SaveData {
     z: number;
     heading?: number;
     health: number;
+    stamina?: number;
     cash: number;
     ammoClip: number;
     ammoReserve: number;
@@ -28,6 +38,8 @@ export interface SaveData {
   world: {
     timeOfDay: number;
   };
+  economy?: EconomySaveState;
+  storyFlags?: Record<string, string | number | boolean | null>;
 }
 
 export interface SaveSlotData extends SaveData {
@@ -38,20 +50,23 @@ export interface SaveSlotData extends SaveData {
 
 export class SaveSystem {
   private static STORAGE_PREFIX = 'NEON_ASHES_SAVE_';
+  private static toastTimeout: ReturnType<typeof setTimeout> | null = null;
 
   public static saveGame(
     player: Player,
     missionMgr: MissionManager,
     lighting: CityLighting,
     slotId: string = 'autosave',
-    slotName: string = 'Autosave'
+    slotName: string = 'Autosave',
+    economyMgr?: EconomyManager,
+    storyFlags?: Record<string, string | number | boolean | null>
   ): boolean {
     try {
       const activeMission =
         missionMgr.isMissionActive && missionMgr.currentMission ? missionMgr.currentMission : null;
       const activeMissionTitle = activeMission ? activeMission.title : 'Free Roam';
       const data: SaveSlotData = {
-        version: 2,
+        version: 3,
         timestamp: Date.now(),
         slotId,
         slotName,
@@ -61,7 +76,8 @@ export class SaveSystem {
           y: Math.round(player.position.y * 10) / 10,
           z: Math.round(player.position.z * 10) / 10,
           heading: player.heading,
-          health: player.health,
+          health: Math.round(player.health),
+          stamina: Math.round(player.stamina),
           cash: player.cash,
           ammoClip: player.ammoClip,
           ammoReserve: player.ammoReserve,
@@ -79,7 +95,18 @@ export class SaveSystem {
         },
         world: {
           timeOfDay: lighting.timeOfDay
-        }
+        },
+        economy: economyMgr
+          ? {
+              ownedProperties: (Object.keys(economyMgr.properties) as PropertyId[]).filter(
+                id => economyMgr.properties[id].owned
+              ),
+              storedIncome: economyMgr.storedIncome,
+              reputation: { ...economyMgr.reputation },
+              transactions: economyMgr.transactions.slice(0, 25)
+            }
+          : undefined,
+        storyFlags: storyFlags ? { ...storyFlags } : undefined
       };
 
       localStorage.setItem(this.STORAGE_PREFIX + slotId, JSON.stringify(data));
@@ -95,7 +122,8 @@ export class SaveSystem {
     player: Player,
     missionMgr: MissionManager,
     lighting: CityLighting,
-    slotId: string = 'autosave'
+    slotId: string = 'autosave',
+    economyMgr?: EconomyManager
   ): boolean {
     try {
       const raw = localStorage.getItem(this.STORAGE_PREFIX + slotId);
@@ -106,7 +134,10 @@ export class SaveSystem {
 
       player.position.set(data.player.x, data.player.y, data.player.z);
       player.mesh.position.copy(player.position);
-      player.health = Math.max(1, Math.min(player.maxHealth, data.player.health));
+      player.health = Math.max(1, Math.min(player.maxHealth, Math.round(data.player.health)));
+      if (typeof data.player.stamina === 'number') {
+        player.stamina = Math.max(0, Math.min(player.maxStamina, data.player.stamina));
+      }
       player.cash = data.player.cash;
       player.ammoClip = data.player.ammoClip;
       player.ammoReserve = data.player.ammoReserve;
@@ -152,6 +183,23 @@ export class SaveSystem {
         lighting.timeOfDay = data.world.timeOfDay;
       }
 
+      if (economyMgr && data.economy) {
+        (Object.keys(economyMgr.properties) as PropertyId[]).forEach(id => {
+          economyMgr.properties[id].owned = data.economy!.ownedProperties.includes(id);
+        });
+        economyMgr.storedIncome = Math.max(0, Math.min(5000, data.economy.storedIncome || 0));
+        if (data.economy.reputation) {
+          (Object.keys(economyMgr.reputation) as FactionId[]).forEach(fid => {
+            if (typeof data.economy!.reputation[fid] === 'number') {
+              economyMgr.reputation[fid] = Math.max(-100, Math.min(100, data.economy!.reputation[fid]));
+            }
+          });
+        }
+        if (Array.isArray(data.economy.transactions)) {
+          economyMgr.transactions = data.economy.transactions.slice(0, 25);
+        }
+      }
+
       this.showNotification('GAME LOADED', `${data.slotName} restored successfully`);
       return true;
     } catch (e) {
@@ -195,7 +243,11 @@ export class SaveSystem {
       titleEl.innerText = title;
       bodyEl.innerText = body;
       toast.classList.remove('hidden');
-      setTimeout(() => {
+      if (this.toastTimeout) {
+        clearTimeout(this.toastTimeout);
+      }
+      this.toastTimeout = setTimeout(() => {
+        this.toastTimeout = null;
         toast.classList.add('hidden');
       }, 2500);
     }
