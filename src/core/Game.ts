@@ -243,6 +243,7 @@ export class Game {
     this.missionMgr = new MissionManager(this.audio, this.world.lenaApartmentPos);
     this.destinationMarker = new DestinationMarker(this.scene);
     this.policeMgr = new PoliceManager(this.scene, this.audio, this.hud, this.vehicleMgr);
+    this.policeMgr.ensureAmbientPatrol();
 
     this.pauseMenu = new PauseMenu(
       this.player,
@@ -1309,14 +1310,15 @@ export class Game {
       this.player,
       this.input,
       this.world.colliders,
-      blockVehicleEntry
+      blockVehicleEntry,
+      this.lighting.timeOfDay
     );
 
     // 4. Update Player
     this.player.update(deltaTime, this.input, this.camera, this.world.colliders, this.scene);
 
     // 5. Update NPCs, Enemies & Police Pursuit AI
-    this.npcMgr.update(deltaTime, this.player, this.input);
+    this.npcMgr.update(deltaTime, this.player, this.input, this.lighting.timeOfDay);
     this.enemyMgr.update(deltaTime, this.player);
     this.policeMgr.update(
       deltaTime,
@@ -1332,6 +1334,7 @@ export class Game {
       evInteract,
       (amount, label) => {
         this.player.cash += amount;
+        this.economyMgr.adjustReputation('civilians', 5);
         this.hud.showNotification(`EVENT CLEARED: ${label} (+$${amount})`);
       }
     );
