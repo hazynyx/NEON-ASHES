@@ -816,6 +816,14 @@ export class HUD {
         'EDITOR RESIGNS OVER HOUSING SCANDAL'
       );
       this.continueMissionBtn.innerText = 'DEBRIEF MARA VALE';
+    } else if (type === 'n02_cloned_badge') {
+      this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: CLONED VSS CREDENTIAL AUDIT LOG';
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Credential:</strong> KESS-N-0419 (Level 4 Systems Architect) &bull; <strong>Anomaly:</strong> Dual-Session Spoof<br>
+        <em>Four midnight entries logged under Nora Kess's private key while her physical badge remained offline at the loft — all proxied through North Heights.</em>
+      `;
+      this.renderN02ClonedBadge();
+      this.continueMissionBtn.innerText = 'EVADE SECURITY CORDON';
     } else if (
       type === 'm16_comms_intercept' ||
       type === 'm17_harlan_wiretap' ||
@@ -1913,6 +1921,66 @@ export class HUD {
     ctx.textAlign = 'center';
     ctx.fillText('FINAL NOTICE', 0, 3);
     ctx.restore();
+    ctx.textAlign = 'left';
+  }
+
+  private renderN02ClonedBadge(): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    ctx.fillStyle = '#061014';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = '#14b8a6';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(18, 12, w - 36, h - 24);
+
+    // Header
+    ctx.fillStyle = '#042f2e';
+    ctx.fillRect(18, 12, w - 36, 32);
+    ctx.fillStyle = '#5eead4';
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText('VSS AUTH AUDIT // KEY: KESS-N-0419', 30, 32);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '9px monospace';
+    ctx.fillText('TIME', 30, 62);
+    ctx.fillText('SECTOR', 96, 62);
+    ctx.fillText('ORIGIN', 240, 62);
+    ctx.strokeStyle = '#134e4a';
+    ctx.beginPath();
+    ctx.moveTo(30, 68);
+    ctx.lineTo(w - 30, 68);
+    ctx.stroke();
+
+    const rows = [
+      { time: '01:14', sector: 'HARBOR-19 GATE', origin: 'N-HGTS PROXY', col: '#f59e0b' },
+      { time: '02:03', sector: 'PRECINCT-09 ANNEX', origin: 'N-HGTS PROXY', col: '#ef4444' },
+      { time: '02:47', sector: 'REDWATER VAULT-B', origin: 'N-HGTS PROXY', col: '#ef4444' },
+      { time: '03:21', sector: 'CITY HALL FEED', origin: 'SPOOFED MAC', col: '#f59e0b' }
+    ];
+    rows.forEach((r, idx) => {
+      const y = 92 + idx * 24;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText(r.time, 30, y);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(r.sector, 96, y);
+      ctx.fillStyle = r.col;
+      ctx.fillText(r.origin, 240, y);
+    });
+
+    // Stamp box bottom
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.14)';
+    ctx.fillRect(30, h - 54, w - 60, 28);
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(30, h - 54, w - 60, 28);
+    ctx.fillStyle = '#fca5a5';
+    ctx.font = 'bold 9px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('FLAG: CLONED CREDENTIAL  •  SIGN-OFF: D. CROSS', w / 2, h - 36);
     ctx.textAlign = 'left';
   }
 
