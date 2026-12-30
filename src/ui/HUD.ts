@@ -276,15 +276,7 @@ export class HUD {
 
     // Update Minimap District Label
     if (this.districtLabelEl) {
-      if (player.position.x > 250 && player.position.z < -250) {
-        this.districtLabelEl.innerText = '128 EASTLINE // UNIT 102';
-      } else if (player.position.z < -80) {
-        this.districtLabelEl.innerText = 'OLD HARBOR';
-      } else if (player.position.z > 30) {
-        this.districtLabelEl.innerText = 'SOUTHSIDE';
-      } else {
-        this.districtLabelEl.innerText = 'EASTLINE';
-      }
+      this.districtLabelEl.innerText = World.getDistrictName(player.position.x, player.position.z);
     }
 
     // 6. Draw Minimap Radar
