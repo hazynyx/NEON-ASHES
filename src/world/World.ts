@@ -122,7 +122,6 @@ export class World {
   public isGarageShutterOpen: boolean = false;
   public garageBeaconGroup!: THREE.Group;
 
-  // Streetlights
   // Streetlights & emissive pools
   private streetlightPoints: THREE.PointLight[] = [];
   private glowPoolMats: THREE.MeshBasicMaterial[] = [];
@@ -142,8 +141,8 @@ export class World {
   }
 
   private buildCity(): void {
-    // 1. Ground Plane (City base)
-    const groundGeo = new THREE.PlaneGeometry(800, 800);
+    // 1. Ground Plane (City base: ends at z = -200 so Vespera Sound harbor water is visible north of Pier 19)
+    const groundGeo = new THREE.PlaneGeometry(800, 610);
     const groundMat = new THREE.MeshStandardMaterial({
       color: 0x181c22,
       roughness: 0.9,
@@ -151,6 +150,7 @@ export class World {
     });
     const ground = new THREE.Mesh(groundGeo, groundMat);
     ground.rotation.x = -Math.PI / 2;
+    ground.position.set(0, 0, 105);
     ground.receiveShadow = true;
     this.scene.add(ground);
 
@@ -1206,7 +1206,7 @@ export class World {
     });
     const water = new THREE.Mesh(waterGeo, waterMat);
     water.rotation.x = -Math.PI / 2;
-    water.position.set(0, -0.3, -310);
+    water.position.set(0, -0.25, -340);
     this.scene.add(water);
 
     // Bobbing harbor channel buoys with glowing navigation lights
