@@ -43,6 +43,7 @@ import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
 import { createSideMissionN01Data } from '../missions/data/N01_GhostHardware.ts';
 import { createSideMissionN02Data } from '../missions/data/N02_DeadCredentials.ts';
 import { createSideMissionN03Data } from '../missions/data/N03_BlackBox.ts';
+import { createSideMissionN04Data } from '../missions/data/N04_ZeroTrace.ts';
 
 interface MissionDef {
   id: string;
@@ -1341,6 +1342,21 @@ export class DebugMenu {
           { id: 'n03_clear_ops', label: '3. Clear VSS Containment Ops', warpPos: new THREE.Vector3(0, 0, 130), heading: Math.PI, setup: (g) => { g.n03OpsSpawned = false; } },
           { id: 'n03_recover_box', label: '4. Extract Dragnet Black Box', warpPos: new THREE.Vector3(0, 0, 141), heading: Math.PI },
           { id: 'n03_return_nora', label: '5. Deliver Black Box to Nora', warpPos: new THREE.Vector3(-119, 0, 15), heading: Math.PI / 2 }
+        ]
+      },
+      N04: {
+        id: 'N04',
+        name: 'ZERO TRACE (Side // Nora Kess 04 FINALE)',
+        createData: (g) => {
+          g.setNoraVisible(true);
+          g.n04WipeTeamSpawned = false;
+          return createSideMissionN04Data(g.world.noraLoftPos, g.world.noraPos);
+        },
+        stages: [
+          { id: 'n04_talk_nora', label: '1. Meet Nora at Kess Signal Loft', warpPos: new THREE.Vector3(-119, 0, 15), heading: Math.PI / 2 },
+          { id: 'n04_defend_loft', label: '2. Defend Loft vs Wipe Team', warpPos: new THREE.Vector3(-119, 0, 15), heading: -Math.PI / 2, setup: (g) => { g.n04WipeTeamSpawned = false; } },
+          { id: 'n04_open_purge', label: '3. Boot Purge Console', warpPos: new THREE.Vector3(-121, 0, 14), heading: Math.PI / 2 },
+          { id: 'n04_purge_choice', label: '4. [1]Ghost Nora [2]Mirror IA', warpPos: new THREE.Vector3(-121, 0, 14), heading: Math.PI / 2 }
         ]
       }
     };
