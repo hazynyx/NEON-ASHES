@@ -856,6 +856,14 @@ export class HUD {
       `;
       this.renderW03InformantAffidavit();
       this.continueMissionBtn.innerText = 'EVADE PATROL SWEEP';
+    } else if (type === 'w04_ia_subpoena') {
+      this.evidenceTitleEl.innerText = 'FEDERAL IA SUBPOENA: SEALED FILING DOCKET';
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Filed By:</strong> Det. Marcus Ward &bull; <strong>Location:</strong> Vespera City Hall Steps<br>
+        <em>All three evidentiary pieces are sealed together. Close this docket and press <strong>[1]</strong> to indict every name on the roster, or <strong>[2]</strong> to shield coerced rookie patrolmen and strike command alone.</em>
+      `;
+      this.renderW04IASubpoena();
+      this.continueMissionBtn.innerText = 'PROCEED TO FINAL FILING [1–2]';
     } else if (
       type === 'm16_comms_intercept' ||
       type === 'm17_harlan_wiretap' ||
@@ -1953,6 +1961,60 @@ export class HUD {
     ctx.textAlign = 'center';
     ctx.fillText('FINAL NOTICE', 0, 3);
     ctx.restore();
+    ctx.textAlign = 'left';
+  }
+
+  private renderW04IASubpoena(): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    ctx.fillStyle = '#070b14';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = '#3b82f6';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(14, 12, w - 28, h - 24);
+
+    ctx.fillStyle = '#0f1f3d';
+    ctx.fillRect(16, 14, w - 32, 30);
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 10.5px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('FEDERAL IA SUBPOENA // DOCKET W04-BADGE', w / 2, 33);
+    ctx.textAlign = 'left';
+
+    // Option 1: Full Federal Indictment
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(28, 60, w - 56, 56);
+    ctx.strokeStyle = '#60a5fa';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(28, 60, w - 56, 56);
+    ctx.fillStyle = '#93c5fd';
+    ctx.font = 'bold 10.5px monospace';
+    ctx.fillText('[1]  FULL FEDERAL INDICTMENT — BY THE BOOK', 42, 82);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '9px monospace';
+    ctx.fillText('Submit command, Sgt. Bell, and every signing officer to IA.', 42, 102);
+
+    // Option 2: Shield Coerced Rookies
+    ctx.fillStyle = '#1c1917';
+    ctx.fillRect(28, 128, w - 56, 56);
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(28, 128, w - 56, 56);
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 10.5px monospace';
+    ctx.fillText('[2]  COMMAND ONLY — SHIELD COERCED ROOKIES', 42, 150);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '9px monospace';
+    ctx.fillText('Redact junior officers pressured into signing; nail the top.', 42, 170);
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '8.5px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('W04 FINALE  •  CLOSE DOCKET TO FILE [1] OR [2]', w / 2, h - 22);
     ctx.textAlign = 'left';
   }
 
