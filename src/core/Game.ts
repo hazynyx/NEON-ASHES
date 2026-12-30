@@ -54,6 +54,7 @@ import { createSideMissionMA03Data } from '../missions/data/MA03_DeadAir.ts';
 import { createSideMissionMA04Data } from '../missions/data/MA04_MorningEdition.ts';
 import { createSideMissionW01Data } from '../missions/data/W01_DeadDrop.ts';
 import { createSideMissionW02Data } from '../missions/data/W02_InternalAffairs.ts';
+import { createSideMissionW03Data } from '../missions/data/W03_ThinBlueLine.ts';
 import { createSideMissionJ03Data } from '../missions/data/J03_BadCustomers.ts';
 import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
 import { createSideMissionN01Data } from '../missions/data/N01_GhostHardware.ts';
@@ -174,6 +175,8 @@ export class Game {
   public maraArcComplete: boolean = false;
   public w02CopsSpawned: boolean = false;
   public w02LedgerPulled: boolean = false;
+  public w03EnforcersSpawned: boolean = false;
+  public w03AffidavitSecured: boolean = false;
 
   // Jonah Arc Finale & Nora Kess Arc Flags (J03, J04, N01)
   public j03ExtortionistsSpawned: boolean = false;
@@ -984,6 +987,11 @@ export class Game {
           this.world.detectiveWardPos,
           this.world.precinctPos
         );
+      case 'W03':
+        return createSideMissionW03Data(
+          this.world.detectiveWardPos,
+          this.world.chopBayPos
+        );
       case 'J03':
         return createSideMissionJ03Data(
           this.world.adrianGaragePos,
@@ -1743,6 +1751,12 @@ export class Game {
           return { text: "Talk to Detective Ward", key: 'F' };
         } else if (currentObj.id === 'w02_pull_ledger' && this.player.position.distanceTo(this.world.precinctPos) < 8.5) {
           return { text: "Pull Evidence Chain Ledger", key: 'E' };
+        }
+      } else if (mId === 'W03') {
+        if ((currentObj.id === 'w03_talk_ward' || currentObj.id === 'w03_return_ward') && this.player.position.distanceTo(this.world.detectiveWardPos) < 7.0) {
+          return { text: "Talk to Detective Ward", key: 'F' };
+        } else if (currentObj.id === 'w03_inspect_affidavit' && this.player.position.distanceTo(this.world.chopBayPos) < 8.5) {
+          return { text: "Secure Sworn Affidavit", key: 'E' };
         }
       } else if (mId === 'J03') {
         const jonahPos = new THREE.Vector3(-56, 0, 67);
@@ -4284,6 +4298,62 @@ export class Game {
           { speaker: 'DET. MARCUS WARD', text: "Harlan's override code right beneath Bell's signature. That puts the badge itself on the docket." },
           { speaker: 'KALEB', text: "What happens if he realizes you're building a file?" },
           { speaker: 'DET. MARCUS WARD', text: "Then I find out who in this department still remembers what the oath means." }
+        ], () => this.missionMgr.advanceObjective());
+      }
+    }
+
+    // ==========================================
+    // Side Mission W03: THIN BLUE LINE (Ward Arc 03)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'W03') {
+      const wardPos = this.world.detectiveWardPos;
+      const bay = this.world.chopBayPos;
+      if (currentObj.id === 'w03_talk_ward' && this.player.position.distanceTo(wardPos) < 6.5 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.w03EnforcersSpawned = false;
+        this.w03AffidavitSecured = false;
+        this.dialogueMgr.startDialogue([
+          { speaker: 'DET. MARCUS WARD', text: "Former night dispatcher E. Navarro agreed to sign against Harlan. Three hitters just cornered her near the Chop-Bay." },
+          { speaker: 'KALEB', text: "Keep a cruiser ready. I'll get her statement out intact." }
+        ], () => this.missionMgr.advanceObjective());
+      } else if (currentObj.id === 'w03_clear_enforcers') {
+        if (!this.w03EnforcersSpawned) {
+          this.w03EnforcersSpawned = true;
+          this.enemyMgr.clear();
+          this.enemyMgr.spawnEnemies([
+            new THREE.Vector3(bay.x - 5, 0, bay.z + 5),
+            new THREE.Vector3(bay.x + 5, 0, bay.z + 5),
+            new THREE.Vector3(bay.x, 0, bay.z - 6)
+          ]);
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'w03_inspect_affidavit' && this.player.position.distanceTo(bay) < 8.5 && this.input.isKeyPressed('KeyE')) {
+        this.input.consumeKey('KeyE');
+        this.audio.playRadioClick();
+        this.w03AffidavitSecured = true;
+        this.policeMgr.setWantedLevel(2);
+        this.hud.showNotification('AFFIDAVIT SECURED — 2★ PATROL SWEEP INBOUND');
+        this.input.exitPointerLock();
+        this.hud.showEvidence('w03_informant_affidavit', () => {
+          this.input.requestPointerLock();
+          this.missionMgr.advanceObjective();
+        });
+      } else if (currentObj.id === 'w03_escape_sweep') {
+        if (this.player.position.distanceTo(bay) > 80.0) {
+          this.policeMgr.clearWanted();
+          this.hud.showNotification('SWEEP EVADED — RETURN TO DET. WARD');
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'w03_return_ward' && this.player.position.distanceTo(wardPos) < 7.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.policeMgr.clearWanted();
+        this.dialogueMgr.startDialogue([
+          { speaker: 'DET. MARCUS WARD', text: "Navarro's signature just put teeth in our subpoena. Next stop is City Hall Plaza — no turning back." },
+          { speaker: 'KALEB', text: "Then let's finish cleaning house." }
         ], () => this.missionMgr.advanceObjective());
       }
     }
