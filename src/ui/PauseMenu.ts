@@ -362,16 +362,28 @@ export class PauseMenu {
     ctx.font = '700 13px "Chakra Petch", sans-serif';
     ctx.fillStyle = '#4a5b70';
     const dist1 = toMap(30, 20);
-    ctx.fillText('EASTLINE DISTRICT', dist1.x, dist1.y);
+    ctx.fillText('EASTLINE', dist1.x, dist1.y);
 
-    const dist2 = toMap(55, 70);
-    ctx.fillText('SOUTHSIDE INDUSTRIAL', dist2.x, dist2.y);
+    const dist2 = toMap(30, 75);
+    ctx.fillText('SOUTHSIDE', dist2.x, dist2.y);
 
-    const dist3 = toMap(-35, -190);
+    const dist3 = toMap(-20, -195);
     ctx.fillText('OLD HARBOR // PIER 19', dist3.x, dist3.y);
 
-    const dist4 = toMap(-110, -165);
-    ctx.fillText('CENTRAL VESPER CORRIDOR', dist4.x, dist4.y);
+    const dist4 = toMap(-50, -55);
+    ctx.fillText('CENTRAL VESPER', dist4.x, dist4.y);
+
+    const dist5 = toMap(-115, -155);
+    ctx.fillText('NORTH HEIGHTS', dist5.x, dist5.y);
+
+    const dist6 = toMap(-125, -15);
+    ctx.fillText('WEST INDUSTRIAL', dist6.x, dist6.y);
+
+    const dist7 = toMap(100, 95);
+    ctx.fillText('SILVER COAST', dist7.x, dist7.y);
+
+    const dist8 = toMap(-20, 150);
+    ctx.fillText('REDWATER', dist8.x, dist8.y);
 
     // Key Landmarks / POIs (sourced from World so the map cannot drift from
     // the actual 3D coordinates again).
@@ -487,14 +499,7 @@ export class PauseMenu {
         ? Math.atan2(-Math.sin(heading), Math.cos(heading))
         : Math.atan2(Math.sin(heading), -Math.cos(heading));
       const headingDeg = Math.round(((bearing * 180 / Math.PI) + 360) % 360);
-      let district = 'EASTLINE';
-      if (playerPos.x > 250 && playerPos.z < -250) {
-        district = '128 EASTLINE // UNIT 102';
-      } else if (playerPos.z < -80) {
-        district = 'OLD HARBOR';
-      } else if (playerPos.z > 30) {
-        district = 'SOUTHSIDE';
-      }
+      const district = World.getDistrictName(playerPos.x, playerPos.z);
       infoEl.innerText = `GPS [X: ${Math.round(playerPos.x)}, Z: ${Math.round(playerPos.z)}] | HEADING: ${headingDeg}° | DISTRICT: ${district}`;
     }
   }
