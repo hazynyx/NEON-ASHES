@@ -57,6 +57,7 @@ import { createSideMissionJ03Data } from '../missions/data/J03_BadCustomers.ts';
 import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
 import { createSideMissionN01Data } from '../missions/data/N01_GhostHardware.ts';
 import { createSideMissionN02Data } from '../missions/data/N02_DeadCredentials.ts';
+import { createSideMissionN03Data } from '../missions/data/N03_BlackBox.ts';
 import { PoliceManager } from '../police/PoliceAI.ts';
 import { DestinationMarker } from '../world/DestinationMarker.ts';
 import { NarrationManager } from '../audio/NarrationManager.ts';
@@ -176,6 +177,8 @@ export class Game {
   public jonahArcComplete: boolean = false;
   public n01SweepersSpawned: boolean = false;
   public n02AuditPulled: boolean = false;
+  public n03OpsSpawned: boolean = false;
+  public n03BoxRecovered: boolean = false;
   public noraTrustsKaleb: boolean = false;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -991,6 +994,11 @@ export class Game {
           this.world.vssFacilityPos,
           this.world.vssTerminalPos
         );
+      case 'N03':
+        return createSideMissionN03Data(
+          this.world.noraPos,
+          this.world.redwaterPos
+        );
       default:
         return null;
     }
@@ -1740,6 +1748,12 @@ export class Game {
           return { text: "Talk to Nora Kess", key: 'F' };
         } else if (currentObj.id === 'n02_pull_audit' && this.player.position.distanceTo(this.world.vssTerminalPos) < 6.5) {
           return { text: "Pull Cloned Badge Audit", key: 'E' };
+        }
+      } else if (mId === 'N03') {
+        if ((currentObj.id === 'n03_talk_nora' || currentObj.id === 'n03_return_nora') && this.player.position.distanceTo(this.world.noraPos) < 7.5) {
+          return { text: "Talk to Nora Kess", key: 'F' };
+        } else if (currentObj.id === 'n03_recover_box' && this.player.position.distanceTo(this.world.redwaterPos) < 8.5) {
+          return { text: "Extract Dragnet Black Box", key: 'E' };
         }
       }
     }
@@ -4359,6 +4373,54 @@ export class Game {
           { speaker: 'NORA KESS', text: "North Heights proxy. Signed by Damien Cross. They're framing me before I even ask questions." },
           { speaker: 'KALEB', text: "Why build a system you can't lock down?" },
           { speaker: 'NORA KESS', text: "Because I believed them when they said it kept Vespera safe." }
+        ], () => this.missionMgr.advanceObjective());
+      }
+    }
+    // ==========================================
+    // Side Mission N03: BLACK BOX (Nora Kess Arc 03)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'N03') {
+      const rw = this.world.redwaterPos;
+      if (currentObj.id === 'n03_talk_nora' && this.player.position.distanceTo(this.world.noraPos) < 6.5 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.n03OpsSpawned = false;
+        this.n03BoxRecovered = false;
+        this.dialogueMgr.startDialogue([
+          { speaker: 'NORA KESS', text: "There's something I didn't put in the report. I wrote the dragnet firmware VSS used to track your family." },
+          { speaker: 'KALEB', text: "...Say that again." },
+          { speaker: 'NORA KESS', text: "NK-DRAGNET-v2.4. Designed for port theft. Repurposed for people. The cold-storage black box is locked at Redwater." },
+          { speaker: 'NORA KESS', text: "Bring it back so I can face what my code actually did." }
+        ], () => this.missionMgr.advanceObjective());
+      } else if (currentObj.id === 'n03_clear_ops') {
+        if (!this.n03OpsSpawned) {
+          this.n03OpsSpawned = true;
+          this.enemyMgr.clear();
+          this.enemyMgr.spawnEnemies([
+            new THREE.Vector3(rw.x - 6, 0, rw.z - 6),
+            new THREE.Vector3(rw.x + 6, 0, rw.z - 6),
+            new THREE.Vector3(rw.x, 0, rw.z + 6)
+          ]);
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'n03_recover_box' && this.player.position.distanceTo(rw) < 8.5 && this.input.isKeyPressed('KeyE')) {
+        this.input.consumeKey('KeyE');
+        this.audio.playRadioClick();
+        this.n03BoxRecovered = true;
+        this.input.exitPointerLock();
+        this.hud.showEvidence('n03_dragnet_blackbox', () => {
+          this.input.requestPointerLock();
+          this.missionMgr.advanceObjective();
+        });
+      } else if (currentObj.id === 'n03_return_nora' && this.player.position.distanceTo(this.world.noraPos) < 7.5 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.dialogueMgr.startDialogue([
+          { speaker: 'NORA KESS', text: "Adrian Voss. Lena Voss. Both flagged by an algorithm with my initials in the header." },
+          { speaker: 'KALEB', text: "You didn't pull the trigger, Nora. Cross did." },
+          { speaker: 'NORA KESS', text: "No. I just built the headlights so they didn't have to hunt in the dark." }
         ], () => this.missionMgr.advanceObjective());
       }
     }
