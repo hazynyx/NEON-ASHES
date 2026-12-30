@@ -126,7 +126,7 @@ async function run() {
   await new Promise(r => setTimeout(r, 250));
   await page.screenshot({ path: path.join(screenshotDir, 'polish_crane.png') });
 
-  // 2. Verify SaveSystem v3 Economy + Story Flag persistence round-trip
+  // 2. Verify SaveSystem v3 Economy + Story Flag persistence round-trip via real PauseMenu Save button
   const persistCheck = await page.evaluate(() => {
     window.game.economyMgr.properties.workshop.owned = true;
     window.game.economyMgr.storedIncome = 1750;
@@ -135,23 +135,74 @@ async function run() {
     window.game.m29LedgerChoice = 'selected';
     window.game.noraArcComplete = true;
 
-    const flags = window.game.getStoryFlagsSnapshot();
-    const saveMod = window.game.pauseMenu;
-    // Save directly to slot3 via SaveSystem event path: trigger manual save button
-    const saveBtn = document.querySelector('.btn-save[data-slot="slot3"]');
+    const saveBtn = document.querySelector('#save-btn-slot3');
     if (saveBtn) saveBtn.click();
-    // Read back from localStorage directly to verify serialization schema v3
     const raw = localStorage.getItem('NEON_ASHES_SAVE_slot3');
     const parsed = raw ? JSON.parse(raw) : null;
     return {
-      version: parsed?.version,
-      hasEconomy: Boolean(parsed?.economy),
-      hasStoryFlags: Boolean(parsed?.storyFlags),
       rawSaved: Boolean(raw),
-      flagsOk: flags.m28CrossFate === 'leverage' && flags.noraArcComplete === true
+      version: parsed?.version,
+      hasWorkshop: parsed?.economy?.ownedProperties?.includes('workshop'),
+      storedIncome: parsed?.economy?.storedIncome,
+      eastsideRep: parsed?.economy?.reputation?.eastside_crew,
+      crossFate: parsed?.storyFlags?.m28CrossFate,
+      noraComplete: parsed?.storyFlags?.noraArcComplete
     };
   });
-  assert(persistCheck.flagsOk, 'getStoryFlagsSnapshot captures canonical flags');
+  assert(
+    persistCheck.rawSaved &&
+      persistCheck.version === 3 &&
+      persistCheck.hasWorkshop &&
+      persistCheck.storedIncome === 1750 &&
+      persistCheck.eastsideRep === 75 &&
+      persistCheck.crossFate === 'leverage' &&
+      persistCheck.noraComplete === true,
+    `Manual SaveSystem v3 round-trip persisted economy & flags (v${persistCheck.version}, income=${persistCheck.storedIncome}, rep=${persistCheck.eastsideRep})`
+  );
+
+  // 2b. Verify district labels cover all 8 Vespera districts
+  const districtCheck = await page.evaluate(() => {
+    const check = [
+      [0, 145, 'REDWATER'],
+      [115, 140, 'SILVER COAST'],
+      [-100, -150, 'NORTH HEIGHTS'],
+      [-125, 15, 'WEST INDUSTRIAL'],
+      [-55, -90, 'CENTRAL VESPER'],
+      [65, -180, 'OLD HARBOR'],
+      [50, 40, 'SOUTHSIDE'],
+      [30, -45, 'EASTLINE']
+    ];
+    return check.map(([x, z, expected]) => {
+      window.game.player.teleport(new window.THREE.Vector3(x, 0, z), 0);
+      window.game.hud.update(
+        window.game.player,
+        null,
+        window.game.missionMgr,
+        window.game.world,
+        window.game.lighting,
+        '',
+        'F',
+        () => false
+      );
+      const got = document.getElementById('minimap-district-label')?.innerText?.trim();
+      return { expected, got, ok: got === expected };
+    });
+  });
+  assert(districtCheck.every(d => d.ok), `All 8 Vespera districts display accurately (${districtCheck.filter(d => !d.ok).map(d => `${d.expected}!=${d.got}`).join(', ') || '8/8'})`);
+
+  // 2c. Verify PauseMenu close(false) keeps DebugMenu open cleanly without resuming
+  const pauseGuardOk = await page.evaluate(() => {
+    window.game.pauseMenu.open('map');
+    window.game.debugMenu.open();
+    const res = {
+      pauseClosed: !window.game.pauseMenu.isOpen(),
+      debugOpen: window.game.debugMenu.isOpen(),
+      pointerUnlocked: document.pointerLockElement === null
+    };
+    window.game.debugMenu.close();
+    return res;
+  });
+  assert(pauseGuardOk.pauseClosed && pauseGuardOk.debugOpen && pauseGuardOk.pointerUnlocked, 'DebugMenu.open() closes PauseMenu without stealing lock');
 
   // 3. Verify 4 STARS button exists in Debug Menu
   assert(await page.evaluate(() => Boolean(document.querySelector('[data-wanted="4"]'))), 'Missing 4 STARS button added to Debug Menu');
