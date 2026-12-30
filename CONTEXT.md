@@ -11,9 +11,9 @@
 ---
 
 ## 2. CURRENT DEVELOPMENT STATUS
-- **Overall Completion:** 100% (Full canonical 30-mission campaign M01-M30 + Jonah Arc J01-J04 + Mara Arc MA01-MA04 + Nora N01 + Ward W01 + Police Pursuit AI, Siren & 4+ Star Helicopter Air Support Complete and Verified).
+- **Overall Completion:** 100% (Full canonical 30-mission campaign M01-M30 + Jonah Arc J01-J04 + Mara Arc MA01-MA04 + Nora Arc N01-N04 + Ward W01 + Police Pursuit AI, Siren & 4+ Star Helicopter Air Support Complete and Verified).
 - **Current Milestone:** NEON ASHES Canonical 30-Mission Campaign Complete (M01-M30 playable, chained, and verified).
-- **Current Focus:** **Mara Vale Arc (`MA01–MA04`) complete**; ready for **Nora Kess Arc (`N02–N04`)** and **Detective Ward Arc (`W02–W04`)**.
+- **Current Focus:** **Nora Kess Arc (`N01–N04`) complete**; ready for the final companion arc **Detective Ward (`W02–W04`)**.
 - **Last Completed:**
   - **Police Pursuit AI & Dual-Tone Siren System (`src/police/PoliceAI.ts`, `src/audio/AudioManager.ts`):**
     - High-performance `PoliceCruiser` pursuit AI with roof aerodynamic red/blue emergency lightbars (alternating 8Hz flash), predictive lead steering, ramming acceleration, and building collision avoidance.
@@ -199,6 +199,9 @@
 - **Side Mission J03 — Bad Customers (Jonah Arc):** [COMPLETE] — Defend Adrian's Auto Repair from 3 extortionists, inspect bespoke `j03_extortion_invoice` modal, debrief Jonah, `+$2,600`.
 - **Side Mission J04 — Family (Jonah Arc Finale):** [COMPLETE] — Coastal Pier Overlook choice (`[1]` Stay & Rebuild vs `[2]` Leave Vespera), `jonahArcComplete = true`, `+$3,200`.
 - **Side Mission N01 — Ghost Hardware (Nora Kess Arc):** [COMPLETE] — New **Kess Signal Loft** landmark `(-125, 0, 15)`, custom standing **Nora Kess** NPC (`nora_kess` w/ diagnostic tablet), recover transceiver from VSS dead-drop, clear 2 VSS sweepers, inspect bespoke `n01_vss_manifest` topology modal, `noraTrustsKaleb = true`, `+$3,000`.
+- **Side Mission N02 — Dead Credentials (Nora Kess Arc 02):** [COMPLETE] — Infiltrate VSS server desk (`vssTerminalPos`), inspect `n02_cloned_badge` audit modal (`KESS-N-0419` spoofed by `D. CROSS`), trip **2★ silent alarm**, evade >85m cordon, debrief Nora, `+$3,200`.
+- **Side Mission N03 — Black Box (Nora Kess Arc 03):** [COMPLETE] — Clear 3 VSS containment ops at Redwater Dockyard, extract `n03_dragnet_blackbox` telemetry modal (`NK-DRAGNET-v2.4`), deliver to Nora, `+$3,600`.
+- **Side Mission N04 — Zero Trace (Nora Kess Arc Finale):** [COMPLETE] — Defend Kess Signal Loft against 3 VSS wipe agents, boot `n04_purge_console` modal, 2-way identity/guilt choice (`[1]` Ghost Nora — hides Nora mesh / `[2]` Mirror Signed Core to IA), `noraArcComplete = true`, `noraTrustsKaleb = true`, `+$4,200`.
 - **Side Mission MA01 — Protect the Source (Mara Arc):** [COMPLETE] — Clear 3 Syndicate sweepers at Eastline Rail Yard, confirm with Mara, `+$2,500`.
 - **Side Mission MA02 — Off the Record (Mara Arc 02):** [COMPLETE] — Pull killed *Chronicle* galley proofs (`ma02_spiked_proof` modal) from Meridian desk, clear 2 Apex fixers at VBN Relay, return to Mara, `+$2,800`.
 - **Side Mission MA03 — Dead Air (Mara Arc 03):** [COMPLETE] — Shut down Silver Coast spoof-rig crew (3 enforcers), inspect `ma03_burner_list` threat log modal, 2-way editorial ethics choice (`[1]` Shield Names / `[2]` Full Attribution), `+$3,100`.
@@ -540,6 +543,10 @@
     - `scripts/test_ma02_off_the_record.js`: PASSED (`ma02_spiked_proof` modal, 2 Apex fixers, `+$2,800`, 0 errors).
     - `scripts/test_ma03_dead_air.js`: PASSED (both `anonymous` & `named` branches, `ma03_burner_list` modal, 3 enforcers, `+$3,100`, 0 errors).
     - `scripts/test_ma04_morning_edition.js`: PASSED (both variants, bespoke `EDITOR RESIGNS OVER HOUSING SCANDAL` Chronicle headline, `maraArcComplete=true`, `+$3,800`, 0 errors).
-  - `npm run build` passes clean (`dist/assets/index-COo1-ju4.js`, `1,140.34 kB` / `287.84 kB` gzip).
+  - **Nora Kess Side Arc (`N02–N04`) Complete (All 0 Page Errors):**
+    - `scripts/test_n02_dead_credentials.js`: PASSED (`n02_cloned_badge` modal, 2★ alarm, 85m escape check fixed in `116b41b`, `+$3,200`, 0 errors).
+    - `scripts/test_n03_black_box.js`: PASSED (`n03_dragnet_blackbox` modal, 3 Redwater ops, `+$3,600`, 0 errors).
+    - `scripts/test_n04_zero_trace.js`: PASSED (both `ghost` & `record` branches, 3 loft wipe agents, `n04_purge_console` modal, Nora visibility toggle on Ghost Protocol, `noraArcComplete=true`, `+$4,200`, 0 errors).
+  - `npm run build` passes clean (`dist/assets/index-CaPXYpJ7.js`, `1,158.93 kB` / `291.98 kB` gzip).
 - **Next Task:**
-  - Build **Nora Kess side arc (`N02–N04`)** and **Detective Ward side arc (`W02–W04`)** in series, one mission at a time.
+  - Build **Detective Ward side arc (`W02–W04`)** in series, one mission at a time (final companion arc).
