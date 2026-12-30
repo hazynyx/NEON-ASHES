@@ -55,6 +55,7 @@ import { createSideMissionMA04Data } from '../missions/data/MA04_MorningEdition.
 import { createSideMissionW01Data } from '../missions/data/W01_DeadDrop.ts';
 import { createSideMissionW02Data } from '../missions/data/W02_InternalAffairs.ts';
 import { createSideMissionW03Data } from '../missions/data/W03_ThinBlueLine.ts';
+import { createSideMissionW04Data } from '../missions/data/W04_BadgeAndOath.ts';
 import { createSideMissionJ03Data } from '../missions/data/J03_BadCustomers.ts';
 import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
 import { createSideMissionN01Data } from '../missions/data/N01_GhostHardware.ts';
@@ -177,6 +178,9 @@ export class Game {
   public w02LedgerPulled: boolean = false;
   public w03EnforcersSpawned: boolean = false;
   public w03AffidavitSecured: boolean = false;
+  public w04CrewSpawned: boolean = false;
+  public w04Choice: 'federal' | 'mercy' | null = null;
+  public wardArcComplete: boolean = false;
 
   // Jonah Arc Finale & Nora Kess Arc Flags (J03, J04, N01)
   public j03ExtortionistsSpawned: boolean = false;
@@ -992,6 +996,12 @@ export class Game {
           this.world.detectiveWardPos,
           this.world.chopBayPos
         );
+      case 'W04':
+        return createSideMissionW04Data(
+          this.world.detectiveWardPos,
+          this.world.cityHallPos,
+          this.world.cityHallPodiumPos
+        );
       case 'J03':
         return createSideMissionJ03Data(
           this.world.adrianGaragePos,
@@ -1757,6 +1767,14 @@ export class Game {
           return { text: "Talk to Detective Ward", key: 'F' };
         } else if (currentObj.id === 'w03_inspect_affidavit' && this.player.position.distanceTo(this.world.chopBayPos) < 8.5) {
           return { text: "Secure Sworn Affidavit", key: 'E' };
+        }
+      } else if (mId === 'W04') {
+        if (currentObj.id === 'w04_talk_ward' && this.player.position.distanceTo(this.world.detectiveWardPos) < 6.5) {
+          return { text: "Talk to Detective Ward", key: 'F' };
+        } else if (currentObj.id === 'w04_open_subpoena' && this.player.position.distanceTo(this.world.cityHallPodiumPos) < 7.5) {
+          return { text: "Open Federal IA Subpoena", key: 'E' };
+        } else if (currentObj.id === 'w04_justice_choice' && this.player.position.distanceTo(this.world.cityHallPodiumPos) < 10.0) {
+          return { text: "[1] Full Indictment  |  [2] Shield Rookies", key: '1-2' };
         }
       } else if (mId === 'J03') {
         const jonahPos = new THREE.Vector3(-56, 0, 67);
@@ -4355,6 +4373,69 @@ export class Game {
           { speaker: 'DET. MARCUS WARD', text: "Navarro's signature just put teeth in our subpoena. Next stop is City Hall Plaza — no turning back." },
           { speaker: 'KALEB', text: "Then let's finish cleaning house." }
         ], () => this.missionMgr.advanceObjective());
+      }
+    }
+
+    // ==========================================
+    // Side Mission W04: BADGE AND OATH (Ward Arc Finale)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'W04') {
+      const wardPos = this.world.detectiveWardPos;
+      const pod = this.world.cityHallPodiumPos;
+      if (currentObj.id === 'w04_talk_ward' && this.player.position.distanceTo(wardPos) < 6.5 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.w04CrewSpawned = false;
+        this.dialogueMgr.startDialogue([
+          { speaker: 'DET. MARCUS WARD', text: "The ledger, the affidavit, the pier drop — all sealed in one federal subpoena." },
+          { speaker: 'DET. MARCUS WARD', text: "Harlan knows it's moving tonight. Get it to the City Hall filing desk before his crew burns it." }
+        ], () => this.missionMgr.advanceObjective());
+      } else if (currentObj.id === 'w04_clear_hitcrew') {
+        if (!this.w04CrewSpawned) {
+          this.w04CrewSpawned = true;
+          this.enemyMgr.clear();
+          this.enemyMgr.spawnEnemies([
+            new THREE.Vector3(pod.x - 6, 0, pod.z + 8),
+            new THREE.Vector3(pod.x + 6, 0, pod.z + 8),
+            new THREE.Vector3(pod.x, 0, pod.z + 11)
+          ]);
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.hud.showNotification('FILING AREA CLEAR — OPEN FEDERAL IA SUBPOENA [E]');
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'w04_open_subpoena' && this.player.position.distanceTo(pod) < 7.5 && this.input.isKeyPressed('KeyE')) {
+        this.input.consumeKey('KeyE');
+        this.audio.playRadioClick();
+        this.input.exitPointerLock();
+        this.hud.showEvidence('w04_ia_subpoena', () => {
+          this.input.requestPointerLock();
+          this.missionMgr.advanceObjective();
+        });
+      } else if (currentObj.id === 'w04_justice_choice' && this.player.position.distanceTo(pod) < 10.0) {
+        if (this.input.isKeyPressed('Digit1') || this.input.isKeyPressed('Numpad1')) {
+          this.input.consumeKey('Digit1'); this.input.consumeKey('Numpad1');
+          this.audio.playRadioClick();
+          this.w04Choice = 'federal';
+          this.wardArcComplete = true;
+          this.wardAlliance = true;
+          this.hud.showNotification('SUBPOENA FILED: FULL FEDERAL INDICTMENT');
+          this.dialogueMgr.startDialogue([
+            { speaker: 'KALEB', text: "Every name stays on the page. If we start carving exceptions, we're just building the next cover-up." },
+            { speaker: 'DET. MARCUS WARD (RADIO)', text: "By the book. Your father would've respected that, Voss." }
+          ], () => this.missionMgr.advanceObjective());
+        } else if (this.input.isKeyPressed('Digit2') || this.input.isKeyPressed('Numpad2')) {
+          this.input.consumeKey('Digit2'); this.input.consumeKey('Numpad2');
+          this.audio.playRadioClick();
+          this.w04Choice = 'mercy';
+          this.wardArcComplete = true;
+          this.wardAlliance = true;
+          this.hud.showNotification('SUBPOENA FILED: COMMAND INDICTED, ROOKIES SHIELDED');
+          this.dialogueMgr.startDialogue([
+            { speaker: 'KALEB', text: "Go after Harlan and Bell. The rookies who were threatened into signing deserve a second chance." },
+            { speaker: 'DET. MARCUS WARD (RADIO)', text: "Mercy's rare in this city. I'll keep their names in my safe — the top still burns." }
+          ], () => this.missionMgr.advanceObjective());
+        }
       }
     }
 
