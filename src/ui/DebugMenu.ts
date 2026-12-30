@@ -1900,7 +1900,7 @@ export class DebugMenu {
     this.isMenuOpen = false;
     this.menuEl.classList.add('hidden');
 
-    if (!this.game.pauseMenu.isOpen() && !this.game.hud.isEvidenceOpen && !this.game.hud.isWastedOpen && !this.game.player.isDead) {
+    if (!this.game.pauseMenu.isOpen() && !this.game.shopModal.isOpen() && !this.game.hud.isEvidenceOpen && !this.game.hud.isMissionResultOpen && !this.game.hud.isWastedOpen && !this.game.player.isDead) {
       this.game.input.requestPointerLock();
     }
   }
@@ -2044,14 +2044,15 @@ export class DebugMenu {
   }
 
   private spawnCarInFront(type: 'vesper_sedan' | 'police_cruiser' | 'metro_coupe'): void {
-    // The player faces +Z at heading 0 and the vehicle model faces -Z, so the
-    // in-front vector is (-sin, -cos) in both cases.
+    // On foot the player model faces +Z at heading 0 (+sin, +cos); inside a
+    // vehicle the car faces -Z (-sin, -cos).
+    const sign = this.game.player.isInVehicle ? -1 : 1;
     const fwd = new THREE.Vector3(
-      -Math.sin(this.game.player.heading),
+      Math.sin(this.game.player.heading) * sign,
       0,
-      -Math.cos(this.game.player.heading)
+      Math.cos(this.game.player.heading) * sign
     );
-    const spawnPos = this.game.player.position.clone().addScaledVector(fwd, 4.5);
+    const spawnPos = this.game.player.position.clone().addScaledVector(fwd, 5.0);
     spawnPos.y = 0;
 
     const car = this.game.vehicleMgr.spawnVehicleAt(type, spawnPos, this.game.player.heading);
