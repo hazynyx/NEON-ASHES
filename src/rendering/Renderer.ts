@@ -4,6 +4,7 @@ export class EngineRenderer {
   public renderer: THREE.WebGLRenderer;
   public width: number = window.innerWidth;
   public height: number = window.innerHeight;
+  private resolutionScale: number = 1.0;
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({
@@ -27,7 +28,12 @@ export class EngineRenderer {
     this.width = window.innerWidth;
     this.height = window.innerHeight;
     this.renderer.setSize(this.width, this.height);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.applyPixelRatio();
+  }
+
+  private applyPixelRatio(): void {
+    const dpr = Math.min(window.devicePixelRatio, 2) * this.resolutionScale;
+    this.renderer.setPixelRatio(Math.max(0.5, dpr));
   }
 
   public setExposure(val: number): void {
@@ -36,11 +42,12 @@ export class EngineRenderer {
 
   public setShadows(enabled: boolean): void {
     this.renderer.shadowMap.enabled = enabled;
+    this.renderer.shadowMap.needsUpdate = true;
   }
 
   public setResolutionScale(scale: number): void {
-    const dpr = Math.min(window.devicePixelRatio, 2) * scale;
-    this.renderer.setPixelRatio(Math.max(0.5, dpr));
+    this.resolutionScale = Math.max(0.5, Math.min(1.5, scale));
+    this.applyPixelRatio();
   }
 
   public render(scene: THREE.Scene, camera: THREE.Camera): void {
