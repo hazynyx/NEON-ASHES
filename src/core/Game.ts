@@ -56,6 +56,7 @@ import { createSideMissionW01Data } from '../missions/data/W01_DeadDrop.ts';
 import { createSideMissionJ03Data } from '../missions/data/J03_BadCustomers.ts';
 import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
 import { createSideMissionN01Data } from '../missions/data/N01_GhostHardware.ts';
+import { createSideMissionN02Data } from '../missions/data/N02_DeadCredentials.ts';
 import { PoliceManager } from '../police/PoliceAI.ts';
 import { DestinationMarker } from '../world/DestinationMarker.ts';
 import { NarrationManager } from '../audio/NarrationManager.ts';
@@ -174,6 +175,7 @@ export class Game {
   public jonahLeaves: boolean = false;
   public jonahArcComplete: boolean = false;
   public n01SweepersSpawned: boolean = false;
+  public n02AuditPulled: boolean = false;
   public noraTrustsKaleb: boolean = false;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -983,6 +985,12 @@ export class Game {
           this.world.noraPos,
           this.world.vssDropPos
         );
+      case 'N02':
+        return createSideMissionN02Data(
+          this.world.noraPos,
+          this.world.vssFacilityPos,
+          this.world.vssTerminalPos
+        );
       default:
         return null;
     }
@@ -1726,6 +1734,12 @@ export class Game {
           return { text: "Recover Encrypted Transceiver", key: 'E' };
         } else if (currentObj.id === 'n01_inspect_manifest' && this.player.position.distanceTo(this.world.noraPos) < 6.5) {
           return { text: "Inspect VSS Node Manifest", key: 'E' };
+        }
+      } else if (mId === 'N02') {
+        if ((currentObj.id === 'n02_talk_nora' || currentObj.id === 'n02_return_nora') && this.player.position.distanceTo(this.world.noraPos) < 7.5) {
+          return { text: "Talk to Nora Kess", key: 'F' };
+        } else if (currentObj.id === 'n02_pull_audit' && this.player.position.distanceTo(this.world.vssTerminalPos) < 6.5) {
+          return { text: "Pull Cloned Badge Audit", key: 'E' };
         }
       }
     }
@@ -4303,6 +4317,42 @@ export class Game {
         this.dialogueMgr.startDialogue([
           { speaker: 'NORA KESS', text: "Clean recovery. These node maps confirm North Heights rerouted every harbor feed without board approval." },
           { speaker: 'NORA KESS', text: "You're either very capable or very reckless, Voss. Either way — I'll decrypt what you bring me." }
+        ], () => this.missionMgr.advanceObjective());
+      }
+    }
+    // ==========================================
+    // Side Mission N02: DEAD CREDENTIALS (Nora Kess Arc 02)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'N02') {
+      if (currentObj.id === 'n02_talk_nora' && this.player.position.distanceTo(this.world.noraPos) < 6.5 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.n02AuditPulled = false;
+        this.dialogueMgr.startDialogue([
+          { speaker: 'NORA KESS', text: "Someone signed off on four midnight breaches using my badge cipher: KESS-N-0419." },
+          { speaker: 'NORA KESS', text: "My physical key never left this desk. Pull the raw audit log from the West Industrial server bay." },
+          { speaker: 'KALEB', text: "I'm walking into their tripwire." },
+          { speaker: 'NORA KESS', text: "Yes. Don't stay after the alarm trips." }
+        ], () => this.missionMgr.advanceObjective());
+      } else if (currentObj.id === 'n02_pull_audit' && this.player.position.distanceTo(this.world.vssTerminalPos) < 6.5 && this.input.isKeyPressed('KeyE')) {
+        this.input.consumeKey('KeyE');
+        this.audio.playRadioClick();
+        this.n02AuditPulled = true;
+        this.policeMgr.setWantedLevel(2);
+        this.hud.showNotification('SILENT ALARM TRIPPED — 2★ CORDON DISPATCHED');
+        this.input.exitPointerLock();
+        this.hud.showEvidence('n02_cloned_badge', () => {
+          this.input.requestPointerLock();
+          this.missionMgr.advanceObjective();
+        });
+      } else if (currentObj.id === 'n02_return_nora' && this.player.position.distanceTo(this.world.noraPos) < 7.5 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.policeMgr.clearWanted();
+        this.dialogueMgr.startDialogue([
+          { speaker: 'NORA KESS', text: "North Heights proxy. Signed by Damien Cross. They're framing me before I even ask questions." },
+          { speaker: 'KALEB', text: "Why build a system you can't lock down?" },
+          { speaker: 'NORA KESS', text: "Because I believed them when they said it kept Vespera safe." }
         ], () => this.missionMgr.advanceObjective());
       }
     }
