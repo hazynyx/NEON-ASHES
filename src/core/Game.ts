@@ -274,6 +274,7 @@ export class Game {
 
     this.debugMenu = new DebugMenu(this);
     this.economyMgr = new EconomyManager();
+    this.pauseMenu.setSaveContext(this.economyMgr, () => this.getStoryFlagsSnapshot());
     this.shopModal = new ShopModal(this);
     this.lastTimeOfDay = this.lighting.timeOfDay;
 
