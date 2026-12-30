@@ -43,6 +43,8 @@ import { createSideMissionW03Data } from '../missions/data/W03_ThinBlueLine.ts';
 import { createSideMissionW04Data } from '../missions/data/W04_BadgeAndOath.ts';
 import { createCityStoryC01Data } from '../missions/data/C01_Slumlord.ts';
 import { createCityStoryC02Data } from '../missions/data/C02_NightRun.ts';
+import { createCityStoryC03Data } from '../missions/data/C03_NightPermit.ts';
+import { createCityStoryC04Data } from '../missions/data/C04_ClosingTime.ts';
 import { createSideMissionJ03Data } from '../missions/data/J03_BadCustomers.ts';
 import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
 import { createSideMissionN01Data } from '../missions/data/N01_GhostHardware.ts';
@@ -1356,6 +1358,36 @@ export class DebugMenu {
           { id: 'c02_cp2_eastline', label: '3. CP2: Eastline Sweep', warpPos: new THREE.Vector3(30, 0, -35), heading: Math.PI },
           { id: 'c02_cp3_diner', label: '4. CP3: Southside Hairpin', warpPos: new THREE.Vector3(50, 0, 26), heading: Math.PI },
           { id: 'c02_finish_garage', label: '5. Finish at Garage', warpPos: new THREE.Vector3(-56, 0, 74), heading: 0 }
+        ]
+      },
+      C03: {
+        id: 'C03',
+        name: 'NIGHT PERMIT (City Story 03)',
+        createData: (g) => {
+          g.c03GuardsSpawned = false;
+          return createCityStoryC03Data(g.world.southsideDinerPos, g.world.redevelopmentSitePos);
+        },
+        stages: [
+          { id: 'c03_talk_mara', label: '1. Talk to Mara Vale', warpPos: new THREE.Vector3(50, 0, 38), heading: 0 },
+          { id: 'c03_goto_site', label: '2. Eastline Redevelopment', warpPos: new THREE.Vector3(45, 0, -88), heading: 0 },
+          { id: 'c03_clear_guards', label: '3. Clear Site Guards', warpPos: new THREE.Vector3(45, 0, -90), heading: 0, setup: (g) => { g.c03GuardsSpawned = false; } },
+          { id: 'c03_inspect_permit', label: '4. Inspect Forged Permit', warpPos: new THREE.Vector3(45, 0, -98), heading: 0 },
+          { id: 'c03_return_mara', label: '5. Deliver Permit to Mara', warpPos: new THREE.Vector3(50, 0, 38), heading: 0 }
+        ]
+      },
+      C04: {
+        id: 'C04',
+        name: 'CLOSING TIME (City Story 04)',
+        createData: (g) => {
+          g.c04HijackersSpawned = false;
+          return createCityStoryC04Data(new THREE.Vector3(-56, 0, 67), g.world.harborDepotPos);
+        },
+        stages: [
+          { id: 'c04_talk_jonah', label: '1. Talk to Jonah Reyes', warpPos: new THREE.Vector3(-56, 0, 71), heading: 0 },
+          { id: 'c04_goto_depot', label: '2. Harbor Depot Lot', warpPos: new THREE.Vector3(30, 0, -132), heading: 0 },
+          { id: 'c04_clear_hijackers', label: '3. Clear Hijackers', warpPos: new THREE.Vector3(30, 0, -135), heading: 0, setup: (g) => { g.c04HijackersSpawned = false; } },
+          { id: 'c04_recover_crates', label: '4. Secure Parts Manifest', warpPos: new THREE.Vector3(30, 0, -142), heading: 0 },
+          { id: 'c04_return_jonah', label: '5. Return Manifest to Jonah', warpPos: new THREE.Vector3(-56, 0, 71), heading: 0 }
         ]
       },
       J03: {
