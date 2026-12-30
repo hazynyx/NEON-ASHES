@@ -7,6 +7,7 @@ import { Player } from '../player/Player.ts';
 import { VehicleManager } from '../vehicles/VehicleManager.ts';
 import { NPCManager } from '../ai/NPCManager.ts';
 import { MissionManager } from '../missions/MissionManager.ts';
+import { RandomEventManager } from '../events/RandomEventManager.ts';
 import { DialogueManager } from '../dialogue/DialogueManager.ts';
 import { HUD } from '../ui/HUD.ts';
 import { InputManager } from './InputManager.ts';
@@ -90,6 +91,7 @@ export class Game {
   public state: GameStateManager;
   public eventBus: EventBus;
   public enemyMgr: EnemyManager;
+  public randomEventMgr: RandomEventManager;
   public destinationMarker: DestinationMarker;
   public canvas: HTMLCanvasElement;
   public policeMgr: PoliceManager;
@@ -221,6 +223,7 @@ export class Game {
     this.npcMgr = new NPCManager(this.scene);
     this.enemyMgr = new EnemyManager(this.scene, this.audio);
     this.hud = new HUD();
+    this.randomEventMgr = new RandomEventManager(this.enemyMgr, this.hud, this.audio);
     this.narrationMgr = new NarrationManager(this.audio, this.hud);
     this.dialogueMgr = new DialogueManager(this.hud, this.audio, this.narrationMgr);
 
@@ -1273,6 +1276,17 @@ export class Game {
       this.vehicleMgr.activeVehicle,
       this.world.colliders
     );
+    const evInteract = this.input.isKeyPressed('KeyE');
+    this.randomEventMgr.update(
+      deltaTime,
+      this.missionMgr.isMissionActive,
+      this.player.position,
+      evInteract,
+      (amount, label) => {
+        this.player.cash += amount;
+        this.hud.showNotification(`EVENT CLEARED: ${label} (+$${amount})`);
+      }
+    );
 
     // 6. Update Camera
     const isDriving = !!this.vehicleMgr.activeVehicle;
@@ -1323,6 +1337,10 @@ export class Game {
     }
 
     // NPC conversation (yield to M28/M30 bespoke [E] confrontation prompts)
+    const evPrompt = !this.missionMgr.isMissionActive ? this.randomEventMgr.getPrompt(this.player.position) : null;
+    if (evPrompt) {
+      return evPrompt;
+    }
     const activeMid = this.missionMgr.currentMission?.id;
     const nearbyId = this.npcMgr.nearbyNPC?.data.id;
     if (
