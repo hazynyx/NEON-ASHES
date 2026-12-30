@@ -4,7 +4,8 @@ import {
   createSignTexture,
   getBuildingFacadeTextures,
   getGroundGlowTexture,
-  getProceduralTextures
+  getProceduralTextures,
+  getWaterRippleTexture
 } from '../rendering/ProceduralTextures.ts';
 
 export interface WorldPOI {
@@ -127,6 +128,11 @@ export class World {
   private glowPoolMats: THREE.MeshBasicMaterial[] = [];
   private facadeMats: THREE.MeshStandardMaterial[] = [];
   private lastIsDuskOrNight: boolean | null = null;
+  private waterTex: THREE.CanvasTexture | null = null;
+  private harborBuoys: THREE.Group[] = [];
+  private precinctRedBeacon: THREE.MeshBasicMaterial | null = null;
+  private precinctBlueBeacon: THREE.MeshBasicMaterial | null = null;
+  private craneTipMat: THREE.MeshBasicMaterial | null = null;
 
   constructor(scene: THREE.Scene) {
     this.scene = scene;
@@ -222,6 +228,94 @@ export class World {
 
     // 25. Add Crisp Canvas2D Signage Across Iconic Landmarks
     this.createLandmarkSignage();
+
+    // 26. Add Phase 8 Polish Pass #2: Construction Crane, Traffic Signals, Hydrants & Precinct Beacons
+    this.createPolishLandmarksAndFurniture();
+  }
+
+  private createPolishLandmarksAndFurniture(): void {
+    // A. Towering yellow construction crane overlooking Eastline Redevelopment / Redwater approach
+    const craneX = this.redevelopmentSitePos.x + 12;
+    const craneZ = this.redevelopmentSitePos.z - 8;
+    const craneYellow = new THREE.MeshStandardMaterial({ color: 0xd99b18, roughness: 0.45, metalness: 0.45 });
+    const craneDark = new THREE.MeshStandardMaterial({ color: 0x27303f, roughness: 0.6, metalness: 0.6 });
+    const mast = new THREE.Mesh(new THREE.BoxGeometry(2.0, 42, 2.0), craneYellow);
+    mast.position.set(craneX, 21, craneZ);
+    this.scene.add(mast);
+    const jib = new THREE.Mesh(new THREE.BoxGeometry(30, 1.3, 1.4), craneYellow);
+    jib.position.set(craneX - 9, 41.5, craneZ);
+    this.scene.add(jib);
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(4.5, 2.2, 2.2), craneDark);
+    counter.position.set(craneX + 5.5, 41.2, craneZ);
+    this.scene.add(counter);
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.6, 2.4), craneDark);
+    cab.position.set(craneX - 1.5, 39.2, craneZ + 1.4);
+    this.scene.add(cab);
+    const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 16, 4), craneDark);
+    cable.position.set(craneX - 20, 33, craneZ);
+    this.scene.add(cable);
+    this.craneTipMat = new THREE.MeshBasicMaterial({ color: 0xff2222 });
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 8), this.craneTipMat);
+    tip.position.set(craneX - 23.5, 42.6, craneZ);
+    this.scene.add(tip);
+
+    // B. Precinct 09 Annex animated red/blue roof beacon lenses (zero extra PointLights!)
+    this.precinctRedBeacon = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+    this.precinctBlueBeacon = new THREE.MeshBasicMaterial({ color: 0x3b82f6 });
+    const pRed = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.4, 0.5), this.precinctRedBeacon);
+    pRed.position.set(this.precinctPos.x - 0.5, 8.2, this.precinctPos.z + 4.5);
+    const pBlue = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.4, 0.5), this.precinctBlueBeacon);
+    pBlue.position.set(this.precinctPos.x + 0.5, 8.2, this.precinctPos.z + 4.5);
+    this.scene.add(pRed, pBlue);
+
+    // C. Instanced traffic signal poles & fire hydrants at central intersections (zero colliders)
+    const sigCoords: Array<[number, number]> = [];
+    for (const ax of [-50, 0, 50]) {
+      for (const sz of [-60, 0, 60]) {
+        sigCoords.push([ax + 8.6, sz + 8.6]);
+      }
+    }
+    const sigPoleGeo = new THREE.CylinderGeometry(0.1, 0.12, 5.2, 6);
+    const sigHeadGeo = new THREE.BoxGeometry(0.42, 1.1, 0.42);
+    const sigMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.5 });
+    const greenLens = new THREE.MeshBasicMaterial({ color: 0x22c55e });
+    const redLens = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+    const dummy = new THREE.Object3D();
+
+    const sigPoles = new THREE.InstancedMesh(sigPoleGeo, sigMat, sigCoords.length);
+    const sigHeads = new THREE.InstancedMesh(sigHeadGeo, sigMat, sigCoords.length);
+    const hydrants = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(0.18, 0.22, 0.85, 6),
+      new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.5 }),
+      sigCoords.length
+    );
+
+    sigCoords.forEach(([x, z], i) => {
+      dummy.position.set(x, 2.6, z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      sigPoles.setMatrixAt(i, dummy.matrix);
+
+      dummy.position.set(x, 5.1, z);
+      dummy.updateMatrix();
+      sigHeads.setMatrixAt(i, dummy.matrix);
+
+      dummy.position.set(x - 0.8, 0.42, z - 0.8);
+      dummy.updateMatrix();
+      hydrants.setMatrixAt(i, dummy.matrix);
+
+      const lens = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 6, 6),
+        i % 2 === 0 ? greenLens : redLens
+      );
+      lens.position.set(x, 5.1, z + 0.23);
+      this.scene.add(lens);
+    });
+    sigPoles.instanceMatrix.needsUpdate = true;
+    sigHeads.instanceMatrix.needsUpdate = true;
+    hydrants.instanceMatrix.needsUpdate = true;
+    this.scene.add(sigPoles, sigHeads, hydrants);
   }
 
   private createLandmarkSignage(): void {
@@ -1103,15 +1197,41 @@ export class World {
 
     // 1. Water Surface
     const waterGeo = new THREE.PlaneGeometry(600, 300);
+    this.waterTex = getWaterRippleTexture();
     const waterMat = new THREE.MeshStandardMaterial({
-      color: 0x0a192f,
-      roughness: 0.15,
-      metalness: 0.85
+      color: 0xffffff,
+      map: this.waterTex,
+      roughness: 0.18,
+      metalness: 0.78
     });
     const water = new THREE.Mesh(waterGeo, waterMat);
     water.rotation.x = -Math.PI / 2;
     water.position.set(0, -0.3, -310);
     this.scene.add(water);
+
+    // Bobbing harbor channel buoys with glowing navigation lights
+    const buoyCoords: Array<{ x: number; z: number; col: number }> = [
+      { x: 40, z: -215, col: 0xef4444 },
+      { x: 85, z: -232, col: 0x22c55e },
+      { x: -15, z: -225, col: 0xef4444 }
+    ];
+    buoyCoords.forEach(b => {
+      const grp = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.55, 0.85, 2.2, 8),
+        new THREE.MeshStandardMaterial({ color: b.col, roughness: 0.5 })
+      );
+      body.position.y = 0.6;
+      const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 8, 8),
+        new THREE.MeshBasicMaterial({ color: b.col })
+      );
+      bulb.position.y = 1.9;
+      grp.add(body, bulb);
+      grp.position.set(b.x, -0.1, b.z);
+      this.scene.add(grp);
+      this.harborBuoys.push(grp);
+    });
 
     // 2. Concrete Pier / Wharf Platform
     const pierGeo = new THREE.BoxGeometry(95, 1.2, 90);
@@ -3340,6 +3460,25 @@ export class World {
     if (this.vbnBeaconLight) {
       this.vbnBeaconTimer += deltaTime;
       this.vbnBeaconLight.intensity = Math.sin(this.vbnBeaconTimer * 4.2) > 0 ? 7.5 : 0.8;
+    } else {
+      this.vbnBeaconTimer += deltaTime;
+    }
+    if (this.waterTex) {
+      this.waterTex.offset.x = (this.waterTex.offset.x + deltaTime * 0.018) % 1;
+      this.waterTex.offset.y = (this.waterTex.offset.y + deltaTime * 0.008) % 1;
+    }
+    if (this.harborBuoys.length > 0) {
+      this.harborBuoys.forEach((buoy, i) => {
+        buoy.position.y = -0.1 + Math.sin(this.vbnBeaconTimer * 1.8 + i * 2.1) * 0.22;
+      });
+    }
+    if (this.precinctRedBeacon && this.precinctBlueBeacon) {
+      const flash = Math.sin(this.vbnBeaconTimer * 8.0) > 0;
+      this.precinctRedBeacon.color.setHex(flash ? 0xff3b3b : 0x450a0a);
+      this.precinctBlueBeacon.color.setHex(flash ? 0x172554 : 0x60a5fa);
+    }
+    if (this.craneTipMat) {
+      this.craneTipMat.color.setHex(Math.sin(this.vbnBeaconTimer * 3.0) > 0.2 ? 0xff3b3b : 0x450a0a);
     }
     if (this.helipadLights.length > 0) {
       const pulse = 1.2 + (Math.sin(this.vbnBeaconTimer * 5.0) * 0.5 + 0.5) * 2.4;
