@@ -11,9 +11,9 @@
 ---
 
 ## 2. CURRENT DEVELOPMENT STATUS
-- **Overall Completion:** 100% (Full canonical 30-mission campaign M01-M30 + **ALL 4 Companion Side Arcs [16/16]: Jonah J01-J04, Mara MA01-MA04, Nora N01-N04, Ward W01-W04** + **City Stories C01-C02** + **Random Free-Roam Events** + Police Pursuit AI, Siren & 4+ Star Helicopter Air Support Complete and Verified).
+- **Overall Completion:** 100% (**30/30 canonical main missions `M01–M30` + 20/20 side missions (`J/MA/N/W 01–04` + `C01–C04`) + 7/7 §30 Random Events** + Police Pursuit AI, Siren & 4+ Star Helicopter Air Support Complete and Verified).
 - **Current Milestone:** NEON ASHES Canonical 30-Mission Campaign Complete (M01-M30 playable, chained, and verified).
-- **Current Focus:** **48 playable missions** (`M01–M30`, `J/MA/N/W 01–04`, `C01–C02`) + **Random Free-Roam Events** + **Pointer Lock OS cursor fix** complete and verified. Ready to push or add more City Stories / polish.
+- **Current Focus:** **`MISSION_DESIGN.md` checklist complete** — 50 playable missions (`30/30` main, `20/20` side), `7/7` §30 Random Events, and Pointer Lock OS cursor fix all verified. Ready to push or pivot to non-story polish/world systems.
 - **Last Completed:**
   - **Police Pursuit AI & Dual-Tone Siren System (`src/police/PoliceAI.ts`, `src/audio/AudioManager.ts`):**
     - High-performance `PoliceCruiser` pursuit AI with roof aerodynamic red/blue emergency lightbars (alternating 8Hz flash), predictive lead steering, ramming acceleration, and building collision avoidance.
@@ -560,6 +560,11 @@
     - `C02 — NIGHT RUN` (`C02_NightRun.ts`): Pier 19 → Eastline → Southside Diner → Garage street circuit (`+$2,400`).
     - `src/events/RandomEventManager.ts`: cooldown-governed free-roam event engine (45–55s cooldown, active only outside missions) supporting `robbery` (`+$450`), `exchange` (`+$650`), `street_fight` (`+$350`), and `help_request` (`+$300`, `[E]` prompt).
     - `scripts/test_city_stories_and_events.js`: PASSED (confirmed `pointerLockElement === null` in webdriver, `C01`, `C02`, `robbery`, `help_request`, cooldown reset, 0 errors).
-  - `npm run build` passes clean (`dist/assets/index-WYGCtin5.js`, `1,188.68 kB` / `298.63 kB` gzip).
+  - **`MISSION_DESIGN.md` Final Checklist Complete — 50 Missions (`30/30` Main, `20/20` Side) & `7/7` §30 Random Events (0 Page Errors):**
+    - `C03 — NIGHT PERMIT` (`C03_NightPermit.ts`, §29 suspicious construction project): Eastline redevelopment site (`redevelopmentSitePos`), 2 unbadged guards, bespoke `c03_work_permit` modal (`PERMIT VOID / EXPIRED`), Mara debrief (`+$2,100`).
+    - `C04 — CLOSING TIME` (`C04_ClosingTime.ts`, §29 struggling business): Harbor Depot (`harborDepotPos`), 2 hijackers, parts manifest recovery, Jonah debrief (`+$2,000`).
+    - `src/events/RandomEventManager.ts`: all 7 §30 Random Events complete (`robbery`, `carjacking`, `police_chase`, `street_fight`, `exchange`, `crash`, `help_request`) with 45–55s cooldown (§31).
+    - `scripts/test_md_checklist_final.js`: PASSED (`50` Debug Menu missions, `pointerLockElement === null`, `C03`, `C04`, `carjacking`, `police_chase`, `crash`, 0 errors).
+  - `npm run build` passes clean (`dist/assets/index-CkXUOix2.js`, `1,197.98 kB` / `300.40 kB` gzip).
 - **Next Task:**
-  - Wait for user confirmation to push all accumulated micro-commits (`N02–N04`, `W02–W04`, pointer-lock fix, `C01–C02`, `RandomEventManager`) to `origin/main` (without squashing).
+  - Wait for user confirmation to push local commits to `origin/main` (without squashing) and confirm next focus area from the `.md` design docs (e.g., world/district detail, UI/audio/combat polish, or ending recap).
