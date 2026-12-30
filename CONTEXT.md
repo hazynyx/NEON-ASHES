@@ -13,7 +13,7 @@
 ## 2. CURRENT DEVELOPMENT STATUS
 - **Overall Completion:** 100% (**30/30 canonical main missions `M01–M30` + 20/20 side missions (`J/MA/N/W 01–04` + `C01–C04`) + 7/7 §30 Random Events** + Police Pursuit AI, Siren & 4+ Star Helicopter Air Support Complete and Verified).
 - **Current Milestone:** NEON ASHES Canonical 30-Mission Campaign Complete (M01-M30 playable, chained, and verified).
-- **Current Focus:** **Phase 7 (§20) Economy & Faction Reputation complete** (`[B]` ShopModal, properties, `$5,000` income cap, 5 factions). Next roadmap slice per `DEVELOPMENT_ROADMAP.md` §20: **NPC Schedules, Traffic/Police Patrols**, then **Phase 8 Visual & Audio Polish**.
+- **Current Focus:** **Phase 7 (§20–§21) World Simulation COMPLETE** (Economy, Factions, NPC schedules, Traffic density/headway braking, Ambient Police Patrol, 7/7 Random Events). Next: **Phase 8 (§22 Visual Polish)** — note **§23 Audio will use audio generation**.
 - **Last Completed:**
   - **Police Pursuit AI & Dual-Tone Siren System (`src/police/PoliceAI.ts`, `src/audio/AudioManager.ts`):**
     - High-performance `PoliceCruiser` pursuit AI with roof aerodynamic red/blue emergency lightbars (alternating 8Hz flash), predictive lead steering, ramming acceleration, and building collision avoidance.
@@ -569,5 +569,12 @@
     - `src/economy/EconomyManager.ts`: supplies/ammo/weapon prices (§20–§21), damage-tiered repair cost (§34) w/ 50% Workshop discount (§38), 3 properties (`workshop` `$6,500`, `small_business` `$9,000`, `warehouse` `$14,000`) w/ daily income (`+$200/$350/$500/day`, `$5,000` cap per §39–§40), 5 faction standings (`[-100, +100]` per §48) w/ Eastside 10% friendly discount (§49).
     - `src/ui/ShopModal.ts`: solid dark-noir (`#0b0d0f` / `#e58e26`, NO glassmorphism) modal toggled via `[B]` with Supplies & Repairs, Properties, and Factions tabs + midnight passive income tick in `Game.ts`.
     - `scripts/test_economy_factions.js`: PASSED (ammo, shotgun, repair discount, all 3 properties, `$5,000` cap + collect, faction clamping & 10% discount, `pointerLockElement === null`, 0 errors).
+  - **Phase 7 (§20) World Simulation Complete (`DEVELOPMENT_ROADMAP.md`, 0 Page Errors):**
+    - `src/ai/NPCManager.ts`: daily schedule roles (`commuter`, `dockworker`, `shopkeeper`, `night_shift`), `applySchedule(timeOfDay)` updating activity labels and walk speeds by rush/day/night.
+    - `src/vehicles/VehicleManager.ts`: `getTrafficDensityMultiplier(timeOfDay)` (`1.15` rush, `1.0` day, `0.65` late night) + progressive car-to-car headway braking (`< 16m` slow, `< 10m` stop).
+    - `src/police/PoliceAI.ts`: `ensureAmbientPatrol()` keeps 1 calm VCPD street patrol unit looping Central/Eastline avenues at `0★` (strobes off), seamlessly switching to pursuit when wanted.
+    - `src/core/Game.ts`: wires `timeOfDay` into NPCs/Traffic, spawns ambient patrol on boot, and grants `+5` civilian rep on resolved random events.
+    - `scripts/test_phase7_world_sim.js` & `scripts/test_police_ai.js`: ALL PASSED (0 errors, host OS pointer unlocked).
+  - `npm run build` passes clean (`dist/assets/index-B0GHftSs.js`, `1,212.57 kB` / `304.95 kB` gzip).
 - **Next Task:**
-  - Wait for user confirmation to push the Economy & Factions micro-commits, then continue `DEVELOPMENT_ROADMAP.md` §20 (**NPC Schedules / Traffic / Police Patrols**) or Phase 8 (**Visual & Audio Polish**).
+  - Wait for push confirmation on the 11 local Phase 7 micro-commits, then begin **Phase 8 (§22 Visual Polish)** — keeping **§23 Audio** reserved for generated audio assets as requested.
