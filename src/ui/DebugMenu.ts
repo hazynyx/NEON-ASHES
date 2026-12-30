@@ -41,6 +41,8 @@ import { createSideMissionW01Data } from '../missions/data/W01_DeadDrop.ts';
 import { createSideMissionW02Data } from '../missions/data/W02_InternalAffairs.ts';
 import { createSideMissionW03Data } from '../missions/data/W03_ThinBlueLine.ts';
 import { createSideMissionW04Data } from '../missions/data/W04_BadgeAndOath.ts';
+import { createCityStoryC01Data } from '../missions/data/C01_Slumlord.ts';
+import { createCityStoryC02Data } from '../missions/data/C02_NightRun.ts';
 import { createSideMissionJ03Data } from '../missions/data/J03_BadCustomers.ts';
 import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
 import { createSideMissionN01Data } from '../missions/data/N01_GhostHardware.ts';
@@ -1321,6 +1323,39 @@ export class DebugMenu {
           { id: 'w04_clear_hitcrew', label: '3. Clear Dirty-Cop Crew', warpPos: new THREE.Vector3(0, 0, -76), heading: 0, setup: (g) => { g.w04CrewSpawned = false; } },
           { id: 'w04_open_subpoena', label: '4. Open IA Subpoena Docket', warpPos: new THREE.Vector3(0, 0, -89), heading: 0 },
           { id: 'w04_justice_choice', label: '5. [1]Federal [2]Shield Rookies', warpPos: new THREE.Vector3(0, 0, -89), heading: 0 }
+        ]
+      },
+      C01: {
+        id: 'C01',
+        name: 'SLUMLORD (City Story 01)',
+        createData: (g) => {
+          g.c01MuscleSpawned = false;
+          return createCityStoryC01Data(new THREE.Vector3(26, 0, -28), new THREE.Vector3(44, 0, -52));
+        },
+        stages: [
+          { id: 'c01_talk_gable', label: '1. Talk to Mrs. Gable', warpPos: new THREE.Vector3(26, 0, -24), heading: 0 },
+          { id: 'c01_goto_courtyard', label: '2. Eastline Redevelopment', warpPos: new THREE.Vector3(44, 0, -42), heading: 0 },
+          { id: 'c01_clear_muscle', label: '3. Clear Landlord Muscle', warpPos: new THREE.Vector3(44, 0, -44), heading: 0, setup: (g) => { g.c01MuscleSpawned = false; } },
+          { id: 'c01_inspect_notice', label: '4. Inspect Forged Notice', warpPos: new THREE.Vector3(44, 0, -50), heading: 0 },
+          { id: 'c01_return_gable', label: '5. Return to Mrs. Gable', warpPos: new THREE.Vector3(26, 0, -24), heading: 0 }
+        ]
+      },
+      C02: {
+        id: 'C02',
+        name: 'NIGHT RUN (City Story 02)',
+        createData: (g) =>
+          createCityStoryC02Data(
+            new THREE.Vector3(-56, 0, 67),
+            g.world.pier19Pos,
+            new THREE.Vector3(30, 0, -25),
+            g.world.southsideDinerPos
+          ),
+        stages: [
+          { id: 'c02_talk_jonah', label: '1. Talk to Jonah Reyes', warpPos: new THREE.Vector3(-56, 0, 71), heading: 0 },
+          { id: 'c02_cp1_harbor', label: '2. CP1: Pier 19 Straight', warpPos: new THREE.Vector3(65, 0, -162), heading: 0 },
+          { id: 'c02_cp2_eastline', label: '3. CP2: Eastline Sweep', warpPos: new THREE.Vector3(30, 0, -35), heading: Math.PI },
+          { id: 'c02_cp3_diner', label: '4. CP3: Southside Hairpin', warpPos: new THREE.Vector3(50, 0, 26), heading: Math.PI },
+          { id: 'c02_finish_garage', label: '5. Finish at Garage', warpPos: new THREE.Vector3(-56, 0, 74), heading: 0 }
         ]
       },
       J03: {
