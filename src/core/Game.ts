@@ -53,6 +53,7 @@ import { createSideMissionMA02Data } from '../missions/data/MA02_OffTheRecord.ts
 import { createSideMissionMA03Data } from '../missions/data/MA03_DeadAir.ts';
 import { createSideMissionMA04Data } from '../missions/data/MA04_MorningEdition.ts';
 import { createSideMissionW01Data } from '../missions/data/W01_DeadDrop.ts';
+import { createSideMissionW02Data } from '../missions/data/W02_InternalAffairs.ts';
 import { createSideMissionJ03Data } from '../missions/data/J03_BadCustomers.ts';
 import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
 import { createSideMissionN01Data } from '../missions/data/N01_GhostHardware.ts';
@@ -171,6 +172,8 @@ export class Game {
   public ma03EthicsChoice: 'anonymous' | 'named' | null = null;
   public ma04SecuritySpawned: boolean = false;
   public maraArcComplete: boolean = false;
+  public w02CopsSpawned: boolean = false;
+  public w02LedgerPulled: boolean = false;
 
   // Jonah Arc Finale & Nora Kess Arc Flags (J03, J04, N01)
   public j03ExtortionistsSpawned: boolean = false;
@@ -976,6 +979,11 @@ export class Game {
           this.world.detectiveWardPos,
           this.world.pier19Pos
         );
+      case 'W02':
+        return createSideMissionW02Data(
+          this.world.detectiveWardPos,
+          this.world.precinctPos
+        );
       case 'J03':
         return createSideMissionJ03Data(
           this.world.adrianGaragePos,
@@ -1729,6 +1737,12 @@ export class Game {
           return { text: "Talk to Detective Ward", key: 'F' };
         } else if (currentObj.id === 'w01_collect_drop' && this.player.position.distanceTo(this.world.pier19Pos) < 6.5) {
           return { text: "Recover IA Dead-Drop Briefcase", key: 'E' };
+        }
+      } else if (mId === 'W02') {
+        if ((currentObj.id === 'w02_talk_ward' || currentObj.id === 'w02_return_ward') && this.player.position.distanceTo(this.world.detectiveWardPos) < 7.0) {
+          return { text: "Talk to Detective Ward", key: 'F' };
+        } else if (currentObj.id === 'w02_pull_ledger' && this.player.position.distanceTo(this.world.precinctPos) < 8.5) {
+          return { text: "Pull Evidence Chain Ledger", key: 'E' };
         }
       } else if (mId === 'J03') {
         const jonahPos = new THREE.Vector3(-56, 0, 67);
@@ -4223,6 +4237,54 @@ export class Game {
         this.missionMgr.advanceObjective();
       } else if (currentObj.id === 'w01_escape_harbor' && this.player.position.distanceTo(this.world.pier19Pos) > 80.0) {
         this.missionMgr.advanceObjective();
+      }
+    }
+
+    // ==========================================
+    // Side Mission W02: INTERNAL AFFAIRS (Ward Arc 02)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'W02') {
+      const wardPos = this.world.detectiveWardPos;
+      const pct = this.world.precinctPos;
+      if (currentObj.id === 'w02_talk_ward' && this.player.position.distanceTo(wardPos) < 6.5 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.w02CopsSpawned = false;
+        this.w02LedgerPulled = false;
+        this.dialogueMgr.startDialogue([
+          { speaker: 'DET. MARCUS WARD', text: "Sgt. R. Bell signed out four sealed evidence bags from Precinct 09 Annex — including your father's tape." },
+          { speaker: 'DET. MARCUS WARD', text: "I can't walk inside without tipping Harlan's desk sergeant. Pull the tampered ledger and bring it to me." },
+          { speaker: 'KALEB', text: "Consider it audited." }
+        ], () => this.missionMgr.advanceObjective());
+      } else if (currentObj.id === 'w02_clear_dirty_cops') {
+        if (!this.w02CopsSpawned) {
+          this.w02CopsSpawned = true;
+          this.enemyMgr.clear();
+          this.enemyMgr.spawnEnemies([
+            new THREE.Vector3(pct.x - 5, 0, pct.z + 7),
+            new THREE.Vector3(pct.x + 5, 0, pct.z + 7)
+          ]);
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'w02_pull_ledger' && this.player.position.distanceTo(pct) < 8.5 && this.input.isKeyPressed('KeyE')) {
+        this.input.consumeKey('KeyE');
+        this.audio.playRadioClick();
+        this.w02LedgerPulled = true;
+        this.input.exitPointerLock();
+        this.hud.showEvidence('w02_chain_ledger', () => {
+          this.input.requestPointerLock();
+          this.missionMgr.advanceObjective();
+        });
+      } else if (currentObj.id === 'w02_return_ward' && this.player.position.distanceTo(wardPos) < 7.0 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.dialogueMgr.startDialogue([
+          { speaker: 'DET. MARCUS WARD', text: "Harlan's override code right beneath Bell's signature. That puts the badge itself on the docket." },
+          { speaker: 'KALEB', text: "What happens if he realizes you're building a file?" },
+          { speaker: 'DET. MARCUS WARD', text: "Then I find out who in this department still remembers what the oath means." }
+        ], () => this.missionMgr.advanceObjective());
       }
     }
 
