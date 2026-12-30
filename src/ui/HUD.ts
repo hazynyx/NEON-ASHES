@@ -824,6 +824,14 @@ export class HUD {
       `;
       this.renderN02ClonedBadge();
       this.continueMissionBtn.innerText = 'EVADE SECURITY CORDON';
+    } else if (type === 'n03_dragnet_blackbox') {
+      this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: DRAGNET BLACK BOX TELEMETRY';
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Firmware:</strong> NK-DRAGNET-v2.4 &bull; <strong>Author Hash:</strong> N. Kess (Original Build)<br>
+        <em>Cold-storage hardware pulled from Redwater Vault. Proves VSS repurposed Nora's municipal traffic/audio engine to flag both Adrian and Lena Voss.</em>
+      `;
+      this.renderN03DragnetBlackBox();
+      this.continueMissionBtn.innerText = 'DELIVER BLACK BOX TO NORA';
     } else if (
       type === 'm16_comms_intercept' ||
       type === 'm17_harlan_wiretap' ||
@@ -1921,6 +1929,63 @@ export class HUD {
     ctx.textAlign = 'center';
     ctx.fillText('FINAL NOTICE', 0, 3);
     ctx.restore();
+    ctx.textAlign = 'left';
+  }
+
+  private renderN03DragnetBlackBox(): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    ctx.fillStyle = '#080c10';
+    ctx.fillRect(0, 0, w, h);
+
+    // Outer metallic chassis
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(16, 12, w - 32, h - 24);
+    ctx.strokeStyle = '#0d9488';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(16, 12, w - 32, h - 24);
+
+    // Corner rivets
+    ctx.fillStyle = '#475569';
+    for (const [rx, ry] of [[24, 20], [w - 24, 20], [24, h - 20], [w - 24, h - 20]]) {
+      ctx.beginPath(); ctx.arc(rx, ry, 2.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Header screen
+    ctx.fillStyle = '#042f2e';
+    ctx.fillRect(32, 24, w - 64, 30);
+    ctx.fillStyle = '#5eead4';
+    ctx.font = 'bold 10.5px monospace';
+    ctx.fillText('BLACK BOX // NK-DRAGNET-v2.4 COLD DUMP', 42, 43);
+
+    // Telemetry lines
+    ctx.font = '9px monospace';
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText('AUTHOR HASH   : NKESS-88F2-CORE', 36, 76);
+    ctx.fillText('UPTIME LOGGED : 418 DAYS  |  PACKETS: 14.2M', 36, 94);
+
+    // Flagged targets panel
+    ctx.fillStyle = '#1e1b24';
+    ctx.fillRect(32, 108, w - 64, 72);
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(32, 108, w - 64, 72);
+
+    ctx.fillStyle = '#fca5a5';
+    ctx.font = 'bold 9px monospace';
+    ctx.fillText('PRIORITY TARGET FLAGS:', 42, 126);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '9px monospace';
+    ctx.fillText('01  VOSS, ADRIAN  —  SILENCED // CASE CLOSED', 42, 146);
+    ctx.fillText('02  VOSS, LENA    —  RE-FLAGGED // HARBOR-19', 42, 166);
+
+    ctx.fillStyle = '#14b8a6';
+    ctx.font = 'bold 8.5px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('CORE INTACT  •  PHYSICAL PURGE REQUIRED AT SIGNAL LOFT', w / 2, h - 26);
     ctx.textAlign = 'left';
   }
 
