@@ -236,7 +236,7 @@ export class World {
       accent?: string;
     }> = [
       { text: 'VESPERA CITY HALL', pos: [0, 8.8, -94.2], rotY: 0, w: 12, h: 2.2, bg: '#1e293b', fg: '#f8fafc', accent: '#f59e0b' },
-      { text: "ADRIAN'S AUTO REPAIR", pos: [-60, 7.2, 64.2], rotY: 0, w: 10, h: 2.0, bg: '#0f172a', fg: '#fef3c7', accent: '#e58e26' },
+      { text: "ADRIAN'S AUTO REPAIR", pos: [-60, 7.2, 64.95], rotY: 0, w: 10.6, h: 1.5, bg: '#0f172a', fg: '#fef3c7', accent: '#f59e0b' },
       { text: 'SOUTHSIDE DINER', pos: [50, 5.8, 39.2], rotY: Math.PI, w: 9, h: 1.8, bg: '#3f1218', fg: '#ffe4e6', accent: '#fb7185' },
       { text: 'PRECINCT 09 ANNEX', pos: [-55, 7.2, -83.8], rotY: 0, w: 9.5, h: 1.8, bg: '#0c192c', fg: '#e2e8f0', accent: '#3b82f6' },
       { text: 'VSS SECURITY', pos: [-120, 7.5, -72.8], rotY: 0, w: 9, h: 1.8, bg: '#042f2e', fg: '#ccfbf1', accent: '#14b8a6' },
