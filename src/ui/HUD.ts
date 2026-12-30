@@ -848,6 +848,14 @@ export class HUD {
       `;
       this.renderW02ChainLedger();
       this.continueMissionBtn.innerText = 'RETURN LEDGER TO DET. WARD';
+    } else if (type === 'w03_informant_affidavit') {
+      this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: SWORN DISPATCH AFFIDAVIT';
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Deponent:</strong> Former Dispatcher E. Navarro (19 yrs VCPD) &bull; <strong>Case:</strong> IA-09-HARBOR<br>
+        <em>Signed under penalty of perjury. Confirms Chief Harlan ordered every Eastline and Harbor unit to stand down during the night Adrian Voss died.</em>
+      `;
+      this.renderW03InformantAffidavit();
+      this.continueMissionBtn.innerText = 'EVADE PATROL SWEEP';
     } else if (
       type === 'm16_comms_intercept' ||
       type === 'm17_harlan_wiretap' ||
@@ -1945,6 +1953,73 @@ export class HUD {
     ctx.textAlign = 'center';
     ctx.fillText('FINAL NOTICE', 0, 3);
     ctx.restore();
+    ctx.textAlign = 'left';
+  }
+
+  private renderW03InformantAffidavit(): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    ctx.fillStyle = '#090c12';
+    ctx.fillRect(0, 0, w, h);
+
+    // Cream legal affidavit sheet
+    ctx.fillStyle = '#ede8da';
+    ctx.fillRect(26, 12, w - 52, h - 24);
+    ctx.strokeStyle = '#1e3a8a';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(26, 12, w - 52, h - 24);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 11px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('SWORN AFFIDAVIT — VCPD INTERNAL AFFAIRS', w / 2, 34);
+    ctx.font = '8.5px monospace';
+    ctx.fillStyle = '#475569';
+    ctx.fillText('DOCKET IA-09-HARBOR  •  FILED UNDER SEAL', w / 2, 48);
+
+    ctx.strokeStyle = '#1e3a8a';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(40, 56);
+    ctx.lineTo(w - 40, 56);
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#1f2937';
+    ctx.font = '9px monospace';
+    const lines = [
+      'I, E. NAVARRO, formerly on night dispatch:',
+      'At 01:42 hrs, CODE 09-C cleared Pier 19.',
+      'All cruisers ordered East of 4th Avenue.',
+      'Override entered manually by M. HARLAN.',
+      'Witnesses warned to burn the tape log.'
+    ];
+    lines.forEach((line, i) => {
+      ctx.fillText(line, 42, 80 + i * 19);
+    });
+
+    // Signature line + blue IA seal
+    ctx.strokeStyle = '#334155';
+    ctx.beginPath();
+    ctx.moveTo(42, h - 42);
+    ctx.lineTo(220, h - 42);
+    ctx.stroke();
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'italic 11px Georgia, serif';
+    ctx.fillText('E. Navarro', 54, h - 47);
+
+    ctx.strokeStyle = '#1d4ed8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(w - 76, h - 46, 22, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#1d4ed8';
+    ctx.font = 'bold 7.5px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('IA SEAL', w - 76, h - 44);
     ctx.textAlign = 'left';
   }
 
