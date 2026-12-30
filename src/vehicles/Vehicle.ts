@@ -20,6 +20,8 @@ export class Vehicle {
   public heading: number = 0; // Yaw in radians
   public speed: number = 0; // Forward speed in m/s
   public steerAngle: number = 0;
+  public health: number = 100;
+  public maxHealth: number = 100;
 
   public config: VehicleConfig;
   public isOccupied: boolean = false;
@@ -29,7 +31,10 @@ export class Vehicle {
   private wheels: THREE.Mesh[] = [];
   private frontWheelPivots: THREE.Group[] = [];
   private headlights: THREE.SpotLight[] = [];
-  private taillights: THREE.PointLight[] = [];
+  private tailMats: THREE.MeshStandardMaterial[] = [];
+  private reverseMats: THREE.MeshStandardMaterial[] = [];
+  private prevPosScratch: THREE.Vector3 = new THREE.Vector3();
+  private lastSpeed: number = 0;
 
   // Wheel animation
   private wheelRotation: number = 0;
@@ -175,41 +180,78 @@ export class Vehicle {
       this.headlights.push(spot);
     });
 
-    // Forward road flood beam
-    const headBeam = new THREE.PointLight(0xfff3d0, 2.2, 32);
-    headBeam.position.set(0, 0.7, -4.5);
-    this.mesh.add(headBeam);
-
-    // 6. Taillights (At rear +Z)
+    // 6. Taillights & Reverse Lights (At rear +Z — dynamic emissive intensity, zero PointLight overhead)
     [-0.75, 0.75].forEach(x => {
-      const tailMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(0.35, 0.18, 0.1),
-        new THREE.MeshStandardMaterial({
-          color: 0xff2222,
-          emissive: 0xff1515,
-          emissiveIntensity: 2.5,
-          roughness: 0.2
-        })
-      );
+      const tMat = new THREE.MeshStandardMaterial({
+        color: 0xff2222,
+        emissive: 0xff1515,
+        emissiveIntensity: 1.4,
+        roughness: 0.2
+      });
+      this.tailMats.push(tMat);
+      const tailMesh = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.18, 0.1), tMat);
       tailMesh.position.set(x, 0.6, 2.42);
       this.mesh.add(tailMesh);
+
+      const rMat = new THREE.MeshStandardMaterial({
+        color: 0xe2e8f0,
+        emissive: 0xffffff,
+        emissiveIntensity: 0.0,
+        roughness: 0.2
+      });
+      this.reverseMats.push(rMat);
+      const revMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.1, 0.08), rMat);
+      revMesh.position.set(x * 0.62, 0.6, 2.43);
+      this.mesh.add(revMesh);
     });
 
-    // Rear taillight glow
-    const rearGlow = new THREE.PointLight(0xff2222, 1.2, 7);
-    rearGlow.position.set(0, 0.6, 2.6);
-    this.mesh.add(rearGlow);
+    // Illuminated amber TAXI roof sign for cabs
+    if (/cab|taxi/i.test(this.config.name)) {
+      const taxiSign = new THREE.Mesh(
+        new THREE.BoxGeometry(0.68, 0.18, 0.28),
+        new THREE.MeshStandardMaterial({
+          color: 0xfbbf24,
+          emissive: 0xf59e0b,
+          emissiveIntensity: 1.8,
+          roughness: 0.3
+        })
+      );
+      taxiSign.position.set(0, 1.54, 0.15);
+      this.mesh.add(taxiSign);
+    }
 
-    // License plate
+    // Crisp CanvasTexture license plate
+    const plateCanvas = document.createElement('canvas');
+    plateCanvas.width = 128;
+    plateCanvas.height = 48;
+    const pCtx = plateCanvas.getContext('2d');
+    if (pCtx) {
+      pCtx.fillStyle = '#dcd6c8';
+      pCtx.fillRect(0, 0, 128, 48);
+      pCtx.strokeStyle = '#1e293b';
+      pCtx.lineWidth = 4;
+      pCtx.strokeRect(2, 2, 124, 44);
+      pCtx.fillStyle = '#0f172a';
+      pCtx.font = 'bold 22px monospace';
+      pCtx.textAlign = 'center';
+      const label = /police|vcpd/i.test(this.config.name)
+        ? 'VCPD-09'
+        : /cab|taxi/i.test(this.config.name)
+        ? 'TXI-204'
+        : 'VSP-482';
+      pCtx.fillText(label, 64, 32);
+    }
+    const plateTex = new THREE.CanvasTexture(plateCanvas);
+    plateTex.colorSpace = THREE.SRGBColorSpace;
     const plateMesh = new THREE.Mesh(
       new THREE.BoxGeometry(0.65, 0.22, 0.05),
       new THREE.MeshStandardMaterial({
-        color: 0xdcd6c8,
-        roughness: 0.5,
-        metalness: 0.2
+        map: plateTex,
+        roughness: 0.45,
+        metalness: 0.15
       })
     );
-    plateMesh.position.set(0, 0.45, 2.6);
+    plateMesh.position.set(0, 0.45, 2.52);
     this.mesh.add(plateMesh);
   }
 
@@ -238,9 +280,23 @@ export class Vehicle {
     const forwardX = -Math.sin(this.heading);
     const forwardZ = -Math.cos(this.heading);
 
-    const prevPos = this.position.clone();
+    this.prevPosScratch.copy(this.position);
     this.position.x += forwardX * this.speed * deltaTime;
     this.position.z += forwardZ * this.speed * deltaTime;
+
+    // Dynamic brake & reverse light feedback
+    const isBraking =
+      (this.isOccupied && !!input && (input.isKeyDown('Space') || (input.isKeyDown('KeyS') && this.speed > 0.2))) ||
+      (this.isAIControlled && this.speed > this.targetSpeed + 0.5) ||
+      this.speed < this.lastSpeed - deltaTime * 6.0;
+    const isReversing = this.speed < -0.25;
+    for (const m of this.tailMats) {
+      m.emissiveIntensity = isBraking ? 4.2 : 1.3;
+    }
+    for (const m of this.reverseMats) {
+      m.emissiveIntensity = isReversing ? 3.2 : 0.0;
+    }
+    this.lastSpeed = this.speed;
 
     // Check collision against city buildings
     this.updateCollider();
@@ -254,10 +310,14 @@ export class Vehicle {
       }
 
       if (collided) {
-        // Revert position and bounce back
-        this.position.copy(prevPos);
-        if (Math.abs(this.speed) > 4.0) {
-          this.audio.playCollision(Math.abs(this.speed) / 10);
+        // Revert position, apply collision damage & bounce back
+        this.position.copy(this.prevPosScratch);
+        const impact = Math.abs(this.speed);
+        if (impact > 6.0) {
+          this.health = Math.max(10, this.health - Math.min(28, Math.round((impact - 4) * 1.4)));
+        }
+        if (impact > 4.0) {
+          this.audio.playCollision(impact / 10);
         }
         this.speed = -this.speed * 0.35;
         this.updateCollider();
