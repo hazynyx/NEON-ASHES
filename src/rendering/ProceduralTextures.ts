@@ -197,3 +197,117 @@ export function getProceduralTextures(): ProceduralTextureSet {
   };
   return cachedSet;
 }
+
+const signCache = new Map<string, THREE.CanvasTexture>();
+
+export function createSignTexture(
+  text: string,
+  bgColor: string = '#11161d',
+  fgColor: string = '#fef3c7',
+  accentColor: string = '#e58e26'
+): THREE.CanvasTexture {
+  const key = `${text}|${bgColor}|${fgColor}|${accentColor}`;
+  const hit = signCache.get(key);
+  if (hit) return hit;
+
+  const [canvas, ctx] = createCanvas(512, 128);
+  ctx.fillStyle = bgColor;
+  ctx.fillRect(0, 0, 512, 128);
+  ctx.strokeStyle = accentColor;
+  ctx.lineWidth = 8;
+  ctx.strokeRect(6, 6, 500, 116);
+  ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(16, 16, 480, 96);
+
+  ctx.fillStyle = fgColor;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const fontSize = text.length > 22 ? 28 : text.length > 16 ? 34 : 42;
+  ctx.font = `bold ${fontSize}px Inter, system-ui, sans-serif`;
+  ctx.fillText(text.toUpperCase(), 256, 66);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  signCache.set(key, tex);
+  return tex;
+}
+
+let cachedFacade: { map: THREE.CanvasTexture; emissiveMap: THREE.CanvasTexture } | null = null;
+
+export function getBuildingFacadeTextures(): { map: THREE.CanvasTexture; emissiveMap: THREE.CanvasTexture } {
+  if (cachedFacade) return cachedFacade;
+  const [albedo, aCtx] = createCanvas(256, 256);
+  const [emiss, eCtx] = createCanvas(256, 256);
+  const rand = seededRandom(808);
+
+  aCtx.fillStyle = '#242b36';
+  aCtx.fillRect(0, 0, 256, 256);
+  eCtx.fillStyle = '#000000';
+  eCtx.fillRect(0, 0, 256, 256);
+
+  // Subtle concrete floor spandrel bands
+  for (let y = 0; y < 256; y += 32) {
+    aCtx.fillStyle = '#1a202a';
+    aCtx.fillRect(0, y, 256, 7);
+    aCtx.fillStyle = 'rgba(148,163,184,0.08)';
+    aCtx.fillRect(0, y + 7, 256, 2);
+  }
+
+  // Grid of crisp windows (8 cols × 8 floors)
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 8; col++) {
+      const wx = col * 32 + 6;
+      const wy = row * 32 + 10;
+      const ww = 20;
+      const wh = 16;
+      const roll = rand();
+      if (roll > 0.62) {
+        // Warm amber interior glow
+        aCtx.fillStyle = '#e6c280';
+        eCtx.fillStyle = '#d9a453';
+      } else if (roll > 0.48) {
+        // Cool office/fluorescent cyan glow
+        aCtx.fillStyle = '#8ecae6';
+        eCtx.fillStyle = '#4ea8de';
+      } else {
+        // Unlit reflective dark glass
+        aCtx.fillStyle = '#101722';
+        eCtx.fillStyle = '#000000';
+      }
+      aCtx.fillRect(wx, wy, ww, wh);
+      eCtx.fillRect(wx, wy, ww, wh);
+
+      // Mullion divider
+      aCtx.fillStyle = '#1e2530';
+      aCtx.fillRect(wx + 9, wy, 2, wh);
+      eCtx.fillStyle = '#000000';
+      eCtx.fillRect(wx + 9, wy, 2, wh);
+    }
+  }
+
+  const map = finalizeTexture(albedo, 1, 2, true);
+  const emissiveMap = finalizeTexture(emiss, 1, 2, true);
+  cachedFacade = { map, emissiveMap };
+  return cachedFacade;
+}
+
+let cachedGlow: THREE.CanvasTexture | null = null;
+
+export function getGroundGlowTexture(): THREE.CanvasTexture {
+  if (cachedGlow) return cachedGlow;
+  const [canvas, ctx] = createCanvas(128, 128);
+  const grad = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+  grad.addColorStop(0, 'rgba(255, 224, 155, 0.85)');
+  grad.addColorStop(0.45, 'rgba(255, 198, 110, 0.30)');
+  grad.addColorStop(1, 'rgba(255, 180, 90, 0.0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  cachedGlow = tex;
+  return tex;
+}
