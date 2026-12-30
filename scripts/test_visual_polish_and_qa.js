@@ -104,6 +104,28 @@ async function run() {
   await new Promise(r => setTimeout(r, 250));
   await page.screenshot({ path: path.join(screenshotDir, 'polish_garage_sign.png') });
 
+  // Capture Pier 19 animated Harbor water + buoys + palms
+  await page.evaluate(() => {
+    window.game.weather.setWeather('clear');
+    window.game.lighting.timeOfDay = 19.3;
+    window.game.lighting.update(0, window.game.player.position);
+    window.game.world.updateStreetlights(19.3);
+    window.game.player.teleport(new window.THREE.Vector3(65, 0, -182), 0);
+    window.game.camera.snap(window.game.player.position, 0, 0.16, window.game.world.colliders);
+    for (let i = 0; i < 12; i++) window.game.update(0.016);
+  });
+  await new Promise(r => setTimeout(r, 250));
+  await page.screenshot({ path: path.join(screenshotDir, 'polish_harbor_water.png') });
+
+  // Capture Eastline construction crane + Precinct 09 pulsing beacon
+  await page.evaluate(() => {
+    window.game.player.teleport(new window.THREE.Vector3(38, 0, -68), 0);
+    window.game.camera.snap(window.game.player.position, 0, 0.34, window.game.world.colliders);
+    for (let i = 0; i < 6; i++) window.game.update(0.016);
+  });
+  await new Promise(r => setTimeout(r, 250));
+  await page.screenshot({ path: path.join(screenshotDir, 'polish_crane.png') });
+
   // 2. Verify SaveSystem v3 Economy + Story Flag persistence round-trip
   const persistCheck = await page.evaluate(() => {
     window.game.economyMgr.properties.workshop.owned = true;
