@@ -56,6 +56,8 @@ import { createSideMissionW01Data } from '../missions/data/W01_DeadDrop.ts';
 import { createSideMissionW02Data } from '../missions/data/W02_InternalAffairs.ts';
 import { createSideMissionW03Data } from '../missions/data/W03_ThinBlueLine.ts';
 import { createSideMissionW04Data } from '../missions/data/W04_BadgeAndOath.ts';
+import { createCityStoryC01Data } from '../missions/data/C01_Slumlord.ts';
+import { createCityStoryC02Data } from '../missions/data/C02_NightRun.ts';
 import { createSideMissionJ03Data } from '../missions/data/J03_BadCustomers.ts';
 import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
 import { createSideMissionN01Data } from '../missions/data/N01_GhostHardware.ts';
@@ -181,6 +183,7 @@ export class Game {
   public w04CrewSpawned: boolean = false;
   public w04Choice: 'federal' | 'mercy' | null = null;
   public wardArcComplete: boolean = false;
+  public c01MuscleSpawned: boolean = false;
 
   // Jonah Arc Finale & Nora Kess Arc Flags (J03, J04, N01)
   public j03ExtortionistsSpawned: boolean = false;
@@ -1002,6 +1005,18 @@ export class Game {
           this.world.cityHallPos,
           this.world.cityHallPodiumPos
         );
+      case 'C01':
+        return createCityStoryC01Data(
+          new THREE.Vector3(26, 0, -28),
+          new THREE.Vector3(44, 0, -52)
+        );
+      case 'C02':
+        return createCityStoryC02Data(
+          new THREE.Vector3(-56, 0, 67),
+          this.world.pier19Pos,
+          new THREE.Vector3(30, 0, -25),
+          this.world.southsideDinerPos
+        );
       case 'J03':
         return createSideMissionJ03Data(
           this.world.adrianGaragePos,
@@ -1775,6 +1790,18 @@ export class Game {
           return { text: "Open Federal IA Subpoena", key: 'E' };
         } else if (currentObj.id === 'w04_justice_choice' && this.player.position.distanceTo(this.world.cityHallPodiumPos) < 10.0) {
           return { text: "[1] Full Indictment  |  [2] Shield Rookies", key: '1-2' };
+        }
+      } else if (mId === 'C01') {
+        const gablePos = new THREE.Vector3(26, 0, -28);
+        const alleyPos = new THREE.Vector3(44, 0, -52);
+        if ((currentObj.id === 'c01_talk_gable' || currentObj.id === 'c01_return_gable') && this.player.position.distanceTo(gablePos) < 6.5) {
+          return { text: "Speak with Mrs. Gable", key: 'F' };
+        } else if (currentObj.id === 'c01_inspect_notice' && this.player.position.distanceTo(alleyPos) < 8.5) {
+          return { text: "Inspect Forged Eviction Notice", key: 'E' };
+        }
+      } else if (mId === 'C02') {
+        if (currentObj.id === 'c02_talk_jonah' && this.player.position.distanceTo(new THREE.Vector3(-56, 0, 67)) < 6.5) {
+          return { text: "Talk to Jonah Reyes", key: 'F' };
         }
       } else if (mId === 'J03') {
         const jonahPos = new THREE.Vector3(-56, 0, 67);
@@ -4436,6 +4463,65 @@ export class Game {
             { speaker: 'DET. MARCUS WARD (RADIO)', text: "Mercy's rare in this city. I'll keep their names in my safe — the top still burns." }
           ], () => this.missionMgr.advanceObjective());
         }
+      }
+    }
+
+    // ==========================================
+    // City Story C01: SLUMLORD (Corrupt Landlord)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'C01') {
+      const gablePos = new THREE.Vector3(26, 0, -28);
+      const alleyPos = new THREE.Vector3(44, 0, -52);
+      if (currentObj.id === 'c01_talk_gable' && this.player.position.distanceTo(gablePos) < 6.5 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.c01MuscleSpawned = false;
+        this.dialogueMgr.startDialogue([
+          { speaker: 'MRS. GABLE', text: "Arthur Vane's men are slapping red 72-hour notices on every door down the block. People are terrified, Kaleb." },
+          { speaker: 'KALEB', text: "Nobody's throwing this block onto the curb tonight. Wait inside, Mrs. Gable." }
+        ], () => this.missionMgr.advanceObjective());
+      } else if (currentObj.id === 'c01_clear_muscle') {
+        if (!this.c01MuscleSpawned) {
+          this.c01MuscleSpawned = true;
+          this.enemyMgr.clear();
+          this.enemyMgr.spawnEnemies([
+            new THREE.Vector3(alleyPos.x - 4, 0, alleyPos.z + 3),
+            new THREE.Vector3(alleyPos.x + 4, 0, alleyPos.z + 3)
+          ]);
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'c01_inspect_notice' && this.player.position.distanceTo(alleyPos) < 8.5 && this.input.isKeyPressed('KeyE')) {
+        this.input.consumeKey('KeyE');
+        this.audio.playUIClick();
+        this.input.exitPointerLock();
+        this.hud.showEvidence('c01_eviction_notice', () => {
+          this.input.requestPointerLock();
+          this.missionMgr.advanceObjective();
+        });
+      } else if (currentObj.id === 'c01_return_gable' && this.player.position.distanceTo(gablePos) < 6.5 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.dialogueMgr.startDialogue([
+          { speaker: 'MRS. GABLE', text: "An expired seal and a blank docket! Bless you, Kaleb — I'll pass these straight to the tenants' union." },
+          { speaker: 'KALEB', text: "Tell them Adrian's family still keeps an eye on Eastline." }
+        ], () => this.missionMgr.advanceObjective());
+      }
+    }
+
+    // ==========================================
+    // City Story C02: NIGHT RUN (Harbor Street Circuit)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'C02') {
+      const jonahPos = new THREE.Vector3(-56, 0, 67);
+      if (currentObj.id === 'c02_talk_jonah' && this.player.position.distanceTo(jonahPos) < 6.5 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.dialogueMgr.startDialogue([
+          { speaker: 'JONAH REYES', text: "Harbor night crew bet me you couldn't clear the Pier 19 → Eastline → Diner loop in one piece." },
+          { speaker: 'KALEB', text: "I'm a mechanic, Jonah. Tell them to hold the stopwatch." }
+        ], () => this.missionMgr.advanceObjective());
       }
     }
 
