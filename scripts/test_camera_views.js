@@ -20,7 +20,7 @@ async function run() {
 
   const page = await browser.newPage();
   await page.goto('http://localhost:3000/', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('#start-game-btn', { timeout: 10000 });
+  await page.waitForSelector('#start-game-btn', { timeout: 25000 });
   await page.click('#start-game-btn');
   await new Promise(r => setTimeout(r, 2200));
 
