@@ -93,10 +93,12 @@ export class ShopModal {
     this.render();
   }
 
-  public close(): void {
+  public close(relock: boolean = true): void {
     if (!this.overlayEl) return;
     this.overlayEl.classList.add('hidden');
-    this.game.input.requestPointerLock();
+    if (relock) {
+      this.game.input.requestPointerLock();
+    }
   }
 
   public render(): void {
