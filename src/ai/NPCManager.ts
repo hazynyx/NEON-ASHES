@@ -12,6 +12,8 @@ export interface NPCData {
   dialogue?: Array<{ speaker: string; text: string }>;
 }
 
+export type NPCScheduleRole = 'commuter' | 'dockworker' | 'shopkeeper' | 'night_shift';
+
 export class NPC {
   public mesh: THREE.Group;
   public data: NPCData;
@@ -19,6 +21,9 @@ export class NPC {
   public velocity: THREE.Vector3 = new THREE.Vector3();
   public isFleeing: boolean = false;
   public fleeTimer: number = 0;
+  public scheduleRole: NPCScheduleRole;
+  public currentActivity: string = 'Patrolling';
+  private scheduleSpeedMult: number = 1.0;
 
   // Limbs for walking
   private leftLeg!: THREE.Group;
@@ -30,6 +35,9 @@ export class NPC {
   constructor(scene: THREE.Scene, data: NPCData) {
     this.data = data;
     this.position = data.position.clone();
+    const roles: NPCScheduleRole[] = ['commuter', 'dockworker', 'shopkeeper', 'night_shift'];
+    const hash = data.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+    this.scheduleRole = roles[hash % roles.length];
 
     this.mesh = new THREE.Group();
     this.buildNPCMesh();
@@ -868,6 +876,29 @@ export class NPC {
     this.mesh.add(this.rightLeg);
   }
 
+  public applySchedule(timeOfDay: number): void {
+    if (this.data.isStoryNPC) {
+      this.currentActivity = 'Stationed';
+      this.scheduleSpeedMult = 0;
+      return;
+    }
+    const isNight = timeOfDay < 6 || timeOfDay >= 22;
+    const isRush = (timeOfDay >= 7 && timeOfDay < 10) || (timeOfDay >= 17 && timeOfDay < 20);
+    if (this.scheduleRole === 'night_shift') {
+      this.currentActivity = isNight ? 'Night Shift' : 'Off-Duty';
+      this.scheduleSpeedMult = isNight ? 1.15 : 0.7;
+    } else if (this.scheduleRole === 'dockworker') {
+      this.currentActivity = timeOfDay >= 6 && timeOfDay < 18 ? 'Harbor Shift' : 'Heading Home';
+      this.scheduleSpeedMult = timeOfDay >= 6 && timeOfDay < 18 ? 1.05 : 0.85;
+    } else if (this.scheduleRole === 'shopkeeper') {
+      this.currentActivity = timeOfDay >= 8 && timeOfDay < 21 ? 'Errands' : 'Closed';
+      this.scheduleSpeedMult = isNight ? 0.65 : 0.95;
+    } else {
+      this.currentActivity = isRush ? 'Commuting' : isNight ? 'Late Walk' : 'Day Walk';
+      this.scheduleSpeedMult = isRush ? 1.25 : isNight ? 0.75 : 1.0;
+    }
+  }
+
   public update(deltaTime: number): void {
     if (this.isFleeing) {
       this.fleeTimer -= deltaTime;
@@ -893,9 +924,9 @@ export class NPC {
       return;
     }
 
-    // Ambient Sidewalk Pedestrian Patrol
-    this.animTimer += deltaTime * 5.5;
-    const walkSpeed = 1.35; // ~3 mph walking speed
+    // Ambient Sidewalk Pedestrian Patrol (scaled by daily schedule)
+    this.animTimer += deltaTime * 5.5 * this.scheduleSpeedMult;
+    const walkSpeed = 1.35 * this.scheduleSpeedMult; // ~3 mph walking speed scaled by schedule
     const forwardX = Math.sin(this.mesh.rotation.y) * walkSpeed * deltaTime;
     const forwardZ = Math.cos(this.mesh.rotation.y) * walkSpeed * deltaTime;
 
@@ -1189,11 +1220,12 @@ export class NPCManager {
     });
   }
 
-  public update(deltaTime: number, player: Player, input: InputManager): void {
+  public update(deltaTime: number, player: Player, _input: InputManager, timeOfDay: number = 19.0): void {
     this.nearbyNPC = null;
     let closestDist = 999;
 
     for (const npc of this.npcs) {
+      npc.applySchedule(timeOfDay);
       npc.update(deltaTime);
 
       if (!player.isInVehicle) {
