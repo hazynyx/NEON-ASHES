@@ -59,6 +59,8 @@ import { createSideMissionW03Data } from '../missions/data/W03_ThinBlueLine.ts';
 import { createSideMissionW04Data } from '../missions/data/W04_BadgeAndOath.ts';
 import { createCityStoryC01Data } from '../missions/data/C01_Slumlord.ts';
 import { createCityStoryC02Data } from '../missions/data/C02_NightRun.ts';
+import { createCityStoryC03Data } from '../missions/data/C03_NightPermit.ts';
+import { createCityStoryC04Data } from '../missions/data/C04_ClosingTime.ts';
 import { createSideMissionJ03Data } from '../missions/data/J03_BadCustomers.ts';
 import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
 import { createSideMissionN01Data } from '../missions/data/N01_GhostHardware.ts';
@@ -186,6 +188,8 @@ export class Game {
   public w04Choice: 'federal' | 'mercy' | null = null;
   public wardArcComplete: boolean = false;
   public c01MuscleSpawned: boolean = false;
+  public c03GuardsSpawned: boolean = false;
+  public c04HijackersSpawned: boolean = false;
 
   // Jonah Arc Finale & Nora Kess Arc Flags (J03, J04, N01)
   public j03ExtortionistsSpawned: boolean = false;
@@ -1020,6 +1024,16 @@ export class Game {
           new THREE.Vector3(30, 0, -25),
           this.world.southsideDinerPos
         );
+      case 'C03':
+        return createCityStoryC03Data(
+          this.world.southsideDinerPos,
+          this.world.redevelopmentSitePos
+        );
+      case 'C04':
+        return createCityStoryC04Data(
+          new THREE.Vector3(-56, 0, 67),
+          this.world.harborDepotPos
+        );
       case 'J03':
         return createSideMissionJ03Data(
           this.world.adrianGaragePos,
@@ -1820,6 +1834,18 @@ export class Game {
       } else if (mId === 'C02') {
         if (currentObj.id === 'c02_talk_jonah' && this.player.position.distanceTo(new THREE.Vector3(-56, 0, 67)) < 6.5) {
           return { text: "Talk to Jonah Reyes", key: 'F' };
+        }
+      } else if (mId === 'C03') {
+        if ((currentObj.id === 'c03_talk_mara' || currentObj.id === 'c03_return_mara') && this.player.position.distanceTo(this.world.southsideDinerPos) < 6.5) {
+          return { text: "Talk to Mara Vale", key: 'F' };
+        } else if (currentObj.id === 'c03_inspect_permit' && this.player.position.distanceTo(this.world.redevelopmentSitePos) < 8.5) {
+          return { text: "Inspect Forged Permit", key: 'E' };
+        }
+      } else if (mId === 'C04') {
+        if ((currentObj.id === 'c04_talk_jonah' || currentObj.id === 'c04_return_jonah') && this.player.position.distanceTo(new THREE.Vector3(-56, 0, 67)) < 6.5) {
+          return { text: "Talk to Jonah Reyes", key: 'F' };
+        } else if (currentObj.id === 'c04_recover_crates' && this.player.position.distanceTo(this.world.harborDepotPos) < 8.5) {
+          return { text: "Secure Parts Manifest", key: 'E' };
         }
       } else if (mId === 'J03') {
         const jonahPos = new THREE.Vector3(-56, 0, 67);
@@ -4539,6 +4565,89 @@ export class Game {
         this.dialogueMgr.startDialogue([
           { speaker: 'JONAH REYES', text: "Harbor night crew bet me you couldn't clear the Pier 19 → Eastline → Diner loop in one piece." },
           { speaker: 'KALEB', text: "I'm a mechanic, Jonah. Tell them to hold the stopwatch." }
+        ], () => this.missionMgr.advanceObjective());
+      }
+    }
+
+    // ==========================================
+    // City Story C03: NIGHT PERMIT (§29 Construction)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'C03') {
+      const maraPos = this.world.southsideDinerPos;
+      const site = this.world.redevelopmentSitePos;
+      if (currentObj.id === 'c03_talk_mara' && this.player.position.distanceTo(maraPos) < 6.5 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.c03GuardsSpawned = false;
+        this.dialogueMgr.startDialogue([
+          { speaker: 'MARA VALE', text: "Residents near the Eastline redevelopment lot say bulldozers are running past midnight with no city lights." },
+          { speaker: 'KALEB', text: "I'll pull the permit off their clipboard." }
+        ], () => this.missionMgr.advanceObjective());
+      } else if (currentObj.id === 'c03_clear_guards') {
+        if (!this.c03GuardsSpawned) {
+          this.c03GuardsSpawned = true;
+          this.enemyMgr.clear();
+          this.enemyMgr.spawnEnemies([
+            new THREE.Vector3(site.x - 5, 0, site.z + 4),
+            new THREE.Vector3(site.x + 5, 0, site.z + 4)
+          ]);
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'c03_inspect_permit' && this.player.position.distanceTo(site) < 8.5 && this.input.isKeyPressed('KeyE')) {
+        this.input.consumeKey('KeyE');
+        this.audio.playUIClick();
+        this.input.exitPointerLock();
+        this.hud.showEvidence('c03_work_permit', () => {
+          this.input.requestPointerLock();
+          this.missionMgr.advanceObjective();
+        });
+      } else if (currentObj.id === 'c03_return_mara' && this.player.position.distanceTo(maraPos) < 6.5 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.dialogueMgr.startDialogue([
+          { speaker: 'MARA VALE', text: "DPW-VOID-2024. The city will have a stop-work order taped to that fence by sunrise." }
+        ], () => this.missionMgr.advanceObjective());
+      }
+    }
+
+    // ==========================================
+    // City Story C04: CLOSING TIME (§29 Struggling Business)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'C04') {
+      const jonahPos = new THREE.Vector3(-56, 0, 67);
+      const depot = this.world.harborDepotPos;
+      if (currentObj.id === 'c04_talk_jonah' && this.player.position.distanceTo(jonahPos) < 6.5 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.c04HijackersSpawned = false;
+        this.dialogueMgr.startDialogue([
+          { speaker: 'JONAH REYES', text: "A neighbor's family brake shop is about to fold — someone hijacked their whole parts delivery at Harbor Depot." },
+          { speaker: 'KALEB', text: "Small shops don't get bailouts. I'll get their crates back." }
+        ], () => this.missionMgr.advanceObjective());
+      } else if (currentObj.id === 'c04_clear_hijackers') {
+        if (!this.c04HijackersSpawned) {
+          this.c04HijackersSpawned = true;
+          this.enemyMgr.clear();
+          this.enemyMgr.spawnEnemies([
+            new THREE.Vector3(depot.x - 4, 0, depot.z + 4),
+            new THREE.Vector3(depot.x + 4, 0, depot.z + 4)
+          ]);
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'c04_recover_crates' && this.player.position.distanceTo(depot) < 8.5 && this.input.isKeyPressed('KeyE')) {
+        this.input.consumeKey('KeyE');
+        this.audio.playRadioClick();
+        this.hud.showNotification('PARTS MANIFEST SECURED — RETURN TO JONAH');
+        this.missionMgr.advanceObjective();
+      } else if (currentObj.id === 'c04_return_jonah' && this.player.position.distanceTo(jonahPos) < 6.5 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.dialogueMgr.startDialogue([
+          { speaker: 'JONAH REYES', text: "That keeps their doors open another year, Kaleb. Good looking out." }
         ], () => this.missionMgr.advanceObjective());
       }
     }
