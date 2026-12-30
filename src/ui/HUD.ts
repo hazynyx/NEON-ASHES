@@ -375,15 +375,12 @@ export class HUD {
 
     const playerPos = player.position;
     const heading = activeVehicle ? activeVehicle.heading : player.heading;
-    // The vehicle model faces -Z at heading 0, while the on-foot model faces
-    // +Z. Convert each convention to a canvas rotation so that the direction
-    // the player is actually moving/aiming always points up on the radar.
-    const radarRotation = activeVehicle ? -heading : Math.PI - heading;
+    // North-Up minimap: keep streets and landmarks steady (no map rotation)
+    // and rotate the navigation arrow. Vehicle faces -Z at heading 0; on-foot faces +Z.
+    const arrowRotation = activeVehicle ? -heading : Math.PI - heading;
 
     ctx.save();
-    // Translate to center and rotate opposite to player heading so radar is heading-up
     ctx.translate(center, center);
-    ctx.rotate(radarRotation);
 
     // If inside Lena's Apartment interior
     if (playerPos.x > 250 && playerPos.z < -250) {
@@ -507,15 +504,19 @@ export class HUD {
 
     ctx.restore();
 
-    // Draw Center Player Blip (Arrow)
+    // Draw Center Player Blip (Rotating Navigation Arrow)
+    ctx.save();
+    ctx.translate(center, center);
+    ctx.rotate(arrowRotation);
     ctx.fillStyle = '#38bdf8'; // Cyan player arrow
     ctx.beginPath();
-    ctx.moveTo(center, center - 7);
-    ctx.lineTo(center - 5, center + 6);
-    ctx.lineTo(center, center + 3);
-    ctx.lineTo(center + 5, center + 6);
+    ctx.moveTo(0, -7);
+    ctx.lineTo(-5, 6);
+    ctx.lineTo(0, 3);
+    ctx.lineTo(5, 6);
     ctx.closePath();
     ctx.fill();
+    ctx.restore();
 
     // Border ring
     ctx.strokeStyle = '#30353a';
