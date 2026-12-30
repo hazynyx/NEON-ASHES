@@ -4345,6 +4345,12 @@ export class Game {
           this.input.requestPointerLock();
           this.missionMgr.advanceObjective();
         });
+      } else if (currentObj.id === 'n02_escape_cordon') {
+        if (this.player.position.distanceTo(this.world.vssFacilityPos) > 85.0) {
+          this.policeMgr.clearWanted();
+          this.hud.showNotification('CORDON EVADED — RETURN TO KESS SIGNAL LOFT');
+          this.missionMgr.advanceObjective();
+        }
       } else if (currentObj.id === 'n02_return_nora' && this.player.position.distanceTo(this.world.noraPos) < 7.5 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
         this.input.consumeKey('KeyF');
         this.input.consumeKey('KeyE');
