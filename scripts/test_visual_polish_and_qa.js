@@ -110,8 +110,8 @@ async function run() {
     window.game.lighting.timeOfDay = 19.3;
     window.game.lighting.update(0, window.game.player.position);
     window.game.world.updateStreetlights(19.3);
-    window.game.player.teleport(new window.THREE.Vector3(65, 0, -182), 0);
-    window.game.camera.snap(window.game.player.position, 0, 0.16, window.game.world.colliders);
+    window.game.player.teleport(new window.THREE.Vector3(65, 0.08, -219), 0);
+    window.game.camera.snap(window.game.player.position, 0, 0.30, window.game.world.colliders);
     for (let i = 0; i < 12; i++) window.game.update(0.016);
   });
   await new Promise(r => setTimeout(r, 250));
