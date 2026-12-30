@@ -41,6 +41,7 @@ import { createSideMissionW01Data } from '../missions/data/W01_DeadDrop.ts';
 import { createSideMissionJ03Data } from '../missions/data/J03_BadCustomers.ts';
 import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
 import { createSideMissionN01Data } from '../missions/data/N01_GhostHardware.ts';
+import { createSideMissionN02Data } from '../missions/data/N02_DeadCredentials.ts';
 
 interface MissionDef {
   id: string;
@@ -1308,6 +1309,21 @@ export class DebugMenu {
           { id: 'n01_clear_sweepers', label: '4. Clear VSS Sweepers', warpPos: new THREE.Vector3(-120, 0, -60), heading: Math.PI, setup: (g) => { g.n01SweepersSpawned = false; } },
           { id: 'n01_inspect_manifest', label: '5. Inspect VSS Node Manifest', warpPos: new THREE.Vector3(-121, 0, 14), heading: Math.PI / 2 },
           { id: 'n01_return_nora', label: '6. Return Transceiver to Nora', warpPos: new THREE.Vector3(-121, 0, 14), heading: Math.PI / 2 }
+        ]
+      },
+      N02: {
+        id: 'N02',
+        name: 'DEAD CREDENTIALS (Side // Nora Kess 02)',
+        createData: (g) => {
+          g.n02AuditPulled = false;
+          return createSideMissionN02Data(g.world.noraPos, g.world.vssFacilityPos, g.world.vssTerminalPos);
+        },
+        stages: [
+          { id: 'n02_talk_nora', label: '1. Meet Nora at Kess Signal Loft', warpPos: new THREE.Vector3(-119, 0, 15), heading: Math.PI / 2 },
+          { id: 'n02_goto_vss', label: '2. Drive to VSS Facility', warpPos: new THREE.Vector3(-120, 0, -60), heading: 0 },
+          { id: 'n02_pull_audit', label: '3. Pull Cloned Badge Audit', warpPos: new THREE.Vector3(-125, 0, -91), heading: 0 },
+          { id: 'n02_escape_cordon', label: '4. Escape West Industrial (>85m)', warpPos: new THREE.Vector3(-120, 0, -40), heading: Math.PI },
+          { id: 'n02_return_nora', label: '5. Deliver Audit to Nora', warpPos: new THREE.Vector3(-119, 0, 15), heading: Math.PI / 2 }
         ]
       }
     };
