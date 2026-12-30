@@ -11,9 +11,9 @@
 ---
 
 ## 2. CURRENT DEVELOPMENT STATUS
-- **Overall Completion:** 100% (**30/30 canonical main missions `M01–M30` + 20/20 side missions (`J/MA/N/W 01–04` + `C01–C04`) + 7/7 §30 Random Events** + Police Pursuit AI, Siren & 4+ Star Helicopter Air Support Complete and Verified).
+- **Overall Completion:** 100% (**30/30 canonical main missions `M01–M30` + 20/20 side missions + 7/7 §30 Random Events + Phase 7 World Simulation + Phase 8 Visual Polish + Phase 9 Bundle & Runtime Optimization + Phase 10 QA & SaveSystem v3** Complete and Verified).
 - **Current Milestone:** NEON ASHES Canonical 30-Mission Campaign Complete (M01-M30 playable, chained, and verified).
-- **Current Focus:** **Phase 7 (§20–§21) World Simulation COMPLETE** (Economy, Factions, NPC schedules, Traffic density/headway braking, Ambient Police Patrol, 7/7 Random Events). Next: **Phase 8 (§22 Visual Polish)** — note **§23 Audio will use audio generation**.
+- **Current Focus:** **Phases 7, 8 (§22 Visual Polish), 9 (Optimization), and 10 (QA / Save v3) complete.** Only **Phase 8 (§23 Generated Audio)** remains — `src/audio/AudioManifest.ts` is ready for generated MP3/OGG drop-in whenever the user chooses voices/music/SFX.
 - **Last Completed:**
   - **Police Pursuit AI & Dual-Tone Siren System (`src/police/PoliceAI.ts`, `src/audio/AudioManager.ts`):**
     - High-performance `PoliceCruiser` pursuit AI with roof aerodynamic red/blue emergency lightbars (alternating 8Hz flash), predictive lead steering, ramming acceleration, and building collision avoidance.
@@ -575,6 +575,19 @@
     - `src/police/PoliceAI.ts`: `ensureAmbientPatrol()` keeps 1 calm VCPD street patrol unit looping Central/Eastline avenues at `0★` (strobes off), seamlessly switching to pursuit when wanted.
     - `src/core/Game.ts`: wires `timeOfDay` into NPCs/Traffic, spawns ambient patrol on boot, and grants `+5` civilian rep on resolved random events.
     - `scripts/test_phase7_world_sim.js` & `scripts/test_police_ai.js`: ALL PASSED (0 errors, host OS pointer unlocked).
-  - `npm run build` passes clean (`dist/assets/index-B0GHftSs.js`, `1,212.57 kB` / `304.95 kB` gzip).
+  - **Phase 8 (§22 Visual Polish), Phase 9 (Optimization), & Phase 10 (QA / SaveSystem v3) Complete (0 Page Errors):**
+    - `src/rendering/ProceduralTextures.ts`: deterministic CanvasTextures (`asphalt`, `asphaltRoughness`, `sidewalk`, `concrete`, `brick`, `corrugatedMetal`), 4-sided lit/unlit building facade + `emissiveMap`, cached `createSignTexture()`, radial `getGroundGlowTexture()`.
+    - `src/rendering/SkyDome.ts` + `src/rendering/Lighting.ts`: smooth dawn/day/dusk/night gradient SkyDome, smooth light interpolation, and live horizon/fog color sync.
+    - `src/rendering/WeatherSystem.ts`: single-draw-call coastal rain (`clear` / `light_rain` / `heavy_rain`) with wetness sheen and indoor hide guard.
+    - `src/world/World.ts`: textured roads/sidewalks, 600 zebra crosswalk stripes batched into **2 InstancedMeshes**, 4-sided textured skyscrapers (replacing ~150 window strips), additive streetlight ground pools (capped to 6 real `PointLight`s), instanced street trees/palms/cypresses, and crisp Canvas2D signage across **10 iconic landmarks** (`VESPERA CITY HALL`, `ADRIAN'S AUTO REPAIR`, `SOUTHSIDE DINER`, `PRECINCT 09 ANNEX`, `VSS SECURITY`, `KESS SIGNAL LOFT`, `PIER 19 // HARBOR`, `REDWATER VAULT`, `NORTH HEIGHTS TOWER`, `SILVER COAST HANGAR`).
+    - `src/vehicles/Vehicle.ts`: real `health`/`maxHealth` collision damage, dynamic brake & reverse lights, illuminated `TAXI` roof sign, CanvasTexture license plates, trimmed 2 redundant `PointLight`s per car, zero per-frame `prevPos` alloc.
+    - `src/rendering/Camera.ts` & `src/player/Player.ts`: pre-allocated scratch vectors/ray (eliminating GC churn), pooled impact spark light (eliminating per-shot GLSL shader recompilation), crouch/aim reset on respawn.
+    - `src/core/SaveSystem.ts` (v3) & `src/core/Game.ts`: persists `EconomyManager` (properties, `storedIncome`, 5 faction standings, transactions), stamina, and 40 canonical story/arc flags; removes `ELIMINATE` auto-skip bug; resets `*Spawned` flags & wanted level; fixes `player:death` interior reset/overlay cleanup, `KeyB`/`KeyM` guards, M10 `isKeyPressed`, midnight rollover on dusk→midnight, and caches `determineInteraction()` once per frame.
+    - `src/police/PoliceAI.ts`: listens to `'player:weaponFire'` (fixes silent free-roam gunfire) and removes despawned cruiser `Vehicle`s from `vehicleMgr.vehicles`.
+    - `src/ui/ShopModal.ts`, `src/ui/DebugMenu.ts`, `src/ui/PauseMenu.ts`, `index.html`: repair button tied to real active vehicle health & disabled at 100%, fixed `spawnCarInFront()` vector, added missing `4 STARS` button, synced Voice `.muted` state, updated Controls docs (`V`/`B`/`F2`).
+    - `src/audio/AudioManifest.ts`: documented `/assets/audio/...` manifest ready for generated audio assets (§23).
+    - `vite.config.ts` `manualChunks`: zero chunk-size warnings; entry `index.js` dropped from `1,212.57 kB` → **`278.74 kB`** (`67.47 kB` gzip) alongside `vendor-three` (`687.60 kB`), `ui-hud` (`90.53 kB`), `world` (`72.94 kB`), `missions-data` (`53.11 kB`), `debug-menu` (`50.62 kB`).
+    - `scripts/test_visual_polish_and_qa.js`: PASSED (0 errors, `calls=783, tris=21466, geo=691, tex=22`, host OS pointer unlocked).
+  - `npm run build` passes clean (`2.23s`).
 - **Next Task:**
-  - Wait for push confirmation on the 11 local Phase 7 micro-commits, then begin **Phase 8 (§22 Visual Polish)** — keeping **§23 Audio** reserved for generated audio assets as requested.
+  - Generate & drop in audio assets listed in `src/audio/AudioManifest.ts` (**Phase 8 §23 Audio**) once the user chooses voices/music/SFX, plus optional visual pass for remaining district props (Redwater crane, Precinct beacon pulse, harbor water waves).
