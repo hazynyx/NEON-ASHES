@@ -345,13 +345,20 @@ export class Game {
         this.vehicleMgr.exitVehicle(this.player);
       }
 
-      // 3. Close pause menu & debug menu if open
+      // 3. Close pause menu, debug menu, shop modal & evidence overlay if open
       if (this.pauseMenu.isOpen()) {
         this.pauseMenu.close();
       }
       if (this.debugMenu.isOpen()) {
         this.debugMenu.close();
       }
+      if (this.shopModal.isOpen()) {
+        this.shopModal.close();
+      }
+      if (this.hud.isEvidenceOpen) {
+        this.hud.hideEvidence();
+      }
+      this.policeMgr.clearWanted();
 
       // 4. Deduct medical fee ($100 or current cash)
       const medicalFee = Math.min(this.player.cash, 100);
@@ -368,9 +375,11 @@ export class Game {
       // 6. Show WASTED overlay with medical invoice and respawn countdown
       this.hud.showWasted(medicalFee, () => {
         // Respawn outside Lena's Apartment Safehouse / Central Metro Clinic
+        this.isInApartmentInterior = false;
+        this.camera.isInteriorMode = false;
         const respawnPos = new THREE.Vector3(30, 0, -22);
         this.player.respawn(respawnPos, 0);
-        this.camera.snap(this.player.position, 0, 0.1);
+        this.camera.snap(this.player.position, 0, 0.1, this.world.colliders);
 
         if (wasMissionActive && activeMission) {
           this.state.setState(GameMode.MISSION_RESULT);
@@ -409,8 +418,16 @@ export class Game {
       this.player.cash += mission.rewards.cash;
       this.player.ammoReserve += 24;
 
-      // Save game
-      SaveSystem.saveGame(this.player, this.missionMgr, this.lighting);
+      // Save game with Economy, Factions & Story Flags (v3)
+      SaveSystem.saveGame(
+        this.player,
+        this.missionMgr,
+        this.lighting,
+        'autosave',
+        'Autosave',
+        this.economyMgr,
+        this.getStoryFlagsSnapshot()
+      );
 
       this.hud.showMissionPassed(mission.title, mission.rewards.description, () => {
         this.state.setState(GameMode.FREE_ROAM);
@@ -1089,6 +1106,90 @@ export class Game {
     }
   }
 
+  private getStoryFlagsSnapshot(): Record<string, string | number | boolean | null> {
+    return {
+      shellCompanyExposed: this.shellCompanyExposed,
+      alvarezIdentified: this.alvarezIdentified,
+      jonahTrustsKaleb: this.jonahTrustsKaleb,
+      marrowHostile: this.marrowHostile,
+      creditorKilled: this.creditorKilled,
+      drakeAlliance: this.drakeAlliance,
+      m07Choice: this.m07Choice,
+      cctvSecured: this.cctvSecured,
+      wardAlliance: this.wardAlliance,
+      vigilantePath: this.vigilantePath,
+      m10Choice: this.m10Choice,
+      broadcastLive: this.broadcastLive,
+      finalVerdict: this.finalVerdict,
+      lenaReunited: this.lenaReunited,
+      redwaterRegistrySecured: this.redwaterRegistrySecured,
+      harlanExposed: this.harlanExposed,
+      highSecurityAlert: this.highSecurityAlert,
+      m22ProtectedAlly: this.m22ProtectedAlly,
+      m23DrakeDeal: this.m23DrakeDeal,
+      m24Traitor: this.m24Traitor,
+      m26PrepApproach: this.m26PrepApproach,
+      m28CrossFate: this.m28CrossFate,
+      crossAlive: this.crossAlive,
+      m29LedgerChoice: this.m29LedgerChoice,
+      ledgerIntegrity: this.ledgerIntegrity,
+      campaignComplete: this.campaignComplete,
+      jonahLeaves: this.jonahLeaves,
+      jonahArcComplete: this.jonahArcComplete,
+      ma02ProofsSecured: this.ma02ProofsSecured,
+      ma03EthicsChoice: this.ma03EthicsChoice,
+      maraArcComplete: this.maraArcComplete,
+      n02AuditPulled: this.n02AuditPulled,
+      n03BoxRecovered: this.n03BoxRecovered,
+      n04Choice: this.n04Choice,
+      noraArcComplete: this.noraArcComplete,
+      noraTrustsKaleb: this.noraTrustsKaleb,
+      w02LedgerPulled: this.w02LedgerPulled,
+      w03AffidavitSecured: this.w03AffidavitSecured,
+      w04Choice: this.w04Choice,
+      wardArcComplete: this.wardArcComplete
+    };
+  }
+
+  private applyStoryFlagsSnapshot(flags: Record<string, string | number | boolean | null>): void {
+    const keys = Object.keys(this.getStoryFlagsSnapshot());
+    for (const k of keys) {
+      if (k in flags) {
+        (this as any)[k] = flags[k];
+      }
+    }
+  }
+
+  private resetMissionSpawnFlags(): void {
+    this.m11SquadSpawned = false;
+    this.m12SquadSpawned = false;
+    this.m14GuardsSpawned = false;
+    this.m15GuardsSpawned = false;
+    this.m16GuardsSpawned = false;
+    this.m18GuardsSpawned = false;
+    this.m19GuardsSpawned = false;
+    this.m22GuardsSpawned = false;
+    this.m24GuardsSpawned = false;
+    this.m27GuardsSpawned = false;
+    this.m28GuardsSpawned = false;
+    this.j01ThievesSpawned = false;
+    this.j02CollectorsSpawned = false;
+    this.j03ExtortionistsSpawned = false;
+    this.ma01SweepersSpawned = false;
+    this.ma02FixersSpawned = false;
+    this.ma03CrewSpawned = false;
+    this.ma04SecuritySpawned = false;
+    this.n01SweepersSpawned = false;
+    this.n03OpsSpawned = false;
+    this.n04WipeTeamSpawned = false;
+    this.w02CopsSpawned = false;
+    this.w03EnforcersSpawned = false;
+    this.w04CrewSpawned = false;
+    this.c01MuscleSpawned = false;
+    this.c03GuardsSpawned = false;
+    this.c04HijackersSpawned = false;
+  }
+
   /**
    * Restores the world state that SaveSystem cannot know about on its own:
    * active mission data, interiors, vehicles, and camera.
@@ -1112,6 +1213,16 @@ export class Game {
     this.player.mesh.rotation.set(0, this.player.heading, 0);
     this.audio.stopEngine();
     this.enemyMgr.clear();
+    this.policeMgr.clearWanted();
+    this.resetMissionSpawnFlags();
+
+    // Restore Economy, Faction Standing, and Story Flags (v3 saves)
+    if (data.economy) {
+      SaveSystem.loadGame(this.player, this.missionMgr, this.lighting, data.slotId, this.economyMgr);
+    }
+    if (data.storyFlags) {
+      this.applyStoryFlagsSnapshot(data.storyFlags);
+    }
 
     const px = this.player.position.x;
     const pz = this.player.position.z;
@@ -1141,18 +1252,6 @@ export class Game {
     if (missionData) {
       this.missionMgr.startMission(missionData);
       this.missionMgr.jumpToObjective(data.missions.currentObjectiveIndex || 0);
-
-      // Enemy squads are not serialized. If the save was made during a combat
-      // objective, do not strand the player on an unwinnable "kill them all"
-      // stage with zero enemies; resume after the cleared fight.
-      const restoredObj = this.missionMgr.getCurrentObjective();
-      if (
-        restoredObj &&
-        (restoredObj.type === ObjectiveType.ELIMINATE || restoredObj.id.startsWith('eliminate_')) &&
-        this.enemyMgr.enemies.length === 0
-      ) {
-        this.missionMgr.advanceObjective();
-      }
       this.state.setState(GameMode.MISSION_ACTIVE);
     } else {
       this.missionMgr.currentMission = null;
@@ -1188,7 +1287,16 @@ export class Game {
       return;
     }
 
-    if (this.input.isKeyPressed('KeyB') && !this.hud.isEvidenceOpen && !this.hud.isMissionResultOpen && !this.hud.isWastedOpen && !this.player.isDead && !this.pauseMenu.isOpen()) {
+    // Do not simulate the world behind the title screen. M01 is created before
+    // the player presses START, so running the mission update here would
+    // auto-complete its first objective while the menu is still visible.
+    const startScreenEl = document.getElementById('start-screen');
+    if (startScreenEl && !startScreenEl.classList.contains('hidden')) {
+      this.input.update();
+      return;
+    }
+
+    if (this.input.isKeyPressed('KeyB') && !this.dialogueMgr.isActive && !this.hud.isEvidenceOpen && !this.hud.isMissionResultOpen && !this.hud.isWastedOpen && !this.player.isDead && !this.pauseMenu.isOpen()) {
       this.input.consumeKey('KeyB');
       this.shopModal.toggle();
       this.input.update();
@@ -1200,15 +1308,6 @@ export class Game {
         this.input.consumeKey('Escape');
         this.shopModal.close();
       }
-      this.input.update();
-      return;
-    }
-
-    // Do not simulate the world behind the title screen. M01 is created before
-    // the player presses START, so running the mission update here would
-    // auto-complete its first objective while the menu is still visible.
-    const startScreenEl = document.getElementById('start-screen');
-    if (startScreenEl && !startScreenEl.classList.contains('hidden')) {
       this.input.update();
       return;
     }
@@ -1297,7 +1396,7 @@ export class Game {
     const prevTod = this.lastTimeOfDay;
     this.lighting.update(deltaTime, this.player.position);
     this.lastTimeOfDay = this.lighting.timeOfDay;
-    if (prevTod > 20 && this.lighting.timeOfDay < 6) {
+    if (prevTod > this.lighting.timeOfDay && prevTod >= 12 && this.lighting.timeOfDay < 8) {
       const gained = this.economyMgr.advanceGameDay();
       if (gained > 0) {
         this.hud.showNotification(`PROPERTY INCOME ACCRUED: +$${gained} (Press [B] to collect)`);
@@ -2933,8 +3032,8 @@ export class Game {
       if (currentObj.id === 'decide_cooperation') {
         const dist = this.player.position.distanceTo(this.world.detectiveWardPos);
         if (dist < 6.0) {
-          const chose1 = this.input.isKeyPressed('Digit1') || this.input.isKeyPressed('Numpad1') || this.input.isKeyDown('Digit1');
-          const chose2 = this.input.isKeyPressed('Digit2') || this.input.isKeyPressed('Numpad2') || this.input.isKeyDown('Digit2');
+          const chose1 = this.input.isKeyPressed('Digit1') || this.input.isKeyPressed('Numpad1');
+          const chose2 = this.input.isKeyPressed('Digit2') || this.input.isKeyPressed('Numpad2');
 
           if (chose1) {
             this.input.consumeKey('Digit1');
