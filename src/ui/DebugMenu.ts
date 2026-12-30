@@ -40,6 +40,7 @@ import { createSideMissionMA04Data } from '../missions/data/MA04_MorningEdition.
 import { createSideMissionW01Data } from '../missions/data/W01_DeadDrop.ts';
 import { createSideMissionW02Data } from '../missions/data/W02_InternalAffairs.ts';
 import { createSideMissionW03Data } from '../missions/data/W03_ThinBlueLine.ts';
+import { createSideMissionW04Data } from '../missions/data/W04_BadgeAndOath.ts';
 import { createSideMissionJ03Data } from '../missions/data/J03_BadCustomers.ts';
 import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
 import { createSideMissionN01Data } from '../missions/data/N01_GhostHardware.ts';
@@ -1305,6 +1306,21 @@ export class DebugMenu {
           { id: 'w03_inspect_affidavit', label: '4. Secure Sworn Affidavit', warpPos: new THREE.Vector3(-125, 0, 81), heading: Math.PI },
           { id: 'w03_escape_sweep', label: '5. Evade Sweep (>80m)', warpPos: new THREE.Vector3(-30, 0, 85), heading: Math.PI / 2 },
           { id: 'w03_return_ward', label: '6. Deliver Affidavit to Ward', warpPos: new THREE.Vector3(78, 0, 84), heading: Math.PI }
+        ]
+      },
+      W04: {
+        id: 'W04',
+        name: 'BADGE AND OATH (Side // Ward 04 FINALE)',
+        createData: (g) => {
+          g.w04CrewSpawned = false;
+          return createSideMissionW04Data(g.world.detectiveWardPos, g.world.cityHallPos, g.world.cityHallPodiumPos);
+        },
+        stages: [
+          { id: 'w04_talk_ward', label: '1. Meet Det. Ward', warpPos: new THREE.Vector3(78, 0, 84), heading: Math.PI },
+          { id: 'w04_goto_plaza', label: '2. Escort to City Hall Plaza', warpPos: new THREE.Vector3(0, 0, -76), heading: 0 },
+          { id: 'w04_clear_hitcrew', label: '3. Clear Dirty-Cop Crew', warpPos: new THREE.Vector3(0, 0, -76), heading: 0, setup: (g) => { g.w04CrewSpawned = false; } },
+          { id: 'w04_open_subpoena', label: '4. Open IA Subpoena Docket', warpPos: new THREE.Vector3(0, 0, -89), heading: 0 },
+          { id: 'w04_justice_choice', label: '5. [1]Federal [2]Shield Rookies', warpPos: new THREE.Vector3(0, 0, -89), heading: 0 }
         ]
       },
       J03: {
