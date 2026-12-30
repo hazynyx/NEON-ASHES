@@ -864,6 +864,14 @@ export class HUD {
       `;
       this.renderW04IASubpoena();
       this.continueMissionBtn.innerText = 'PROCEED TO FINAL FILING [1–2]';
+    } else if (type === 'c01_eviction_notice') {
+      this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: FORGED EVICTION NOTICE';
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Signed By:</strong> Arthur Vane Properties LLC &bull; <strong>Target:</strong> 128 Eastline Block<br>
+        <em>Photocopied 72-hour vacate order using an expired municipal seal. No housing court docket exists — pure intimidation to clear tenants before redevelopment.</em>
+      `;
+      this.renderC01EvictionNotice();
+      this.continueMissionBtn.innerText = 'RETURN TO MRS. GABLE';
     } else if (
       type === 'm16_comms_intercept' ||
       type === 'm17_harlan_wiretap' ||
@@ -1960,6 +1968,54 @@ export class HUD {
     ctx.font = 'bold 9.5px monospace';
     ctx.textAlign = 'center';
     ctx.fillText('FINAL NOTICE', 0, 3);
+    ctx.restore();
+    ctx.textAlign = 'left';
+  }
+
+  private renderC01EvictionNotice(): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    ctx.fillStyle = '#0e1014';
+    ctx.fillRect(0, 0, w, h);
+
+    // Harsh amber-pink carbon notice
+    ctx.fillStyle = '#f5e1d3';
+    ctx.fillRect(28, 12, w - 56, h - 24);
+    ctx.strokeStyle = '#9a3412';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(28, 12, w - 56, h - 24);
+
+    ctx.fillStyle = '#7c2d12';
+    ctx.fillRect(28, 12, w - 56, 32);
+    ctx.fillStyle = '#ffedd5';
+    ctx.font = 'bold 11px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('72-HOUR NOTICE TO VACATE', w / 2, 32);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#1f2937';
+    ctx.font = '9px monospace';
+    ctx.fillText('PROPERTY : 124–132 EASTLINE BLOCK', 42, 68);
+    ctx.fillText('LANDLORD : ARTHUR VANE PROPERTIES LLC', 42, 86);
+    ctx.fillText('DOCKET   : [BLANK / UNFILED]', 42, 104);
+    ctx.fillText('SEAL REF : MUN-2021-EXPIRED', 42, 122);
+
+    // Angled crimson stamp
+    ctx.save();
+    ctx.translate(w / 2, h - 62);
+    ctx.rotate(-0.12);
+    ctx.strokeStyle = '#b91c1c';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(-96, -15, 192, 30);
+    ctx.fillStyle = 'rgba(185, 28, 28, 0.12)';
+    ctx.fillRect(-96, -15, 192, 30);
+    ctx.fillStyle = '#b91c1c';
+    ctx.font = 'bold 11px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('FORGED — NO COURT SEAL', 0, 4);
     ctx.restore();
     ctx.textAlign = 'left';
   }
