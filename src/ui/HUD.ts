@@ -77,7 +77,10 @@ export class HUD {
   private minimapCanvas: HTMLCanvasElement;
   private minimapCtx: CanvasRenderingContext2D;
   private districtLabelEl: HTMLElement | null = null;
+  private compassLabelEl: HTMLElement | null = null;
   private lastMinimapDrawMs: number = 0;
+  private smoothRadarRot: number | null = null;
+  private smoothRadarZoom: number = 0.85;
 
   // Per-field dirty-check cache to eliminate redundant DOM writes every frame
   private hudCache: Record<string, string | number | boolean | null> = {};
@@ -154,6 +157,7 @@ export class HUD {
 
     this.minimapCanvas = document.getElementById('minimap-canvas') as HTMLCanvasElement;
     this.minimapCtx = this.minimapCanvas.getContext('2d')!;
+    this.compassLabelEl = document.getElementById('minimap-compass-label');
 
     this.narrationBarEl = document.getElementById('narration-bar')!;
     this.narrationSpeakerEl = document.getElementById('narration-speaker')!;
@@ -192,7 +196,8 @@ export class HUD {
     world: World,
     lighting: CityLighting,
     interactionText: string | null = null,
-    interactionKey: string = 'E'
+    interactionKey: string = 'E',
+    cameraYaw?: number
   ): void {
     // 1. Health & Stamina
     const hpPercent = Math.max(0, Math.min(100, (player.health / player.maxHealth) * 100));
@@ -350,11 +355,12 @@ export class HUD {
       }
     }
 
-    // 6. Draw Minimap Radar (throttled to ~20 Hz for smooth motion with low CPU cost)
+    // 6. Draw Minimap Radar (throttled to ~30 Hz for smooth GTA V-style damped rotation)
     const nowMs = performance.now();
-    if (nowMs - this.lastMinimapDrawMs >= 50) {
+    const dtMs = this.lastMinimapDrawMs > 0 ? Math.min(100, nowMs - this.lastMinimapDrawMs) : 16;
+    if (this.lastMinimapDrawMs === 0 || nowMs - this.lastMinimapDrawMs >= 33) {
       this.lastMinimapDrawMs = nowMs;
-      this.renderMinimap(player, activeVehicle, missionMgr, world);
+      this.renderMinimap(player, activeVehicle, missionMgr, world, cameraYaw, dtMs / 1000);
     }
   }
 
@@ -362,12 +368,15 @@ export class HUD {
     player: Player,
     activeVehicle: Vehicle | null,
     missionMgr: MissionManager,
-    world: World
+    world: World,
+    cameraYaw?: number,
+    dt: number = 0.033
   ): void {
     const ctx = this.minimapCtx;
     const w = this.minimapCanvas.width;
     const h = this.minimapCanvas.height;
-    const center = w / 2;
+    const pivotX = w / 2;
+    const pivotY = h * 0.62; // GTA V forward-biased pivot so more road ahead is visible
 
     // Clear with dark surface background
     ctx.fillStyle = '#101419';
@@ -375,12 +384,45 @@ export class HUD {
 
     const playerPos = player.position;
     const heading = activeVehicle ? activeVehicle.heading : player.heading;
-    // North-Up minimap: keep streets and landmarks steady (no map rotation)
-    // and rotate the navigation arrow. Vehicle faces -Z at heading 0; on-foot faces +Z.
-    const arrowRotation = activeVehicle ? -heading : Math.PI - heading;
+
+    // GTA V rotation model:
+    // - On foot: follow camera yaw (so WASD strafing/dodging never whips the map).
+    // - In vehicle: smoothly align with the vehicle heading (faces -Z at heading 0).
+    // Canvas world-to-screen mapping puts camera forward (-sin(y), -cos(y)) at UP (0, -1)
+    // when rotating by +y.
+    const targetRot = activeVehicle
+      ? activeVehicle.heading
+      : cameraYaw !== undefined
+        ? cameraYaw
+        : player.heading - Math.PI;
+
+    if (this.smoothRadarRot === null) {
+      this.smoothRadarRot = targetRot;
+    } else {
+      // Shortest-angle exponential damping (glides smoothly instead of snapping)
+      const diff = Math.atan2(
+        Math.sin(targetRot - this.smoothRadarRot),
+        Math.cos(targetRot - this.smoothRadarRot)
+      );
+      this.smoothRadarRot += diff * (1 - Math.exp(-7.5 * dt));
+    }
+    const mapRot = this.smoothRadarRot;
+
+    // Dynamic speed-based zoom (GTA V style: zooms out smoothly as you drive faster)
+    const speedMph = activeVehicle ? activeVehicle.getSpeedMPH() : 0;
+    const targetZoom = activeVehicle
+      ? Math.max(0.55, 0.85 - Math.min(speedMph, 65) * 0.0046)
+      : 0.85;
+    this.smoothRadarZoom += (targetZoom - this.smoothRadarZoom) * (1 - Math.exp(-4.0 * dt));
+
+    // Player/vehicle arrow angle inside the rotated radar frame
+    const arrowRotation = activeVehicle
+      ? mapRot - heading
+      : mapRot + (Math.PI - heading);
 
     ctx.save();
-    ctx.translate(center, center);
+    ctx.translate(pivotX, pivotY);
+    ctx.rotate(mapRot);
 
     // If inside Lena's Apartment interior
     if (playerPos.x > 250 && playerPos.z < -250) {
@@ -449,7 +491,7 @@ export class HUD {
         ctx.stroke();
       }
     } else {
-      const zoom = 0.85; // Pixels per world meter
+      const zoom = this.smoothRadarZoom; // Pixels per world meter (speed-scaled)
 
       // Draw Roads
       ctx.strokeStyle = '#2d3748';
@@ -504,9 +546,9 @@ export class HUD {
 
     ctx.restore();
 
-    // Draw Center Player Blip (Rotating Navigation Arrow)
+    // Draw Player Blip (Forward-biased navigation arrow rotating relative to radar)
     ctx.save();
-    ctx.translate(center, center);
+    ctx.translate(pivotX, pivotY);
     ctx.rotate(arrowRotation);
     ctx.fillStyle = '#38bdf8'; // Cyan player arrow
     ctx.beginPath();
@@ -517,6 +559,23 @@ export class HUD {
     ctx.closePath();
     ctx.fill();
     ctx.restore();
+
+    // Update orbiting "N" compass badge along minimap perimeter (true global North)
+    if (this.compassLabelEl) {
+      const nx = Math.sin(mapRot);
+      const ny = -Math.cos(mapRot);
+      const halfW = w / 2 - 14;
+      const halfH = h / 2 - 14;
+      const scale = Math.min(
+        Math.abs(nx) > 0.001 ? halfW / Math.abs(nx) : Infinity,
+        Math.abs(ny) > 0.001 ? halfH / Math.abs(ny) : Infinity
+      );
+      const cx = Math.round(w / 2 + nx * scale);
+      const cy = Math.round(h / 2 + ny * scale);
+      this.compassLabelEl.style.left = `${cx}px`;
+      this.compassLabelEl.style.top = `${cy}px`;
+      this.compassLabelEl.style.transform = 'translate(-50%, -50%)';
+    }
 
     // Border ring
     ctx.strokeStyle = '#30353a';
