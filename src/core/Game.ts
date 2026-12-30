@@ -296,6 +296,7 @@ export class Game {
         this.pauseMenu.isOpen() ||
         this.debugMenu.isOpen() ||
         this.shopModal.isOpen() ||
+        this.dialogueMgr.isActive ||
         this.hud.isEvidenceOpen ||
         this.hud.isWastedOpen ||
         this.hud.isMissionResultOpen ||
@@ -348,13 +349,13 @@ export class Game {
 
       // 3. Close pause menu, debug menu, shop modal & evidence overlay if open
       if (this.pauseMenu.isOpen()) {
-        this.pauseMenu.close();
+        this.pauseMenu.close(false);
       }
       if (this.debugMenu.isOpen()) {
         this.debugMenu.close();
       }
       if (this.shopModal.isOpen()) {
-        this.shopModal.close();
+        this.shopModal.close(false);
       }
       if (this.hud.isEvidenceOpen) {
         this.hud.hideEvidence();
@@ -1271,7 +1272,7 @@ export class Game {
       this.input.consumeKey('F2');
       this.input.consumeKey('Backquote');
       if (this.pauseMenu.isOpen()) {
-        this.pauseMenu.close();
+        this.pauseMenu.close(false);
       }
       this.debugMenu.toggle();
       return;
@@ -1335,6 +1336,9 @@ export class Game {
       if (this.pauseMenu.isOpen()) {
         this.pauseMenu.close();
       } else if (
+        !this.dialogueMgr.isActive &&
+        !this.shopModal.isOpen() &&
+        !this.hud.isEvidenceOpen &&
         !this.hud.isMissionResultOpen &&
         !this.hud.isWastedOpen &&
         !this.player.isDead &&
@@ -1348,6 +1352,9 @@ export class Game {
       if (this.pauseMenu.isOpen()) {
         this.pauseMenu.close();
       } else if (
+        !this.dialogueMgr.isActive &&
+        !this.shopModal.isOpen() &&
+        !this.hud.isEvidenceOpen &&
         !this.hud.isMissionResultOpen &&
         !this.hud.isWastedOpen &&
         !this.player.isDead &&
