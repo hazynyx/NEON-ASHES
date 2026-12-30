@@ -1,5 +1,10 @@
 import * as THREE from 'three';
 import { ApartmentInterior } from './ApartmentInterior.ts';
+import {
+  getBuildingFacadeTextures,
+  getGroundGlowTexture,
+  getProceduralTextures
+} from '../rendering/ProceduralTextures.ts';
 
 export interface WorldPOI {
   id: string;
@@ -116,7 +121,11 @@ export class World {
   public garageBeaconGroup!: THREE.Group;
 
   // Streetlights
+  // Streetlights & emissive pools
   private streetlightPoints: THREE.PointLight[] = [];
+  private glowPoolMats: THREE.MeshBasicMaterial[] = [];
+  private facadeMats: THREE.MeshStandardMaterial[] = [];
+  private lastIsDuskOrNight: boolean | null = null;
 
   constructor(scene: THREE.Scene) {
     this.scene = scene;
@@ -206,18 +215,25 @@ export class World {
 
     // 23. Add Street Furniture & Props (Streetlights, Dumpsters, Hydrants)
     this.createStreetProps();
+
+    // 24. Add Instanced District Vegetation (Street Trees, Harbor Palms, City Hall Cypresses)
+    this.createInstancedVegetation();
   }
 
   private createRoadGrid(): void {
+    const tex = getProceduralTextures();
     const roadMat = new THREE.MeshStandardMaterial({
-      color: 0x22262c,
-      roughness: 0.8,
-      metalness: 0.15
+      color: 0xffffff,
+      map: tex.asphalt,
+      roughnessMap: tex.asphaltRoughness,
+      roughness: 0.72,
+      metalness: 0.2
     });
 
     const sidewalkMat = new THREE.MeshStandardMaterial({
-      color: 0x3d444d,
-      roughness: 0.9,
+      color: 0xffffff,
+      map: tex.sidewalk,
+      roughness: 0.88,
       metalness: 0.05
     });
 
@@ -279,35 +295,76 @@ export class World {
       line.position.set(0, 0.035, z);
       this.scene.add(line);
     });
+
+    // Crisp zebra crosswalks at all 25 intersections using shared geometries
+    const stripeGeoNS = new THREE.PlaneGeometry(0.95, 3.0);
+    const stripeGeoEW = new THREE.PlaneGeometry(3.0, 0.95);
+    const stripeOffsets = [-5.0, -3.0, -1.0, 1.0, 3.0, 5.0];
+    avenuePositions.forEach(ax => {
+      streetPositions.forEach(sz => {
+        for (const off of stripeOffsets) {
+          const ns1 = new THREE.Mesh(stripeGeoNS, whiteLineMat);
+          ns1.rotation.x = -Math.PI / 2;
+          ns1.position.set(ax + off, 0.04, sz - 9.0);
+          this.scene.add(ns1);
+          const ns2 = new THREE.Mesh(stripeGeoNS, whiteLineMat);
+          ns2.rotation.x = -Math.PI / 2;
+          ns2.position.set(ax + off, 0.04, sz + 9.0);
+          this.scene.add(ns2);
+          const ew1 = new THREE.Mesh(stripeGeoEW, whiteLineMat);
+          ew1.rotation.x = -Math.PI / 2;
+          ew1.position.set(ax - 9.0, 0.04, sz + off);
+          this.scene.add(ew1);
+          const ew2 = new THREE.Mesh(stripeGeoEW, whiteLineMat);
+          ew2.rotation.x = -Math.PI / 2;
+          ew2.position.set(ax + 9.0, 0.04, sz + off);
+          this.scene.add(ew2);
+        }
+      });
+    });
   }
 
   private createCityBuildings(): void {
-    const buildingColors = [0x2c333a, 0x1f2429, 0x363d45, 0x272c33, 0x3a424b];
-    const windowMat = new THREE.MeshBasicMaterial({ color: 0xffd993 }); // Warm lit windows
-    const darkWindowMat = new THREE.MeshStandardMaterial({ color: 0x0d1117, roughness: 0.2, metalness: 0.9 });
+    const facade = getBuildingFacadeTextures();
+    const buildingTints = [0xcbd5e1, 0x94a3b8, 0xb8c2cc, 0xa8b5c2, 0xd6d3d1];
+    const sharedAcGeo = new THREE.BoxGeometry(4, 2, 4);
+    const sharedAcMat = new THREE.MeshStandardMaterial({ color: 0x4a5568, metalness: 0.5, roughness: 0.6 });
+    const sharedSignGeo = new THREE.BoxGeometry(6, 1.2, 0.4);
+    const signMats = [0xe74c3c, 0x3498db, 0xe67e22, 0x9b59b6].map(
+      c => new THREE.MeshBasicMaterial({ color: c })
+    );
 
-    // Grid blocks between roads
+    // Deterministic pseudo-random per block so city skyline is stable
+    let seed = 42;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+
     const blockXCoords = [-75, -25, 25, 75];
     const blockZCoords = [-90, -30, 30, 90];
 
     blockXCoords.forEach(bx => {
       blockZCoords.forEach(bz => {
-        // Skip blocks reserved for Lena's Apartment and Adrian's Garage
         if (Math.abs(bx - 25) < 15 && Math.abs(bz - (-30)) < 15) return;
         if (Math.abs(bx - (-75)) < 15 && Math.abs(bz - 30) < 15) return;
 
-        // Populate block with 2-4 varied buildings
         const bWidth = 24;
         const bDepth = 32;
-        const bHeight = 15 + Math.random() * 35; // 15m to 50m tall
+        const bHeight = 16 + rand() * 34;
 
         const bGeo = new THREE.BoxGeometry(bWidth, bHeight, bDepth);
-        const col = buildingColors[Math.floor(Math.random() * buildingColors.length)];
+        const tint = buildingTints[Math.floor(rand() * buildingTints.length)];
         const bMat = new THREE.MeshStandardMaterial({
-          color: col,
-          roughness: 0.7,
-          metalness: 0.2
+          color: tint,
+          map: facade.map,
+          emissive: 0xffd9a0,
+          emissiveMap: facade.emissiveMap,
+          emissiveIntensity: 0.85,
+          roughness: 0.65,
+          metalness: 0.25
         });
+        this.facadeMats.push(bMat);
 
         const building = new THREE.Mesh(bGeo, bMat);
         building.position.set(bx, bHeight / 2, bz);
@@ -315,43 +372,23 @@ export class World {
         building.receiveShadow = true;
         this.scene.add(building);
 
-        // Add to colliders & minimap
         const bbox = new THREE.Box3().setFromObject(building);
         this.colliders.push(bbox);
         this.buildingRects.push({ x: bx, z: bz, w: bWidth, d: bDepth });
 
-        // Add decorative rooftop AC unit or antenna
-        const acGeo = new THREE.BoxGeometry(4, 2, 4);
-        const acMat = new THREE.MeshStandardMaterial({ color: 0x4a5568, metalness: 0.5 });
-        const ac = new THREE.Mesh(acGeo, acMat);
-        ac.position.set(bx + (Math.random() * 4 - 2), bHeight + 1, bz + (Math.random() * 4 - 2));
+        // Cornice parapet trim
+        const cornice = new THREE.Mesh(new THREE.BoxGeometry(bWidth + 0.8, 0.8, bDepth + 0.8), sharedAcMat);
+        cornice.position.set(bx, bHeight + 0.4, bz);
+        this.scene.add(cornice);
+
+        // Rooftop AC unit
+        const ac = new THREE.Mesh(sharedAcGeo, sharedAcMat);
+        ac.position.set(bx + (rand() * 4 - 2), bHeight + 1.4, bz + (rand() * 4 - 2));
         this.scene.add(ac);
 
-        // Add lit window strips on front and side facades
-        const numFloors = Math.floor(bHeight / 3.5);
-        for (let f = 1; f < numFloors; f++) {
-          const floorY = f * 3.5;
-          // Front window strip
-          const winGeo = new THREE.PlaneGeometry(bWidth * 0.75, 1.2);
-          const winMat = (f % 2 === 0 || Math.random() > 0.3) ? windowMat : darkWindowMat;
-          const winMesh = new THREE.Mesh(winGeo, winMat);
-          winMesh.position.set(bx, floorY, bz + bDepth / 2 + 0.05);
-          this.scene.add(winMesh);
-
-          // Back window strip
-          const winMeshBack = new THREE.Mesh(winGeo, winMat);
-          winMeshBack.position.set(bx, floorY, bz - bDepth / 2 - 0.05);
-          winMeshBack.rotation.y = Math.PI;
-          this.scene.add(winMeshBack);
-        }
-
-        // Add subtle neon shop sign on ground floor for night atmosphere
-        if (Math.random() > 0.4) {
-          const signColors = [0xe74c3c, 0x3498db, 0xe67e22, 0x9b59b6];
-          const signCol = signColors[Math.floor(Math.random() * signColors.length)];
-          const signGeo = new THREE.BoxGeometry(6, 1.2, 0.4);
-          const signMat = new THREE.MeshBasicMaterial({ color: signCol });
-          const sign = new THREE.Mesh(signGeo, signMat);
+        if (rand() > 0.4) {
+          const signMat = signMats[Math.floor(rand() * signMats.length)];
+          const sign = new THREE.Mesh(sharedSignGeo, signMat);
           sign.position.set(bx, 4, bz + bDepth / 2 + 0.3);
           this.scene.add(sign);
         }
@@ -861,8 +898,19 @@ export class World {
 
   private createStreetProps(): void {
     const poleGeo = new THREE.CylinderGeometry(0.12, 0.16, 7);
-    const poleMat = new THREE.MeshStandardMaterial({ color: 0x2d3748, metalness: 0.6 });
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x2d3748, metalness: 0.6, roughness: 0.5 });
+    const headGeo = new THREE.BoxGeometry(0.6, 0.25, 1.2);
     const lampMat = new THREE.MeshBasicMaterial({ color: 0xfff4d0 });
+    const glowGeo = new THREE.PlaneGeometry(14, 14);
+    const glowTex = getGroundGlowTexture();
+    const glowMat = new THREE.MeshBasicMaterial({
+      map: glowTex,
+      transparent: true,
+      opacity: 0.34,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    this.glowPoolMats.push(glowMat);
 
     // Place streetlights along road intersections
     const lightCoords = [
@@ -877,23 +925,28 @@ export class World {
       { x: 42, z: 60 }, { x: 58, z: 60 }
     ];
 
-    lightCoords.forEach(coord => {
+    lightCoords.forEach((coord, idx) => {
       const pole = new THREE.Mesh(poleGeo, poleMat);
       pole.position.set(coord.x, 3.5, coord.z);
-      pole.castShadow = true;
       this.scene.add(pole);
 
-      // Lamp head
-      const headGeo = new THREE.BoxGeometry(0.6, 0.25, 1.2);
       const head = new THREE.Mesh(headGeo, lampMat);
       head.position.set(coord.x, 7, coord.z);
       this.scene.add(head);
 
-      // Point light
-      const pLight = new THREE.PointLight(0xffecd1, 4.2, 38, 1.0);
-      pLight.position.set(coord.x, 6.8, coord.z);
-      this.scene.add(pLight);
-      this.streetlightPoints.push(pLight);
+      // Soft additive ground pool (zero real-time light cost)
+      const pool = new THREE.Mesh(glowGeo, glowMat);
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.set(coord.x, 0.045, coord.z);
+      this.scene.add(pool);
+
+      // Cap real-time PointLights to 6 strategic fixtures for GPU efficiency
+      if (idx % 3 === 0) {
+        const pLight = new THREE.PointLight(0xffecd1, 4.2, 42, 1.0);
+        pLight.position.set(coord.x, 6.8, coord.z);
+        this.scene.add(pLight);
+        this.streetlightPoints.push(pLight);
+      }
     });
 
     // Add dumpsters & trash cans
@@ -903,13 +956,99 @@ export class World {
       const dumpster = new THREE.Mesh(dumpsterGeo, dumpsterMat);
       const dz = (i % 2 === 0) ? -25 : 35;
       dumpster.position.set(dx, 0.9, dz);
-      dumpster.castShadow = true;
       dumpster.receiveShadow = true;
       this.scene.add(dumpster);
 
       const dBox = new THREE.Box3().setFromObject(dumpster);
       this.colliders.push(dBox);
     });
+  }
+
+  private createInstancedVegetation(): void {
+    const dummy = new THREE.Object3D();
+
+    // 1. Street trees (instanced trunks + canopies — 2 draw calls for 32 trees)
+    const treePositions: Array<[number, number, number]> = [];
+    for (const x of [-41, -9, 9, 41, 59]) {
+      for (const z of [-105, -75, -45, -15, 15, 45, 75, 105]) {
+        // Keep Lena's apt & diner clear
+        if (Math.abs(x - 41) < 12 && Math.abs(z - (-30)) < 20) continue;
+        if (Math.abs(x - 41) < 12 && Math.abs(z - 35) < 15) continue;
+        treePositions.push([x, 0, z]);
+      }
+    }
+
+    const trunkGeo = new THREE.CylinderGeometry(0.18, 0.28, 3.2, 6);
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4b3621, roughness: 0.95 });
+    const canopyGeo = new THREE.DodecahedronGeometry(1.7, 0);
+    const canopyMat = new THREE.MeshStandardMaterial({ color: 0x2d4f38, roughness: 0.85 });
+
+    const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, treePositions.length);
+    const canopies = new THREE.InstancedMesh(canopyGeo, canopyMat, treePositions.length);
+    treePositions.forEach(([x, y, z], i) => {
+      const s = 0.85 + ((i * 37) % 10) * 0.035;
+      dummy.position.set(x, y + 1.6 * s, z);
+      dummy.scale.set(s, s, s);
+      dummy.rotation.set(0, i * 0.8, 0);
+      dummy.updateMatrix();
+      trunks.setMatrixAt(i, dummy.matrix);
+
+      dummy.position.set(x, y + 3.8 * s, z);
+      dummy.scale.set(s * 1.15, s * 0.95, s * 1.15);
+      dummy.updateMatrix();
+      canopies.setMatrixAt(i, dummy.matrix);
+    });
+    trunks.instanceMatrix.needsUpdate = true;
+    canopies.instanceMatrix.needsUpdate = true;
+    this.scene.add(trunks, canopies);
+
+    // 2. Coastal Palms near Harbor, Overlook & Silver Coast
+    const palmCoords: Array<[number, number]> = [
+      [105, -162], [118, -148], [126, -158],
+      [78, -168], [52, -172],
+      [102, 132], [128, 128], [134, 148]
+    ];
+    const pTrunkGeo = new THREE.CylinderGeometry(0.14, 0.24, 5.5, 6);
+    const pTrunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4632, roughness: 0.95 });
+    const pLeafGeo = new THREE.ConeGeometry(2.1, 1.3, 6);
+    const pLeafMat = new THREE.MeshStandardMaterial({ color: 0x355e3b, roughness: 0.8 });
+
+    const pTrunks = new THREE.InstancedMesh(pTrunkGeo, pTrunkMat, palmCoords.length);
+    const pLeaves = new THREE.InstancedMesh(pLeafGeo, pLeafMat, palmCoords.length);
+    palmCoords.forEach(([x, z], i) => {
+      dummy.position.set(x, 2.75, z);
+      dummy.rotation.set(0.06, i * 1.1, 0.04);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      pTrunks.setMatrixAt(i, dummy.matrix);
+
+      dummy.position.set(x + 0.15, 5.6, z + 0.1);
+      dummy.rotation.set(0, i * 0.9, 0);
+      dummy.scale.set(1.1, 0.9, 1.1);
+      dummy.updateMatrix();
+      pLeaves.setMatrixAt(i, dummy.matrix);
+    });
+    pTrunks.instanceMatrix.needsUpdate = true;
+    pLeaves.instanceMatrix.needsUpdate = true;
+    this.scene.add(pTrunks, pLeaves);
+
+    // 3. Trimmed Cypresses framing City Hall Plaza
+    const cypressCoords: Array<[number, number]> = [
+      [-14, -84], [-14, -92], [14, -84], [14, -92],
+      [-12, -104], [12, -104]
+    ];
+    const cGeo = new THREE.ConeGeometry(0.9, 4.6, 7);
+    const cMat = new THREE.MeshStandardMaterial({ color: 0x1f3a2e, roughness: 0.85 });
+    const cypresses = new THREE.InstancedMesh(cGeo, cMat, cypressCoords.length);
+    cypressCoords.forEach(([x, z], i) => {
+      dummy.position.set(x, 2.3, z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      cypresses.setMatrixAt(i, dummy.matrix);
+    });
+    cypresses.instanceMatrix.needsUpdate = true;
+    this.scene.add(cypresses);
   }
 
   private createOldHarborPier(): void {
@@ -3168,9 +3307,17 @@ export class World {
 
   public updateStreetlights(timeOfDay: number): void {
     const isDuskOrNight = timeOfDay < 6.5 || timeOfDay > 18.0;
+    if (this.lastIsDuskOrNight === isDuskOrNight) return;
+    this.lastIsDuskOrNight = isDuskOrNight;
     const intensity = isDuskOrNight ? 1.0 : 0.25;
     this.streetlightPoints.forEach(light => {
       light.intensity = 4.2 * intensity;
+    });
+    this.glowPoolMats.forEach(mat => {
+      mat.opacity = isDuskOrNight ? 0.34 : 0.04;
+    });
+    this.facadeMats.forEach(mat => {
+      mat.emissiveIntensity = isDuskOrNight ? 0.95 : 0.12;
     });
   }
 }
