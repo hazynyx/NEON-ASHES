@@ -58,6 +58,7 @@ import { createSideMissionJ04Data } from '../missions/data/J04_Family.ts';
 import { createSideMissionN01Data } from '../missions/data/N01_GhostHardware.ts';
 import { createSideMissionN02Data } from '../missions/data/N02_DeadCredentials.ts';
 import { createSideMissionN03Data } from '../missions/data/N03_BlackBox.ts';
+import { createSideMissionN04Data } from '../missions/data/N04_ZeroTrace.ts';
 import { PoliceManager } from '../police/PoliceAI.ts';
 import { DestinationMarker } from '../world/DestinationMarker.ts';
 import { NarrationManager } from '../audio/NarrationManager.ts';
@@ -179,6 +180,9 @@ export class Game {
   public n02AuditPulled: boolean = false;
   public n03OpsSpawned: boolean = false;
   public n03BoxRecovered: boolean = false;
+  public n04WipeTeamSpawned: boolean = false;
+  public n04Choice: 'ghost' | 'record' | null = null;
+  public noraArcComplete: boolean = false;
   public noraTrustsKaleb: boolean = false;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -999,6 +1003,11 @@ export class Game {
           this.world.noraPos,
           this.world.redwaterPos
         );
+      case 'N04':
+        return createSideMissionN04Data(
+          this.world.noraLoftPos,
+          this.world.noraPos
+        );
       default:
         return null;
     }
@@ -1754,6 +1763,14 @@ export class Game {
           return { text: "Talk to Nora Kess", key: 'F' };
         } else if (currentObj.id === 'n03_recover_box' && this.player.position.distanceTo(this.world.redwaterPos) < 8.5) {
           return { text: "Extract Dragnet Black Box", key: 'E' };
+        }
+      } else if (mId === 'N04') {
+        if (currentObj.id === 'n04_talk_nora' && this.player.position.distanceTo(this.world.noraPos) < 6.5) {
+          return { text: "Talk to Nora Kess", key: 'F' };
+        } else if (currentObj.id === 'n04_open_purge' && this.player.position.distanceTo(this.world.noraPos) < 7.0) {
+          return { text: "Boot Dragnet Purge Console", key: 'E' };
+        } else if (currentObj.id === 'n04_purge_choice' && this.player.position.distanceTo(this.world.noraPos) < 10.0) {
+          return { text: "[1] Ghost Nora  |  [2] Mirror to IA", key: '1-2' };
         }
       }
     }
@@ -4423,6 +4440,76 @@ export class Game {
           { speaker: 'NORA KESS', text: "No. I just built the headlights so they didn't have to hunt in the dark." }
         ], () => this.missionMgr.advanceObjective());
       }
+    }
+    // ==========================================
+    // Side Mission N04: ZERO TRACE (Nora Kess Arc Finale)
+    // ==========================================
+    if (this.missionMgr.currentMission?.id === 'N04') {
+      const loft = this.world.noraLoftPos;
+      if (currentObj.id === 'n04_talk_nora' && this.player.position.distanceTo(this.world.noraPos) < 6.5 && (this.input.isKeyPressed('KeyF') || this.input.isKeyPressed('KeyE'))) {
+        this.input.consumeKey('KeyF');
+        this.input.consumeKey('KeyE');
+        this.setNoraVisible(true);
+        this.n04WipeTeamSpawned = false;
+        this.dialogueMgr.startDialogue([
+          { speaker: 'NORA KESS', text: "They pinged the black box during cold boot. VSS wipe team is already turning onto the block." },
+          { speaker: 'KALEB', text: "Keep the purge rig warm. I'll hold the alley." }
+        ], () => this.missionMgr.advanceObjective());
+      } else if (currentObj.id === 'n04_defend_loft') {
+        if (!this.n04WipeTeamSpawned) {
+          this.n04WipeTeamSpawned = true;
+          this.enemyMgr.clear();
+          this.enemyMgr.spawnEnemies([
+            new THREE.Vector3(loft.x + 8, 0, loft.z - 5),
+            new THREE.Vector3(loft.x + 10, 0, loft.z + 2),
+            new THREE.Vector3(loft.x + 7, 0, loft.z + 7)
+          ]);
+        }
+        if (this.enemyMgr.areAllDead()) {
+          this.hud.showNotification('WIPE TEAM DOWN — BOOT THE PURGE CONSOLE [E]');
+          this.missionMgr.advanceObjective();
+        }
+      } else if (currentObj.id === 'n04_open_purge' && this.player.position.distanceTo(this.world.noraPos) < 7.0 && this.input.isKeyPressed('KeyE')) {
+        this.input.consumeKey('KeyE');
+        this.audio.playRadioClick();
+        this.input.exitPointerLock();
+        this.hud.showEvidence('n04_purge_console', () => {
+          this.input.requestPointerLock();
+          this.missionMgr.advanceObjective();
+        });
+      } else if (currentObj.id === 'n04_purge_choice' && this.player.position.distanceTo(this.world.noraPos) < 10.0) {
+        if (this.input.isKeyPressed('Digit1') || this.input.isKeyPressed('Numpad1')) {
+          this.input.consumeKey('Digit1'); this.input.consumeKey('Numpad1');
+          this.audio.playRadioClick();
+          this.n04Choice = 'ghost';
+          this.noraArcComplete = true;
+          this.noraTrustsKaleb = true;
+          this.setNoraVisible(false);
+          this.hud.showNotification('ZERO TRACE: NORA KESS ERASED — CORE WIPED');
+          this.dialogueMgr.startDialogue([
+            { speaker: 'KALEB', text: "Ghost Protocol. Your name leaves the grid first, then the core burns." },
+            { speaker: 'NORA KESS', text: "Thank you, Voss. If you ever need an engineer who doesn't exist — you won't find me." }
+          ], () => this.missionMgr.advanceObjective());
+        } else if (this.input.isKeyPressed('Digit2') || this.input.isKeyPressed('Numpad2')) {
+          this.input.consumeKey('Digit2'); this.input.consumeKey('Numpad2');
+          this.audio.playRadioClick();
+          this.n04Choice = 'record';
+          this.noraArcComplete = true;
+          this.noraTrustsKaleb = true;
+          this.hud.showNotification('FULL RECORD: SIGNED CORE MIRRORED TO IA');
+          this.dialogueMgr.startDialogue([
+            { speaker: 'KALEB', text: "If Cross sees an unsigned dump, he'll call it forged. Put your name on the warrant." },
+            { speaker: 'NORA KESS', text: "Fair. I built the engine. I can survive the testimony." }
+          ], () => this.missionMgr.advanceObjective());
+        }
+      }
+    }
+  }
+
+  public setNoraVisible(visible: boolean): void {
+    const nora = this.npcMgr.npcs.find(n => n.data.id === 'nora_kess');
+    if (nora) {
+      nora.mesh.visible = visible;
     }
   }
 
