@@ -588,6 +588,23 @@
     - `src/audio/AudioManifest.ts`: documented `/assets/audio/...` manifest ready for generated audio assets (§23).
     - `vite.config.ts` `manualChunks`: zero chunk-size warnings; entry `index.js` dropped from `1,212.57 kB` → **`278.74 kB`** (`67.47 kB` gzip) alongside `vendor-three` (`687.60 kB`), `ui-hud` (`90.53 kB`), `world` (`72.94 kB`), `missions-data` (`53.11 kB`), `debug-menu` (`50.62 kB`).
     - `scripts/test_visual_polish_and_qa.js`: PASSED (0 errors, `calls=783, tris=21466, geo=691, tex=22`, host OS pointer unlocked).
-  - `npm run build` passes clean (`2.23s`).
+  - **Polish Pass #2, Bug Fixes & Full QA Sweep Complete (All 0 Page Errors):**
+    - `src/rendering/ProceduralTextures.ts` (`bda7904`) & `src/world/World.ts` (`eb92c87`, `480e7b1`, `b5c0c77`): scrolling harbor water ripple CanvasTexture (illuminated dusk emissive), 3 bobbing red/green harbor buoys, Eastline yellow construction crane + aviation beacon, Precinct 09 pulsing red/blue roof beacon, instanced traffic signal poles + fire hydrants at 9 central intersections, ground plane ended at `z=-200`, and **Pier 19 concrete slab lowered to `y=0.08`** (`interiorFloor` adjusted to match) so characters/cars stand cleanly above deck with unobstructed harbor water views.
+    - `src/world/World.ts` (`b2de373`), `src/ui/HUD.ts` (`3fc54cb`), `src/ui/PauseMenu.ts` (`397878e`): added static `World.getDistrictName(x, z)` covering all **8 canonical Vespera districts** (`EASTLINE`, `SOUTHSIDE`, `OLD HARBOR`, `CENTRAL VESPER`, `NORTH HEIGHTS`, `WEST INDUSTRIAL`, `SILVER COAST`, `REDWATER`) on the minimap, GPS readout, and tactical map canvas.
+    - `src/ui/PauseMenu.ts` (`21481b6`) & `src/core/Game.ts` (`4976d41`): **fixed manual/quick save bug** where `#save-btn-*` and `#pause-quicksave-btn` omitted `economyMgr` & `storyFlags` from SaveSystem v3 payloads.
+    - `src/ui/PauseMenu.ts` (`6fea8ce`), `src/ui/ShopModal.ts` (`f1af653`), `src/core/Game.ts` (`4e915a2`), `src/ui/DebugMenu.ts` (`dd7b378`): added `close(false)` for programmatic closes so DebugMenu/death never resume simulation or steal pointer lock, and guarded canvas click/`KeyM`/`F1` during dialogue, shop, and evidence modals.
+    - `src/ui/DebugMenu.ts` (`5883ea9`): aligned stale teleport & `M13` labels with the `M01–M30` canon (`Precinct 09` → `M18`, `Silver Coast Hangar` → `M28`, `City Hall Plaza` → `M29/M30`).
+    - `src/ui/HUD.ts` (`0a575d6`): added per-field DOM dirty-checking cache (eliminating redundant `innerText`/`innerHTML`/style writes every frame) and throttled minimap canvas redraw to **20 Hz** (`50ms`).
+    - `src/core/Game.ts` (`f573bd1`): **fixed `M05`/`M10` `debrief_mara` collision** (M05 prompt and handler were unguarded and collided with M10 when talking to Mara Vale).
+    - **Verified Suites (All 0 Page Errors, Host OS Pointer Unlocked):**
+      - `scripts/test_visual_polish_and_qa.js` (expanded w/ real `#save-btn-slot3` v3 round-trip, 8/8 districts, `DebugMenu.open()` lock guard): **PASSED** (`calls=808, tris=23118, geo=716, tex=23`).
+      - `scripts/test_md_checklist_final.js` (50 missions, 7/7 events): **PASSED**.
+      - `scripts/test_m16_m30_canon.js` (canonical M16–M30 chain): **PASSED**.
+      - `scripts/test_police_ai.js` (all 5 tests incl. 5★ helicopter): **PASSED**.
+      - `scripts/test_economy_factions.js` & `scripts/test_phase7_world_sim.js`: **PASSED**.
+      - `scripts/test_m30_last_light.js` (all 5 epilogue combinations): **PASSED**.
+      - `scripts/test_camera_views.js` (fixed obsolete screenshot path to `screenshots/`): **PASSED**.
+      - `scripts/test_e2e_campaign.js` (M01–M10 full sequential chaining + 7 deep milestones): **114/114 PASSED (100%)**.
+  - `npm run build` passes clean (`2.18s`, zero warnings).
 - **Next Task:**
-  - Generate & drop in audio assets listed in `src/audio/AudioManifest.ts` (**Phase 8 §23 Audio**) once the user chooses voices/music/SFX, plus optional visual pass for remaining district props (Redwater crane, Precinct beacon pulse, harbor water waves).
+  - Generate & drop in audio assets listed in `src/audio/AudioManifest.ts` (**Phase 8 §23 Audio**) once the user chooses voices/music/SFX.
