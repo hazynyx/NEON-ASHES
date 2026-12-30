@@ -131,6 +131,18 @@ export class World {
   private harborBuoys: THREE.Group[] = [];
   private precinctRedBeacon: THREE.MeshBasicMaterial | null = null;
   private precinctBlueBeacon: THREE.MeshBasicMaterial | null = null;
+
+  public static getDistrictName(x: number, z: number): string {
+    if (x > 250 && z < -250) return '128 EASTLINE // UNIT 102';
+    if (x > 80 && z > 20) return 'SILVER COAST';
+    if (z > 110 && x >= -80 && x <= 80) return 'REDWATER';
+    if (z > 30 && x >= -80 && x <= 80) return 'SOUTHSIDE';
+    if (x < -75 && z < -110) return 'NORTH HEIGHTS';
+    if (z < -120 && x >= -95) return 'OLD HARBOR';
+    if (x < -80 && z >= -110) return 'WEST INDUSTRIAL';
+    if (x >= -80 && x <= 20 && z >= -120 && z <= 30) return 'CENTRAL VESPER';
+    return 'EASTLINE';
+  }
   private craneTipMat: THREE.MeshBasicMaterial | null = null;
 
   constructor(scene: THREE.Scene) {
