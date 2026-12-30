@@ -3,7 +3,8 @@ import { MissionData, ObjectiveType } from '../Mission.ts';
 
 export function createSideMissionN02Data(
   noraPos: THREE.Vector3,
-  vssFacilityPos: THREE.Vector3
+  vssFacilityPos: THREE.Vector3,
+  vssTerminalPos: THREE.Vector3
 ): MissionData {
   return {
     id: 'N02',
@@ -35,8 +36,8 @@ export function createSideMissionN02Data(
         id: 'n02_pull_audit',
         type: ObjectiveType.INVESTIGATE,
         description: "Pull the cloned badge audit log from VSS terminal [E]",
-        targetPosition: vssFacilityPos.clone(),
-        targetDistance: 8.5,
+        targetPosition: vssTerminalPos.clone(),
+        targetDistance: 6.5,
         isCompleted: false
       },
       {
