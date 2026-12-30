@@ -116,7 +116,10 @@ export class ShopModal {
     });
 
     if (this.activeTab === 'supplies') {
-      const repairPrice = eco.getRepairCost(player.health);
+      const activeCar = this.game.vehicleMgr.activeVehicle;
+      const conditionPct = activeCar ? activeCar.health : player.health;
+      const needsRepair = activeCar ? activeCar.health < 100 || player.health < 100 : player.health < 100;
+      const repairPrice = eco.getRepairCost(conditionPct);
       const pistolPrice = eco.getItemPrice(SHOP_PRICES.pistolAmmoBox);
       const shotgunAmmoPrice = eco.getItemPrice(SHOP_PRICES.shotgunAmmoBox);
       const shotgunPrice = eco.getItemPrice(SHOP_PRICES.shotgunUnlock);
@@ -133,7 +136,7 @@ export class ShopModal {
         ${this.row('9mm Pistol Ammo Box', '+12 reserve rounds', `$${pistolPrice}`, 'buy-pistol-ammo', player.cash < pistolPrice)}
         ${this.row('12G Shotgun Shell Box', '+6 reserve shells', `$${shotgunAmmoPrice}`, 'buy-shotgun-ammo', !player.hasShotgun || player.cash < shotgunAmmoPrice)}
         ${this.row('12G Tactical Shotgun', player.hasShotgun ? 'Already unlocked' : 'Permanent arsenal unlock', player.hasShotgun ? 'OWNED' : `$${shotgunPrice}`, 'buy-shotgun', player.hasShotgun || player.cash < shotgunPrice)}
-        ${this.row('Garage Service & Repair', 'Full tune-up / restore vehicle & armor', `$${repairPrice}`, 'buy-repair', player.cash < repairPrice)}
+        ${this.row('Garage Service & Repair', needsRepair ? (activeCar ? `Repair ${activeCar.config.name} (${Math.round(activeCar.health)}%)` : 'Full tune-up & restore stamina/HP') : 'Already at 100% condition', needsRepair ? `$${repairPrice}` : 'MAX', 'buy-repair', !needsRepair || player.cash < repairPrice)}
       `;
 
       this.bind('buy-medkit', () => {
@@ -183,6 +186,9 @@ export class ShopModal {
         player.cash = res.newCash;
         player.health = player.maxHealth;
         player.stamina = player.maxStamina;
+        if (this.game.vehicleMgr.activeVehicle) {
+          this.game.vehicleMgr.activeVehicle.health = this.game.vehicleMgr.activeVehicle.maxHealth;
+        }
         this.game.audio.playDoorSlam();
         this.game.hud.showNotification(`GARAGE SERVICE COMPLETE (-$${repairPrice})`);
         this.render();
