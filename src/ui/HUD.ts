@@ -840,6 +840,14 @@ export class HUD {
       `;
       this.renderN04PurgeConsole();
       this.continueMissionBtn.innerText = 'PROCEED TO FINAL PROTOCOL [1–2]';
+    } else if (type === 'w02_chain_ledger') {
+      this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: PRECINCT 09 CHAIN-OF-CUSTODY LEDGER';
+      this.evidenceCaptionEl.innerHTML = `
+        <strong>Department:</strong> VCPD Internal Affairs &bull; <strong>Precinct:</strong> 09 Evidence Annex<br>
+        <em>Tampered sign-out sheets showing seized syndicate cash and witness tapes removed by Sgt. R. Bell under a command override from Chief M. Harlan.</em>
+      `;
+      this.renderW02ChainLedger();
+      this.continueMissionBtn.innerText = 'RETURN LEDGER TO DET. WARD';
     } else if (
       type === 'm16_comms_intercept' ||
       type === 'm17_harlan_wiretap' ||
@@ -1937,6 +1945,62 @@ export class HUD {
     ctx.textAlign = 'center';
     ctx.fillText('FINAL NOTICE', 0, 3);
     ctx.restore();
+    ctx.textAlign = 'left';
+  }
+
+  private renderW02ChainLedger(): void {
+    const ctx = this.photoCanvas.getContext('2d');
+    if (!ctx) return;
+    const w = this.photoCanvas.width;
+    const h = this.photoCanvas.height;
+
+    ctx.fillStyle = '#070b14';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = '#3b82f6';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(16, 12, w - 32, h - 24);
+
+    // Navy/gold IA header
+    ctx.fillStyle = '#0f1f3d';
+    ctx.fillRect(18, 14, w - 36, 32);
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 10.5px monospace';
+    ctx.fillText('VCPD IA // PRECINCT 09 EVIDENCE CHAIN LOG', 28, 34);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '9px monospace';
+    ctx.fillText('CASE ID', 28, 64);
+    ctx.fillText('ITEM', 112, 64);
+    ctx.fillText('STATUS', 258, 64);
+    ctx.strokeStyle = '#1e3a8a';
+    ctx.beginPath();
+    ctx.moveTo(28, 70);
+    ctx.lineTo(w - 28, 70);
+    ctx.stroke();
+
+    const rows = [
+      { id: '09-4412', item: 'HARBOR CASH BAG', status: 'MISSING', col: '#ef4444' },
+      { id: '09-4418', item: 'ADRIAN VOSS TAPE', status: 'SEAL BROKEN', col: '#f59e0b' },
+      { id: '09-4429', item: 'BURNER SIM #04', status: 'SIGNED OUT', col: '#f59e0b' },
+      { id: '09-4435', item: 'DASH CAM REEL', status: 'WIPED', col: '#ef4444' }
+    ];
+    rows.forEach((r, idx) => {
+      const y = 94 + idx * 24;
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(r.id, 28, y);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText(r.item, 112, y);
+      ctx.fillStyle = r.col;
+      ctx.fillText(r.status, 258, y);
+    });
+
+    ctx.fillStyle = '#172554';
+    ctx.fillRect(28, h - 52, w - 56, 26);
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 8.5px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('SIGN-OUT: SGT. R. BELL  •  OVERRIDE: CHIEF M. HARLAN', w / 2, h - 35);
     ctx.textAlign = 'left';
   }
 
