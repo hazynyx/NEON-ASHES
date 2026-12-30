@@ -11,9 +11,9 @@
 ---
 
 ## 2. CURRENT DEVELOPMENT STATUS
-- **Overall Completion:** 100% (Full canonical 30-mission campaign M01-M30 + Jonah Arc J01-J04 + Mara Arc MA01-MA04 + Nora Arc N01-N04 + Ward W01 + Police Pursuit AI, Siren & 4+ Star Helicopter Air Support Complete and Verified).
+- **Overall Completion:** 100% (Full canonical 30-mission campaign M01-M30 + **ALL 4 Companion Side Arcs: Jonah J01-J04, Mara MA01-MA04, Nora N01-N04, Ward W01-W04 [16/16]** + Police Pursuit AI, Siren & 4+ Star Helicopter Air Support Complete and Verified).
 - **Current Milestone:** NEON ASHES Canonical 30-Mission Campaign Complete (M01-M30 playable, chained, and verified).
-- **Current Focus:** **Nora Kess Arc (`N01–N04`) complete**; ready for the final companion arc **Detective Ward (`W02–W04`)**.
+- **Current Focus:** All 30 main missions (`M01–M30`) and all 16 companion side missions (`J01–J04`, `MA01–MA04`, `N01–N04`, `W01–W04`) complete and verified. Ready for push confirmation or optional **City Stories** / **Random Events** (`MISSION_DESIGN.md` §29–§30).
 - **Last Completed:**
   - **Police Pursuit AI & Dual-Tone Siren System (`src/police/PoliceAI.ts`, `src/audio/AudioManager.ts`):**
     - High-performance `PoliceCruiser` pursuit AI with roof aerodynamic red/blue emergency lightbars (alternating 8Hz flash), predictive lead steering, ramming acceleration, and building collision avoidance.
@@ -207,6 +207,9 @@
 - **Side Mission MA03 — Dead Air (Mara Arc 03):** [COMPLETE] — Shut down Silver Coast spoof-rig crew (3 enforcers), inspect `ma03_burner_list` threat log modal, 2-way editorial ethics choice (`[1]` Shield Names / `[2]` Full Attribution), `+$3,100`.
 - **Side Mission MA04 — Morning Edition (Mara Arc Finale):** [COMPLETE] — Clear 2 private security guards at City Hall Plaza, publish tailored *Vespera Chronicle* Morning Edition (`ma04_morning_edition_anonymous` / `named` modal), `maraArcComplete = true`, `+$3,800`.
 - **Side Mission W01 — Dead Drop (Ward Arc):** [COMPLETE] — Recover IA briefcase at Pier 19, evade 2★ Old Harbor patrol (>80m), `+$2,800`.
+- **Side Mission W02 — Internal Affairs (Ward Arc 02):** [COMPLETE] — Clear 2 corrupt patrolmen at Precinct 09 Annex, pull `w02_chain_ledger` modal (Sgt. R. Bell / Chief Harlan override), deliver to Ward, `+$3,200`.
+- **Side Mission W03 — Thin Blue Line (Ward Arc 03):** [COMPLETE] — Neutralize 3 hit-crew enforcers at Chop-Bay, secure `w03_informant_affidavit` modal (former dispatcher E. Navarro), evade 2★ sweep (>80m), return to Ward, `+$3,600`.
+- **Side Mission W04 — Badge and Oath (Ward Arc Finale):** [COMPLETE] — Escort sealed subpoena to City Hall Plaza, clear 3 dirty-cop enforcers, open `w04_ia_subpoena` modal, 2-way justice/loyalty choice (`[1]` Full Federal Indictment / `[2]` Shield Coerced Rookies), `wardArcComplete = true`, `wardAlliance = true`, `+$4,500`.
 
 ---
 
@@ -547,6 +550,10 @@
     - `scripts/test_n02_dead_credentials.js`: PASSED (`n02_cloned_badge` modal, 2★ alarm, 85m escape check fixed in `116b41b`, `+$3,200`, 0 errors).
     - `scripts/test_n03_black_box.js`: PASSED (`n03_dragnet_blackbox` modal, 3 Redwater ops, `+$3,600`, 0 errors).
     - `scripts/test_n04_zero_trace.js`: PASSED (both `ghost` & `record` branches, 3 loft wipe agents, `n04_purge_console` modal, Nora visibility toggle on Ghost Protocol, `noraArcComplete=true`, `+$4,200`, 0 errors).
-  - `npm run build` passes clean (`dist/assets/index-CaPXYpJ7.js`, `1,158.93 kB` / `291.98 kB` gzip).
+  - **Detective Ward Side Arc (`W02–W04`) Complete — ALL 16/16 Companion Side Missions Done (0 Page Errors):**
+    - `scripts/test_w02_internal_affairs.js`: PASSED (`w02_chain_ledger` modal, 2 corrupt patrolmen, `+$3,200`, 0 errors).
+    - `scripts/test_w03_thin_blue_line.js`: PASSED (`w03_informant_affidavit` modal, 3 enforcers, 2★ sweep + >80m escape, `+$3,600`, 0 errors).
+    - `scripts/test_w04_badge_and_oath.js`: PASSED (both `federal` & `mercy` branches, 3 enforcers, `w04_ia_subpoena` modal, `wardArcComplete=true`, `+$4,500`, 0 errors).
+  - `npm run build` passes clean (`dist/assets/index-CV5O8ebD.js`, `1,178.07 kB` / `295.97 kB` gzip).
 - **Next Task:**
-  - Build **Detective Ward side arc (`W02–W04`)** in series, one mission at a time (final companion arc).
+  - Wait for user confirmation to push all accumulated micro-commits (`N02–N04` + `W02–W04`) to `origin/main` (without squashing), or begin optional **City Stories** / **Random Events** (`MISSION_DESIGN.md` §29–§30).
