@@ -873,7 +873,7 @@ export class HUD {
       this.renderC01EvictionNotice();
       this.continueMissionBtn.innerText = 'RETURN TO MRS. GABLE';
     } else if (type === 'c03_work_permit') {
-      this.evidenceTitleEl.innerText = 'EVIDENCE COLLECTED: UNPERMITTED EXCAVATION ORDER';
+      this.evidenceTitleEl.innerText = 'EVIDENCE: UNPERMITTED EXCAVATION ORDER';
       this.evidenceCaptionEl.innerHTML = `
         <strong>Site:</strong> Eastline Redevelopment Lot &bull; <strong>Contractor:</strong> Apex Grading Sub-LLC<br>
         <em>After-hours demolition work order missing environmental clearance and zoning approval — stamped with a voided municipal permit ID.</em>
